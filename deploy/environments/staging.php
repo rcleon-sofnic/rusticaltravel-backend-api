@@ -4,7 +4,6 @@
 namespace Deployer;
 
 set('bin/php', '/opt/plesk/php/8.1/bin/php');
-set('composer_options', '{{composer_action}} --verbose --prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader');
 
 // Remote Servers
 host('staging')
