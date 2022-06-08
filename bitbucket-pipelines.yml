@@ -1,0 +1,43 @@
+image: ebolution/php:7.3-fpm-deployer
+pipelines:
+  branches:
+    master:
+      - step:
+          name: Code deployment (PRO)
+          deployment: production
+          script:
+            - cd deploy
+            - dep deploy production
+    develop:
+      - step:
+          name: Code deployment (STG Arsys)
+          deployment: staging
+          script:
+            - cd deploy
+            - dep deploy staging
+    preprod:
+      - step:
+          name: Code deployment (PREPROD Arsys)
+          deployment: preprod
+          script:
+            - cd deploy
+            - dep deploy preprod
+  custom:
+    unlock-production:
+      - step:
+          name: Unlock deployment (PRO)
+          script:
+            - cd deploy
+            - dep deploy:unlock production
+    unlock-staging:
+      - step:
+          name: Unlock deployment (STG)
+          script:
+            - cd deploy
+            - dep deploy:unlock staging
+    unlock-preprod:
+      - step:
+          name: Unlock deployment (PREPROD arsys)
+          script:
+            - cd deploy
+            - dep deploy:unlock preprod
