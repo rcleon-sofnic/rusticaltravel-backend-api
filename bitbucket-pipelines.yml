@@ -14,7 +14,7 @@ pipelines:
           deployment: staging
           script:
             - cd deploy
-            - dep deploy staging
+            - dep deploy staging -vv
     preprod:
       - step:
           name: Code deployment (PREPROD Arsys)
