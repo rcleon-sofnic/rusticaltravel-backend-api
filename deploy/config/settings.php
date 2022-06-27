@@ -7,8 +7,7 @@ $sharedDirs = [
     '{{laravel_dir}}/storage/logs',
 ];
 $sharedFiles = [
-    '{{laravel_dir}}/.env',
-    '{{laravel_dir}}/auth.json'
+    '{{laravel_dir}}/.env'
 ];
 $phpBinaryPath = '';
 $phpFpmPath = '';
