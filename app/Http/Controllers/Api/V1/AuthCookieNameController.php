@@ -17,7 +17,7 @@ class AuthCookieNameController extends Controller
     {
         if (! $res = AuthCookieName::getCookie()){
             return response()->json([
-                'message' => 'Cookie name not found'], 404);
+                'message' => 'Cookie name not found'], 403);
         }
         return $res;
     }
