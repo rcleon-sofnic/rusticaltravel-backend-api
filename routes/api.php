@@ -31,5 +31,6 @@ Route::prefix('v1')->group(function () {
         //Route::get('contract/list/{property}', [PropertyController::class, 'contractList']); //Devuelve listado de contratos para la propiedad property_id
         //Route::get('contract/history/{property_id}', [PropertyController::class, 'contractHistory']); //Historial de contratos de la propiedad property_id
         //Route::get('phrases', [PhrasesController::class, 'index']); //Devuelve unas frases tipo agrupadas con temática (cada frase en N idiomas, los que haya dados de alta en Joomla, ahioa mismo y no creo que cambie EN y ES)
+        Route::get('auth-cookie-name', [AuthCookieNameController::class, 'get']);
     //});
 });
