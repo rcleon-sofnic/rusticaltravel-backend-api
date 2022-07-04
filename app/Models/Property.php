@@ -357,4 +357,20 @@ class Property extends Model
     {
         return $this->hasMany(Contract::class, 'property_id', 'id');
     }
+
+    public function contractsHistory()
+    {
+        return $this->hasMany(ContractHistory::class, 'property_id', 'id');
+    }
+
+    public function owners()
+    {
+        return $this->HasManyThrough(
+            \App\Models\Owner::class,
+            \App\Models\UserProperty::class,
+            'id_propiedad',
+            'id',
+            'id',
+            'user_id')->distinct();
+    }
 }

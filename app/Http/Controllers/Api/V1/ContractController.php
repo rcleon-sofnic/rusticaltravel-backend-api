@@ -1,4 +1,11 @@
 <?php
+/**
+ * @category RusticalTravel
+ * @package RusticalTravel/__MODULE__
+ * @author Mj SANTOS <mariajose.santos@ebolution.com>
+ * @copyright 2022 Rustical Travel
+ * @license https://www.rusticaltravel.com/ Proprietary
+ */
 
 namespace App\Http\Controllers\Api\V1;
 
@@ -6,6 +13,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ContractRequest;
 use App\Http\Resources\ContractResource;
 use App\Models\Contract;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
 class ContractController extends Controller
@@ -13,7 +21,7 @@ class ContractController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return ContractResource
      */
     public function index()
     {
@@ -25,8 +33,8 @@ class ContractController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \App\Http\Requests\ContractRequest $request
-     * @return \Illuminate\Http\Response
+     * @param ContractRequest $request
+     * @return JsonResponse
      */
     public function store(ContractRequest $request)
     {
@@ -40,8 +48,8 @@ class ContractController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Contract  $contract
-     * @return \Illuminate\Http\Response
+     * @param Contract $contract
+     * @return ContractResource
      */
     public function show(Contract $contract)
     {
@@ -53,9 +61,9 @@ class ContractController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \App\Http\Requests\ContractRequest  $request
-     * @param  \App\Models\Contract  $contract
-     * @return \Illuminate\Http\Response
+     * @param ContractRequest $request
+     * @param Contract $contract
+     * @return JsonResponse
      */
     public function update(ContractRequest $request, Contract $contract)
     {
@@ -69,8 +77,8 @@ class ContractController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\Contract  $contract
-     * @return \Illuminate\Http\Response
+     * @param Contract $contract
+     * @return Response
      */
     public function destroy(Contract $contract)
     {

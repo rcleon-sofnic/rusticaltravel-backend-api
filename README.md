@@ -34,6 +34,7 @@ https://www.youtube.com/watch?v=Xgn0EtB4chc
 
 * sail artisan make:request ContractRequest
 * This create a request form validation
+* Remove "use Illuminate\Foundation\Http\FormRequest;"
 
 ### Create Model Resources ###
 
@@ -45,4 +46,5 @@ https://www.youtube.com/watch?v=Xgn0EtB4chc
 * sail artisan make:controller Api/V1/ContractController --resource --model=Contract
 * This create the controller for the model
 * --resource create a controller to handle then CRUD routes (Create, Read, Update, Delete).
-* Change Request params to ContractRequest
+* Change "Request" params to "ContractRequest"
+* Delete "create" and "edit" functions. They are used in Laravel Front 
