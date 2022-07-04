@@ -1,4 +1,11 @@
 <?php
+/*
+ * @category RusticalTravel
+ * @package RusticalTravel/__MODULE__
+ * @author [Name] [LASTNAME] <[email]@ebolution.com>
+ * @copyright 2022 Rustical Travel
+ * @license https://www.rusticaltravel.com/ Proprietary
+ */
 
 /**
  * Created by Reliese Model.
@@ -41,5 +48,10 @@ class Contract extends Model
     public function property()
     {
         return $this->belongsTo(Property::class, 'property_id');
+    }
+
+    public function contractsHistory()
+    {
+        return $this->hasMany(ContractHistory::class, 'id', 'id');
     }
 }
