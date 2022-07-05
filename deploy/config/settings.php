@@ -18,6 +18,6 @@ $keepReleases = 3;
 $deployMode = 'production';
 $resetCron = false;
 $environments = ['preprod','production','staging'];
-$composerOptions = '{{composer_action}} --verbose --prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader';
+$composerOptions = '{{composer_action}} --verbose --no-interaction';
 
 
