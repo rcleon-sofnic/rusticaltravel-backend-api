@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\PropertyController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\ContractController;
+use App\Http\Controllers\Api\V1\AuthCookieNameController;
 
 /*
 |--------------------------------------------------------------------------
