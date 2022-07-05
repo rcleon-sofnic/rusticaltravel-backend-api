@@ -9,7 +9,7 @@ $sharedDirs = [
 $sharedFiles = [
     '{{laravel_dir}}/.env'
 ];
-$phpBinaryPath = '';
+$phpBinaryPath = '/opt/plesk/php/8.1/bin/php';
 $phpFpmPath = '';
 $assetsPath = '{{deploy_path}}/assets';
 $isCloud = false;

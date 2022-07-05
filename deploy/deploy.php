@@ -13,6 +13,14 @@ add('shared_dirs', []);
 
 set('allow_anonymous_stats', false);
 
+/* Overrides */
+set('bin/composer', function () {
+    run("cd {{release_path}} && curl -sS https://getcomposer.org/installer | {{bin/php}}");
+    $composer = '{{bin/php}} {{release_path}}/composer.phar';
+
+    return $composer;
+});
+
 // Hosts
 foreach ($environments as $environment) {
     require_once 'environments' . DIRECTORY_SEPARATOR . $environment . '.php';
