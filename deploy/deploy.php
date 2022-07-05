@@ -7,7 +7,7 @@ require 'config/settings-loader.php';
 // Project name
 set('application', 'Rustical Travel Backend API');
 
-// Shared files/dirs between deploys 
+// Shared files/dirs between deploys
 add('shared_files', []);
 add('shared_dirs', []);
 
@@ -17,7 +17,7 @@ set('allow_anonymous_stats', false);
 foreach ($environments as $environment) {
     require_once 'environments' . DIRECTORY_SEPARATOR . $environment . '.php';
 }
-    
+
 // Tasks
 task('deploy', [
     'deploy:info',
@@ -26,6 +26,7 @@ task('deploy', [
     'deploy:release',
     'deploy:update_code',
     'deploy:shared',
+    'deploy:vendors',
     'deploy:writable',
     'deploy:symlink',
     'deploy:unlock',
