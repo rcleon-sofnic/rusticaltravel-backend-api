@@ -9,7 +9,7 @@ $sharedDirs = [
 $sharedFiles = [
     '{{laravel_dir}}/.env'
 ];
-$phpBinaryPath = '';
+$phpBinaryPath = '/opt/plesk/php/8.1/bin/php';
 $phpFpmPath = '';
 $assetsPath = '{{deploy_path}}/assets';
 $isCloud = false;
@@ -18,6 +18,6 @@ $keepReleases = 3;
 $deployMode = 'production';
 $resetCron = false;
 $environments = ['preprod','production','staging'];
-$composerOptions = '{{composer_action}} --verbose --prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader';
+$composerOptions = '{{composer_action}} --verbose --no-interaction';
 
 
