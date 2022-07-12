@@ -373,4 +373,14 @@ class Property extends Model
             'id',
             'user_id')->distinct();
     }
+
+    public function icsLinks()
+    {
+        return $this->hasMany(PropertiesIcsLink::class, 'id_propiedad', 'id');
+    }
+
+    public function ibans()
+    {
+        return $this->belongsTo(Iban::class, 'iban_id');
+    }
 }
