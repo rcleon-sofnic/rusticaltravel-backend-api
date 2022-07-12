@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $auto_check_in
  * @property int $pre_liaison
  *
- * @property Ohdi9AvzUser $ohdi9_avz_user
+ * @property Owner $ohdi9_avz_user
  *
  * @package App\Models
  */
@@ -54,8 +54,8 @@ class UserProperty extends Model
 		'pre_liaison'
 	];
 
-	public function ohdi9_avz_user()
+	public function owners()
 	{
-		return $this->belongsTo(Ohdi9AvzUser::class, 'user_id');
+		return $this->belongsTo(Owner::class, 'user_id');
 	}
 }

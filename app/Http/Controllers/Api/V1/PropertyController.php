@@ -21,6 +21,17 @@ class PropertyController extends Controller
      * @param Property $property
      * @return PropertyResource
      */
+    public function show(Property $property)
+    {
+        return new PropertyResource($property->load('contracts', 'icsLinks', 'owners', 'contractsHistory', 'ibans' ));
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param Property $property
+     * @return PropertyResource
+     */
     public function contractList(Property $property)
     {
         return new PropertyResource($property->load('contracts'));
@@ -48,4 +59,25 @@ class PropertyController extends Controller
         return new PropertyResource($property->load('owners'));
     }
 
+    /**
+     * Display the specified resource.
+     *
+     * @param Property $property
+     * @return PropertyResource
+     */
+    public function icsLinksList(Property $property)
+    {
+        return new PropertyResource($property->load('icsLinks'));
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param Property $property
+     * @return PropertyResource
+     */
+    public function ibanList(Property $property)
+    {
+        return new PropertyResource($property->load('ibans'));
+    }
 }
