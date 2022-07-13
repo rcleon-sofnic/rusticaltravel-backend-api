@@ -379,7 +379,7 @@ class Property extends Model
         return $this->hasMany(PropertiesIcsLink::class, 'id_propiedad', 'id');
     }
 
-    public function ibans()
+    public function iban()
     {
         return $this->belongsTo(Iban::class, 'iban_id');
     }

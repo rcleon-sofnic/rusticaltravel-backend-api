@@ -62,6 +62,7 @@ Route::prefix('v1')->group(function () {
         Route::get('ibans/list/{property}', [PropertyController::class, 'ibanList']); //Devuelve listado de ibans para la propiedad property_id
 
         Route::get('properties/{property}', [PropertyController::class, 'show']); //Devuelve la propiedad con todos los datos relacionados
+        Route::put('properties/{property}', [PropertyController::class, 'update']); //Actualiza la propiedad con los datos proporcionados
 
         Route::get('phrases', [PhraseController::class, 'index']); //Devuelve unas frases tipo agrupadas con temática (cada frase en N idiomas, los que haya dados de alta en Joomla, ahioa mismo y no creo que cambie EN y ES)
     });
