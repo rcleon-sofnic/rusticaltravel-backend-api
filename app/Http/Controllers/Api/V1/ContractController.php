@@ -13,6 +13,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ContractRequest;
 use App\Http\Resources\ContractResource;
 use App\Models\Contract;
+use App\Models\Iban;
+use App\Models\PropertiesIcsLink;
+use App\Models\Property;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -69,7 +72,23 @@ class ContractController extends Controller
     {
         $contract->update($request->all());
 
-        return (new ContractResource($contract))
+        if ($request->has('property')) {
+            $prop = Property::find($request['property']['id']);
+            $prop->update($request['property']);
+
+            if (isset($request['property']['iban'])) {
+                $iban = Iban::find($request['property']['iban']['id']);
+                $iban->update($request['property']['iban']);
+            }
+            if (isset($request['property']['ics_links'])) {
+                foreach ($request['property']['ics_links'] as $ics_link){
+                    $ics = PropertiesIcsLink::find($ics_link['id']);
+                    $ics->update($ics_link);
+                }
+            }
+        }
+
+        return (new ContractResource($contract->load('property')))
             ->response()
             ->setStatusCode(Response::HTTP_ACCEPTED);
     }

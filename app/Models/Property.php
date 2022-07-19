@@ -153,8 +153,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Property extends Model
 {
-	protected $table = 'ohdi9_avz_properties';
+    protected $table = 'ohdi9_avz_properties';
 	public $timestamps = false;
+    const relations = ['contracts', 'icsLinks', 'owners', 'contractsHistory', 'iban'];
 
 	protected $casts = [
 		'propietario_id' => 'int',

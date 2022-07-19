@@ -47,7 +47,7 @@ class Contract extends Model
 
     public function property()
     {
-        return $this->belongsTo(Property::class, 'property_id');
+        return $this->belongsTo(Property::class, 'property_id')->with(Property::relations);
     }
 
     public function contractsHistory()
