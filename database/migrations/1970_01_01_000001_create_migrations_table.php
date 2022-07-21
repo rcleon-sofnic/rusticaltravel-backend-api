@@ -13,11 +13,14 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('password_resets', function (Blueprint $table) {
-            $table->string('email')->index();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
-        });
+        DB::statement("
+            CREATE TABLE IF NOT EXISTS `migrations` (
+              `id` int unsigned NOT NULL AUTO_INCREMENT,
+              `migration` varchar(255) NOT NULL,
+              `batch` int NOT NULL,
+              PRIMARY KEY (`id`)
+            )
+        ");
     }
 
     /**
@@ -27,6 +30,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('password_resets');
+        Schema::dropIfExists('migrations');
     }
 };
