@@ -58,9 +58,16 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' =>array_replace(
+                // Sigle keys => values
+                [\PDO::ATTR_EMULATE_PREPARES => true],
+                // condiditional keys => values
+                extension_loaded('pdo_mysql') ?
+                    array_filter([
+                        PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                    ]) :
+                    []
+            ),
         ],
 
         'pgsql' => [
