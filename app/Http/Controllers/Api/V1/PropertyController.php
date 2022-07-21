@@ -42,7 +42,33 @@ class PropertyController extends Controller
      */
     public function show(Property $property)
     {
-        return new PropertyResource($property->load(Property::relations));
+        $res = $property->load(Property::relations)->jsonSerialize();
+        // We need to parse price records. TODO => interfaces
+        $prices = [];
+        if (isset($res['price'])){
+            foreach ($res['price'] as $priceInfo){
+                $year = $priceInfo['year'];
+                if (!isset($prices[$year])) {
+                    $prices[$year]['descripcion'] = $priceInfo['descripcion'];
+                    $prices[$year]['descripcion_lnges'] = $priceInfo['descripcion_lnges'];
+                }
+                $personasHasta = $priceInfo['personas_hasta'];
+                $priceInfoParsed = [
+                    'fecha_ini' => $priceInfo['fecha_ini'],
+                    'fecha_fin' => $priceInfo['fecha_fin'],
+                    'texto_personas' => $priceInfo['texto_personas'],
+                    'cost_price' => $priceInfo['cost_price'],
+                    'margin' => $priceInfo['margin'],
+                    'sell_price' => $priceInfo['sell_price'],
+                    'tipo' => $priceInfo['tipo']
+                ];
+                $prices[$year]['prices_for_people'][$personasHasta][] = $priceInfoParsed;
+            }
+            $res['price'] = $prices;
+        }
+
+        return $res;
+        //return new PropertyResource($property->load($this->relations));
     }
 
     /**
