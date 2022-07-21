@@ -35,6 +35,7 @@ task('deploy', [
     'deploy:update_code',
     'deploy:shared',
     'deploy:vendors',
+    'artisan:migrate',
     'deploy:writable',
     'deploy:symlink',
     'deploy:unlock',
