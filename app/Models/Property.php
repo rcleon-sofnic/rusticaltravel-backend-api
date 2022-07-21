@@ -153,8 +153,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Property extends Model
 {
-	protected $table = 'ohdi9_avz_properties';
+    protected $table = 'ohdi9_avz_properties';
 	public $timestamps = false;
+    const relations = ['contracts', 'icsLinks', 'owners', 'contractsHistory', 'iban', 'price'];
 
 	protected $casts = [
 		'propietario_id' => 'int',
@@ -383,4 +384,13 @@ class Property extends Model
     {
         return $this->belongsTo(Iban::class, 'iban_id');
     }
+
+    public function price()
+    {
+        //$relations = ['priceInfo'];
+        return $this->hasMany(Price::class, 'id_propiedad', 'id')
+            //->with($relations)
+            ;
+    }
+
 }
