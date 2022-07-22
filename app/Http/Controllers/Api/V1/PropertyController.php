@@ -43,7 +43,8 @@ class PropertyController extends Controller
     public function show(Property $property)
     {
         $res = $property->load(Property::relations)->jsonSerialize();
-        // We need to parse price records. TODO => interfaces
+
+        // We need to parse price and nightrestriction records. TODO => interfaces
         $prices = [];
         if (isset($res['price'])){
             foreach ($res['price'] as $priceInfo){
@@ -67,8 +68,37 @@ class PropertyController extends Controller
             $res['price'] = $prices;
         }
 
+        // NightRestriction
+        $nightRestrictions = [];
+        if (isset($res['nightrestriction'])){
+            $nightrestrictionNewModes = [
+                'MAX' => '7 nigths or multiple (MAX)',
+                'MID' => '7 nigths minimum (MID)',
+                'LOW' => '4 nigths minimum (LOW)'
+            ];
+
+            foreach ($res['nightrestriction'] as $nightRestriction){
+                $year = $nightRestriction['year'];
+                $textoGaps = 'No gaps allowed';
+                if ($nightRestriction['mode'] != 'MAX') {
+                    $textoGaps = 'Gaps allowed';
+                    if($nightRestriction['gaps'] > 0 && $nightRestriction['gaps'] <= 6) {
+                        $textoGaps = $nightRestriction['gaps'].' day gap';
+                    }
+                }
+                $nightRestrictionParsed = [
+                    'night_restriction' => $nightrestrictionNewModes[$nightRestriction['mode']],
+                    'range_of_dates' =>
+                        date("l, d-m-Y", strtotime($nightRestriction['fecha_ini'])) . ' - ' .
+                        date("l, d-m-Y", strtotime($nightRestriction['fecha_fin'])),
+                    'gaps' => $textoGaps,
+                    'special' => $nightRestriction['special'],
+                ];
+                $nightRestrictions[$year] = $nightRestrictionParsed;
+            }
+            $res['nightrestriction'] = $nightRestrictions;
+        }
         return $res;
-        //return new PropertyResource($property->load($this->relations));
     }
 
     /**
