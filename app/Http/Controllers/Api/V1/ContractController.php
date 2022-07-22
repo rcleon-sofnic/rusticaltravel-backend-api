@@ -45,6 +45,69 @@ class ContractController extends Controller
         return (new ContractResource($contract));
     }
 
+    protected function parsePropertyRawData($data)
+    {
+        $res = $data['property'];
+        $prices = [];
+        if (isset($res['price'])){
+            foreach ($res['price'] as $priceInfo){
+                $year = $priceInfo['year'];
+                if (!isset($prices[$year])) {
+                    $prices[$year]['descripcion'] = $priceInfo['descripcion'];
+                    $prices[$year]['descripcion_lnges'] = $priceInfo['descripcion_lnges'];
+                }
+                $personasHasta = $priceInfo['personas_hasta'];
+                $priceInfoParsed = [
+                    'fecha_ini' => $priceInfo['fecha_ini'],
+                    'fecha_fin' => $priceInfo['fecha_fin'],
+                    'texto_personas' => $priceInfo['texto_personas'],
+                    'cost_price' => $priceInfo['cost_price'],
+                    'margin' => $priceInfo['margin'],
+                    'sell_price' => $priceInfo['sell_price'],
+                    'tipo' => $priceInfo['tipo']
+                ];
+                $prices[$year]['prices_for_people'][$personasHasta][] = $priceInfoParsed;
+            }
+            $res['price'] = $prices;
+        }
+
+        // NightRestriction
+        $nightRestrictions = [];
+        if (isset($res['nightrestriction'])){
+            $nightrestrictionNewModes = [
+                'MAX' => '7 nigths or multiple (MAX)',
+                'MID' => '7 nigths minimum (MID)',
+                'LOW' => '4 nigths minimum (LOW)'
+            ];
+
+            foreach ($res['nightrestriction'] as $nightRestriction){
+                $year = $nightRestriction['year'];
+                $textoGaps = 'No gaps allowed';
+                if ($nightRestriction['mode'] != 'MAX') {
+                    $textoGaps = 'Gaps allowed';
+                    if($nightRestriction['gaps'] > 0 && $nightRestriction['gaps'] <= 6) {
+                        $textoGaps = $nightRestriction['gaps'].' day gap';
+                    }
+                }
+                $nightRestrictionParsed = [
+                    'night_restriction' => $nightrestrictionNewModes[$nightRestriction['mode']],
+                    'range_of_dates' =>
+                        date("l, d-m-Y", strtotime($nightRestriction['fecha_ini'])) . ' - ' .
+                        date("l, d-m-Y", strtotime($nightRestriction['fecha_fin'])),
+                    'gaps' => $textoGaps,
+                    'special' => $nightRestriction['special'],
+                ];
+                $nightRestrictions[$year][] = $nightRestrictionParsed;
+            }
+            $res['nightrestriction'] = $nightRestrictions;
+        }
+
+        $data['property'] = $res;
+
+        return $data;
+
+    }
+
     /**
      * Display the specified resource.
      *
@@ -55,7 +118,13 @@ class ContractController extends Controller
     {
         //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        return new ContractResource($contract->load('property'));
+        // We need to parse price and nightrestriction records. TODO => interfaces
+        $res = $contract->load('property')->jsonSerialize();
+        $res = $this->parsePropertyRawData($res);
+        $return['data'] = $res;
+        return $return;
+
+        //return new ContractResource($contract->load('property'));
     }
 
     /**
