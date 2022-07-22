@@ -155,7 +155,7 @@ class Property extends Model
 {
     protected $table = 'ohdi9_avz_properties';
 	public $timestamps = false;
-    const relations = ['contracts', 'icsLinks', 'owners', 'contractsHistory', 'iban', 'price'];
+    const relations = ['contracts', 'icsLinks', 'owners', 'contractsHistory', 'iban', 'price', 'nightrestriction'];
 
 	protected $casts = [
 		'propietario_id' => 'int',
@@ -387,10 +387,12 @@ class Property extends Model
 
     public function price()
     {
-        //$relations = ['priceInfo'];
-        return $this->hasMany(Price::class, 'id_propiedad', 'id')
-            //->with($relations)
-            ;
+        return $this->hasMany(Price::class, 'id_propiedad', 'id');
+    }
+
+    public function nightRestriction()
+    {
+        return $this->hasMany(NightRestriction::class, 'id_propiedad', 'id');
     }
 
 }
