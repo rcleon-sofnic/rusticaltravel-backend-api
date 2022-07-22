@@ -14,7 +14,6 @@ use App\Http\Requests\ContractHistoryRequest;
 use App\Http\Resources\ContractHistoryResource;
 use App\Models\ContractHistory;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 
 class ContractHistoryController extends Controller
 {
@@ -34,15 +33,13 @@ class ContractHistoryController extends Controller
      * Store a newly created resource in storage.
      *
      * @param ContractHistoryRequest  $request
-     * @return JsonResponse
+     * @return ContractHistoryResource
      */
     public function store(ContractHistoryRequest $request)
     {
         $contractHistory = ContractHistory::create($request->all());
 
-        return (new ContractHistoryResource($contractHistory))
-            ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+        return (new ContractHistoryResource($contractHistory));
     }
 
     /**
@@ -63,22 +60,20 @@ class ContractHistoryController extends Controller
      *
      * @param ContractHistoryRequest  $request
      * @param ContractHistory $contractHistory
-     * @return JsonResponse
+     * @return ContractHistoryResource
      */
     public function update(ContractHistoryRequest $request, ContractHistory $contractHistory)
     {
         $contractHistory->update($request->all());
 
-        return (new ContractHistoryResource($contractHistory))
-            ->response()
-            ->setStatusCode(Response::HTTP_ACCEPTED);
+        return (new ContractHistoryResource($contractHistory));
     }
 
     /**
      * Remove the specified resource from storage.
      *
      * @param ContractHistory $contractHistory
-     * @return Response
+     * @return JsonResponse
      */
     public function destroy(ContractHistory $contractHistory)
     {
@@ -86,6 +81,6 @@ class ContractHistoryController extends Controller
 
         $contractHistory->delete();
 
-        return response(null, Response::HTTP_NO_CONTENT);
+        return response()->json(['message' => 'Deleted content'], 200);
     }
 }

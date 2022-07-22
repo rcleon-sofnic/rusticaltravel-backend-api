@@ -17,7 +17,6 @@ use App\Models\Iban;
 use App\Models\PropertiesIcsLink;
 use App\Models\Property;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 
 class ContractController extends Controller
 {
@@ -37,15 +36,76 @@ class ContractController extends Controller
      * Store a newly created resource in storage.
      *
      * @param ContractRequest $request
-     * @return JsonResponse
+     * @return ContractResource
      */
     public function store(ContractRequest $request)
     {
         $contract = Contract::create($request->all());
 
-        return (new ContractResource($contract))
-            ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+        return (new ContractResource($contract));
+    }
+
+    protected function parsePropertyRawData($data)
+    {
+        $res = $data['property'];
+        $prices = [];
+        if (isset($res['price'])){
+            foreach ($res['price'] as $priceInfo){
+                $year = $priceInfo['year'];
+                if (!isset($prices[$year])) {
+                    $prices[$year]['descripcion'] = $priceInfo['descripcion'];
+                    $prices[$year]['descripcion_lnges'] = $priceInfo['descripcion_lnges'];
+                }
+                $personasHasta = $priceInfo['personas_hasta'];
+                $priceInfoParsed = [
+                    'fecha_ini' => $priceInfo['fecha_ini'],
+                    'fecha_fin' => $priceInfo['fecha_fin'],
+                    'texto_personas' => $priceInfo['texto_personas'],
+                    'cost_price' => $priceInfo['cost_price'],
+                    'margin' => $priceInfo['margin'],
+                    'sell_price' => $priceInfo['sell_price'],
+                    'tipo' => $priceInfo['tipo']
+                ];
+                $prices[$year]['prices_for_people'][$personasHasta][] = $priceInfoParsed;
+            }
+            $res['price'] = $prices;
+        }
+
+        // NightRestriction
+        $nightRestrictions = [];
+        if (isset($res['nightrestriction'])){
+            $nightrestrictionNewModes = [
+                'MAX' => '7 nigths or multiple (MAX)',
+                'MID' => '7 nigths minimum (MID)',
+                'LOW' => '4 nigths minimum (LOW)'
+            ];
+
+            foreach ($res['nightrestriction'] as $nightRestriction){
+                $year = $nightRestriction['year'];
+                $textoGaps = 'No gaps allowed';
+                if ($nightRestriction['mode'] != 'MAX') {
+                    $textoGaps = 'Gaps allowed';
+                    if($nightRestriction['gaps'] > 0 && $nightRestriction['gaps'] <= 6) {
+                        $textoGaps = $nightRestriction['gaps'].' day gap';
+                    }
+                }
+                $nightRestrictionParsed = [
+                    'night_restriction' => $nightrestrictionNewModes[$nightRestriction['mode']],
+                    'range_of_dates' =>
+                        date("l, d-m-Y", strtotime($nightRestriction['fecha_ini'])) . ' - ' .
+                        date("l, d-m-Y", strtotime($nightRestriction['fecha_fin'])),
+                    'gaps' => $textoGaps,
+                    'special' => $nightRestriction['special'],
+                ];
+                $nightRestrictions[$year][] = $nightRestrictionParsed;
+            }
+            $res['nightrestriction'] = $nightRestrictions;
+        }
+
+        $data['property'] = $res;
+
+        return $data;
+
     }
 
     /**
@@ -58,7 +118,13 @@ class ContractController extends Controller
     {
         //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        return new ContractResource($contract->load('property'));
+        // We need to parse price and nightrestriction records. TODO => interfaces
+        $res = $contract->load('property')->jsonSerialize();
+        $res = $this->parsePropertyRawData($res);
+        $return['data'] = $res;
+        return $return;
+
+        //return new ContractResource($contract->load('property'));
     }
 
     /**
@@ -66,7 +132,7 @@ class ContractController extends Controller
      *
      * @param ContractRequest $request
      * @param Contract $contract
-     * @return JsonResponse
+     * @return ContractResource
      */
     public function update(ContractRequest $request, Contract $contract)
     {
@@ -87,24 +153,20 @@ class ContractController extends Controller
                 }
             }
         }
-
-        return (new ContractResource($contract->load('property')))
-            ->response()
-            ->setStatusCode(Response::HTTP_ACCEPTED);
+        return (new ContractResource($contract->load('property'))); 
     }
 
     /**
      * Remove the specified resource from storage.
      *
      * @param Contract $contract
-     * @return Response
+     * @return JsonResponse
      */
     public function destroy(Contract $contract)
     {
         //abort_if(Gate::denies('contract_delete'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $contract->delete();
-
-        return response(null, Response::HTTP_NO_CONTENT);
+        return response()->json(['message' => 'Deleted content'], 200);
     }
 }
