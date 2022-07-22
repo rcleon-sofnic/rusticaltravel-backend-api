@@ -7,7 +7,6 @@ use App\Http\Requests\PropertiesIcsLinkRequest;
 use App\Http\Resources\PropertiesIcsLinkResource;
 use App\Models\PropertiesIcsLink;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 
 class PropertiesIcsLinkController extends Controller
 {
@@ -25,15 +24,13 @@ class PropertiesIcsLinkController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  PropertiesIcsLinkRequest  $request
-     * @return JsonResponse
+     * @return PropertiesIcsLinkResource
      */
     public function store(PropertiesIcsLinkRequest $request)
     {
         $ics = PropertiesIcsLink::create($request->all());
 
-        return (new PropertiesIcsLinkResource($ics))
-            ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+        return (new PropertiesIcsLinkResource($ics));
     }
 
     /**
@@ -52,27 +49,25 @@ class PropertiesIcsLinkController extends Controller
      *
      * @param  PropertiesIcsLinkRequest  $request
      * @param PropertiesIcsLink $propertiesIcsLink
-     * @return JsonResponse
+     * @return PropertiesIcsLinkResource
      */
     public function update(PropertiesIcsLinkRequest $request, PropertiesIcsLink $propertiesIcsLink)
     {
         $propertiesIcsLink->update($request->all());
 
-        return (new PropertiesIcsLinkResource($propertiesIcsLink))
-            ->response()
-            ->setStatusCode(Response::HTTP_ACCEPTED);
+        return (new PropertiesIcsLinkResource($propertiesIcsLink));
     }
 
     /**
      * Remove the specified resource from storage.
      *
      * @param PropertiesIcsLink $propertiesIcsLink
-     * @return \Illuminate\Http\Response
+     * @return JsonResponse
      */
     public function destroy(PropertiesIcsLink $propertiesIcsLink)
     {
         $propertiesIcsLink->delete();
 
-        return response(null, Response::HTTP_NO_CONTENT);
+        return response()->json(['message' => 'Deleted content'], 200);
     }
 }

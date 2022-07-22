@@ -17,7 +17,6 @@ use App\Models\Iban;
 use App\Models\PropertiesIcsLink;
 use App\Models\Property;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 
 class ContractController extends Controller
 {
@@ -37,15 +36,13 @@ class ContractController extends Controller
      * Store a newly created resource in storage.
      *
      * @param ContractRequest $request
-     * @return JsonResponse
+     * @return ContractResource
      */
     public function store(ContractRequest $request)
     {
         $contract = Contract::create($request->all());
 
-        return (new ContractResource($contract))
-            ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+        return (new ContractResource($contract));
     }
 
     /**
@@ -66,7 +63,7 @@ class ContractController extends Controller
      *
      * @param ContractRequest $request
      * @param Contract $contract
-     * @return JsonResponse
+     * @return ContractResource
      */
     public function update(ContractRequest $request, Contract $contract)
     {
@@ -87,24 +84,20 @@ class ContractController extends Controller
                 }
             }
         }
-
-        return (new ContractResource($contract->load('property')))
-            ->response()
-            ->setStatusCode(Response::HTTP_ACCEPTED);
+        return (new ContractResource($contract->load('property'))); 
     }
 
     /**
      * Remove the specified resource from storage.
      *
      * @param Contract $contract
-     * @return Response
+     * @return JsonResponse
      */
     public function destroy(Contract $contract)
     {
         //abort_if(Gate::denies('contract_delete'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $contract->delete();
-
-        return response(null, Response::HTTP_NO_CONTENT);
+        return response()->json(['message' => 'Deleted content'], 200);
     }
 }

@@ -23,15 +23,13 @@ class PropertyController extends Controller
      *
      * @param PropertyRequest $request
      * @param Property $property
-     * @return JsonResponse
+     * @return PropertyResource
      */
     public function update(PropertyRequest $request, Property $property)
     {
         $property->update($request->all());
 
-        return (new PropertyResource($property->load(Property::relations)))
-            ->response()
-            ->setStatusCode(Response::HTTP_ACCEPTED);
+        return (new PropertyResource($property->load(Property::relations)));
     }
 
     /**
@@ -109,6 +107,7 @@ class PropertyController extends Controller
      */
     public function contractList(Property $property)
     {
+        //return new PropertyResource($property->load('activeContracts'));  // Activar cuando se defina la condicion de "ACTIVO"
         return new PropertyResource($property->load('contracts'));
     }
 
