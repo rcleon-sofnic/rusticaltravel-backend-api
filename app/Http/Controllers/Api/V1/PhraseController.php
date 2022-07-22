@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PhraseRequest;
 use App\Http\Resources\PhraseResource;
 use App\Models\Phrase;
-use Illuminate\Http\Request;
 
 class PhraseController extends Controller
 {
