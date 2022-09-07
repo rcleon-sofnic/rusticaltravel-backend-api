@@ -61,6 +61,7 @@ class ContractController extends Controller
                     'fecha_ini' => $priceInfo['fecha_ini'],
                     'fecha_fin' => $priceInfo['fecha_fin'],
                     'texto_personas' => $priceInfo['texto_personas'],
+                    'texto_personas_lnges' => $priceInfo['texto_personas_lnges'],
                     'cost_price' => $priceInfo['cost_price'],
                     'margin' => $priceInfo['margin'],
                     'sell_price' => $priceInfo['sell_price'],
