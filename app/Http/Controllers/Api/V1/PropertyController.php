@@ -40,7 +40,11 @@ class PropertyController extends Controller
      */
     public function show(Property $property)
     {
-        return new PropertyResource($property->load($this->relations));
+        //return new PropertyResource($property->load($this->relations));
+        $res = $property->load(Property::relations)->jsonSerialize();
+        $return['data'] = Property::parsePropertyRawData($res);
+
+        return $return;
     }
 
     /**
