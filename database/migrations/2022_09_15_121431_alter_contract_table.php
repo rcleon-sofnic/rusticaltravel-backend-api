@@ -28,7 +28,7 @@ return new class extends Migration
         DB::statement("
         ALTER TABLE `ohdi9_avz_contracts`
               DROP COLUMN `changeover_day`,
-              DROP COLUMN `changeover_day`;
+              DROP COLUMN `changeover_day_lnges`;
         ");
     }
 };
