@@ -444,6 +444,18 @@ class Property extends Model
      */
     public static function parsePropertyRawData($propertyData)
     {
+        $propertyData['price'] = self::getPriceParsedData($propertyData);
+        $propertyData['nightrestriction'] = self::getNightRestrictionsParsedData($propertyData);
+
+        return $propertyData;
+    }
+
+    /**
+     * @param $propertyData
+     * @return array
+     */
+    public static function getPriceParsedData($propertyData): array
+    {
         $prices = [];
         if (isset($propertyData['price'])){
             foreach ($propertyData['price'] as $priceInfo){
@@ -468,6 +480,15 @@ class Property extends Model
             $propertyData['price'] = $prices;
         }
 
+        return $prices;
+    }
+
+    /**
+     * @param $propertyData
+     * @return array
+     */
+    public static function getNightRestrictionsParsedData($propertyData): array
+    {
         // NightRestriction
         $nightRestrictions = [];
         if (isset($propertyData['nightrestriction'])){
@@ -493,13 +514,15 @@ class Property extends Model
                         date("l, d-m-Y", strtotime($nightRestriction['fecha_fin'])),
                     'gaps' => $textoGaps,
                     'special' => $nightRestriction['special'],
+                    'fecha_ini' => $nightRestriction['fecha_ini'],
+                    'fecha_fin' => $nightRestriction['fecha_fin'],
+                    'mode' => $nightRestriction['mode']
                 ];
                 $nightRestrictions[$year][] = $nightRestrictionParsed;
             }
-            $propertyData['nightrestriction'] = $nightRestrictions;
         }
 
-        return $propertyData;
+        return $nightRestrictions;
     }
 
 }
