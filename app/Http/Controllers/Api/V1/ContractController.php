@@ -60,6 +60,9 @@ class ContractController extends Controller
         if (isset($res['property'])) {
             $res['property'] = Property::parsePropertyRawData($res['property']);
         }
+
+        $res['short_booking_conditions'] = Contract::getShortBookingConditions($res);
+
         $return['data'] = $res;
         return $return;
 
@@ -108,4 +111,5 @@ class ContractController extends Controller
         $contract->delete();
         return response()->json(['message' => 'Deleted content'], 200);
     }
+
 }
