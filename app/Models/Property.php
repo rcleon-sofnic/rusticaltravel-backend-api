@@ -463,6 +463,8 @@ class Property extends Model
                 if (!isset($prices[$year])) {
                     $prices[$year]['descripcion'] = $priceInfo['descripcion'];
                     $prices[$year]['descripcion_lnges'] = $priceInfo['descripcion_lnges'];
+                    $prices[$year]['com1'] = $priceInfo['com1'];
+                    $prices[$year]['com1_cantidad'] = $priceInfo['com1_cantidad'];
                 }
                 $personasHasta = $priceInfo['personas_hasta'];
                 $priceInfoParsed = [
@@ -473,8 +475,12 @@ class Property extends Model
                     'cost_price' => $priceInfo['cost_price'],
                     'margin' => $priceInfo['margin'],
                     'sell_price' => $priceInfo['sell_price'],
-                    'tipo' => $priceInfo['tipo']
+                    'tipo' => $priceInfo['tipo'],
+                    'com1' => $priceInfo['com1_price']
                 ];
+                if (is_numeric($priceInfo['com1_price']) && $priceInfo['com1_price']> 0) {
+                    $prices[$year]['com1'] = 1;
+                }
                 $prices[$year]['prices_for_people'][$personasHasta][] = $priceInfoParsed;
             }
             $propertyData['price'] = $prices;
