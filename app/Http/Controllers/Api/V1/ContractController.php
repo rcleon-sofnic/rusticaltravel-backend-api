@@ -40,6 +40,12 @@ class ContractController extends Controller
      */
     public function store(ContractRequest $request)
     {
+        $contractData = $request->all();
+        $contractData['state'] = Contract::STATE_NEW;
+        $contractData['status'] = Contract::STATUS_PENDING;
+        $contractData = Contract::calculateNewStateStatus($contractData);
+        $request->merge($contractData);
+
         $contract = Contract::create($request->all());
 
         return (new ContractResource($contract));
@@ -49,7 +55,7 @@ class ContractController extends Controller
      * Display the specified resource.
      *
      * @param Contract $contract
-     * @return ContractResource
+     * @return array
      */
     public function show(Contract $contract)
     {
@@ -57,6 +63,7 @@ class ContractController extends Controller
 
         // We need to parse price and nightrestriction records. TODO => interfaces
         $res = $contract->load('property')->jsonSerialize();
+        $res = Contract::calculateNewStateStatus($res);
         if (isset($res['property'])) {
             $res['property'] = Property::parsePropertyRawData($res['property']);
         }
@@ -78,6 +85,10 @@ class ContractController extends Controller
      */
     public function update(ContractRequest $request, Contract $contract)
     {
+        $contractData = $request->all();
+        $contractData = Contract::prepareAndValidateEnteredData($contractData, $contract);
+        $request->merge($contractData);
+
         $contract->update($request->all());
 
         if ($request->has('property')) {
