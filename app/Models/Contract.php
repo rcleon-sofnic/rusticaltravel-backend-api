@@ -45,16 +45,21 @@ class Contract extends Model
 		'status'
 	];
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     public function property()
     {
         return $this->belongsTo(Property::class, 'property_id')->with(Property::relations);
     }
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
     public function contractsHistory()
     {
         return $this->hasMany(ContractHistory::class, 'id', 'id');
     }
-
 
     /**
      * Need to be called after getPriceParsedData and getNightRestrictionsParsedData
@@ -78,63 +83,7 @@ class Contract extends Model
             }
         }
 
-        // 2. Prepara stored data
-        /*
-        $contractData['short_booking_conditions'] =
-            '{
-            "2020": {
-                "2": {
-                    "dates": "03-01-2020 - 03-04-2020",
-                    "type": "prorrata",
-                    "price_manual": 0,
-                    "price_penalty": 78,
-                    "price_penalty_enable": 1
-                },
-                "6": {
-                    "dates": "03-01-2020 - 03-04-2020",
-                    "type": "prorrata",
-                    "price_manual": 0,
-                    "price_penalty": 91,
-                    "price_penalty_enable": 1
-                }
-            },
-            "2021": {
-                "2": {
-                    "dates": "01-09-2021 - 18-12-2021",
-                    "type": "prorrata",
-                    "price_manual": 0,
-                    "price_penalty": 85,
-                    "price_penalty_enable": 1
-                },
-                "6": {
-                    "dates": "01-09-2021 - 18-12-2021",
-                    "type": "prorrata",
-                    "price_manual": 0,
-                    "price_penalty": 99,
-                    "price_penalty_enable": 1
-                }
-            },
-            "2022": {
-                "2": {
-                    "dates": "03-01-2022 - 07-04-2022",
-                    "type": "manual",
-                    "price_manual": 100,
-                    "price_penalty": 89,
-                    "price_penalty_enable": 1
-                },
-                "6": {
-                    "dates": "03-01-2022 - 07-04-2022",
-                    "type": "prorrata",
-                    "price_manual": 100,
-                    "price_penalty": 105,
-                    "price_penalty_enable": 0
-                }
-            }
-        }';
-        */
-
         $shortBookingConditionsArray = json_decode($contractData['short_booking_conditions'], true);
-
 
         // 3. Prepare JSON response
         $shortBookingConditions = [];
