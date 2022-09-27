@@ -29,6 +29,12 @@ use Illuminate\Database\Eloquent\Model;
  */
 class UserProperty extends Model
 {
+    const ROLE_ID_BOOKING_MANAGER = 1;
+    const ROLE_ID_CONTRACTS = 2;
+    const ROLE_ID_MEET_AND_GREET = 3;
+    const ROLE_ID_CUSTOMER_CARE = 4;
+    const ROLE_ID_LIAISON = 5;
+
 	protected $table = 'ohdi9_avz_users_properties';
 	public $incrementing = false;
 	public $timestamps = false;
