@@ -414,7 +414,9 @@ class Property extends Model
             'id_propiedad',
             'id',
             'id',
-            'user_id')->distinct();
+            'user_id')
+                ->where('role_id', UserProperty::ROLE_ID_CONTRACTS)
+                ->where('principal', 1);
     }
 
     public function icsLinks()
