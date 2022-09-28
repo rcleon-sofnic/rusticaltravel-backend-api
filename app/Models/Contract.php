@@ -125,11 +125,10 @@ class Contract extends Model
                             self::inRange($range, $nightrestrictionLowDates[$year])
                         ) {
                             // Stored data
-                            $storedRecord = $shortBookingConditionsArray[$year][$person][$index];
-                            $type = $storedRecord['type'] ?? '';
-                            $priceManual = $storedRecord['price_manual'] ?? 0;
+                            $type = $shortBookingConditionsArray[$year][$person][$index]['type'] ?? '';
+                            $priceManual = $shortBookingConditionsArray[$year][$person][$index]['price_manual'] ?? 0;
                             $pricePenaltyEnable =
-                                $storedRecord['price_penalty_enable'] ?? 0;
+                                $shortBookingConditionsArray[$year][$person][$index]['price_penalty_enable'] ?? 0;
                             $currentShortBookingConditions['dates'] =
                                 date("d-m-Y", strtotime($range['fecha_ini'])) . ' - ' .
                                 date("d-m-Y", strtotime($range['fecha_fin']));
