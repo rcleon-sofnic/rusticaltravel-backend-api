@@ -119,25 +119,28 @@ class Contract extends Model
         if (count($propertyData['price'])) {
             foreach ($propertyData['price'] as $year => $yearPriceData) {
                 foreach ($yearPriceData['prices_for_people'] as $person => $personPricedata) {
+                    $index = 0;
                     foreach ($personPricedata as $range) {
                         if (isset($nightrestrictionLowDates[$year]) &&
                             self::inRange($range, $nightrestrictionLowDates[$year])
                         ) {
                             // Stored data
-                            $type = $shortBookingConditionsArray[$year][$person]['type'] ?? '';
-                            $priceManual = $shortBookingConditionsArray[$year][$person]['price_manual'] ?? 0;
+                            $storedRecord = $shortBookingConditionsArray[$year][$person][$index];
+                            $type = $storedRecord['type'] ?? '';
+                            $priceManual = $storedRecord['price_manual'] ?? 0;
                             $pricePenaltyEnable =
-                                $shortBookingConditionsArray[$year][$person]['price_penalty_enable'] ?? 0;
-
-                            $shortBookingConditions[$year][$person]['dates'] =
+                                $storedRecord['price_penalty_enable'] ?? 0;
+                            $currentShortBookingConditions['dates'] =
                                 date("d-m-Y", strtotime($range['fecha_ini'])) . ' - ' .
                                 date("d-m-Y", strtotime($range['fecha_fin']));
-                            $shortBookingConditions[$year][$person]['type'] = $type; // Prorrata / Manual / (empty)
-                            $shortBookingConditions[$year][$person]['price_manual'] = $priceManual;
-                            $shortBookingConditions[$year][$person]['price_penalty'] =
+                            $currentShortBookingConditions['type'] = $type; // Prorrata / Manual / (empty)
+                            $currentShortBookingConditions['price_manual'] = $priceManual;
+                            $currentShortBookingConditions['price_penalty'] =
                                 ceil($range['sell_price'] / 7);
-                            $shortBookingConditions[$year][$person]['price_penalty_enable'] = $pricePenaltyEnable;
+                            $currentShortBookingConditions['price_penalty_enable'] = $pricePenaltyEnable;
 
+                            $shortBookingConditions[$year][$person][] = $currentShortBookingConditions;
+                            $index++;
                         }
                     }
                 }
