@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\IbanController;
 use App\Http\Controllers\Api\V1\PhraseController;
 use App\Http\Controllers\Api\V1\PropertiesIcsLinkController;
 use App\Http\Controllers\Api\V1\PropertyController;
+use App\Http\Controllers\Api\V1\TemplateController;
 use App\Http\Middleware\TokenAuth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -52,7 +53,7 @@ Route::prefix('v1')->group(function () {
         Route::get('ibans', [IbanController::class, 'index']);
         Route::get('ibans/{iban}', [IbanController::class, 'show']);
 
-        Route::get('contracts/pdf/{contract}/{type}', [ContractController::class, 'pdf']); //Devuelve el PDF (para descargar) del contrato id con la plantilla type pasada por parámetro (cada type devuelve un PDF distinto)
+        Route::get('contracts/pdf/{contract}/{type}', [ContractController::class, 'pdf']); //Devuelve el PDF (para descargar) del contrato id con la plantilla type pasada por parámetro (cada type devuelve un PDF distinto) type será una cadena
         Route::get('contracts/send/{contract}/{type}', [ContractController::class, 'send']); //El method no lo tengo claro, pero porque no sé cual se suele usar. Este endpoint envía por correo electrónico (al email del contract manager relacionado con la propiedad del contrato id). El type es el tipo de PDF del contrato que se mandará adjunto en el email
 
         Route::get('owners/list/{property}', [PropertyController::class, 'ownerList']); //Devuelve listado de propietarios para la propiedad property_id
@@ -65,6 +66,8 @@ Route::prefix('v1')->group(function () {
         Route::put('properties/{property}', [PropertyController::class, 'update']); //Actualiza la propiedad con los datos proporcionados
 
         Route::get('phrases', [PhraseController::class, 'index']); //Devuelve unas frases tipo agrupadas con temática (cada frase en N idiomas, los que haya dados de alta en Joomla, ahioa mismo y no creo que cambie EN y ES)
+        Route::get('templates', [TemplateController::class, 'index']);
+        Route::get('templates/{template}', [TemplateController::class, 'show']);
     });
 
     Route::get('auth-cookie-name', [AuthCookieNameController::class, 'get']);
