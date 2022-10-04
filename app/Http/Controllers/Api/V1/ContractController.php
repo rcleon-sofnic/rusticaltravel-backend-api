@@ -137,7 +137,7 @@ class ContractController extends Controller
         //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         // generar HTML para pasarlo en el endpoint
-        $html = $this->getHtmlHeader();
+        $html = $this->getHtmlHeader();              //FALTA AVERIGUAR DE DONDE SACAR EL IDIOMA
         $html .= $this->getHtmlParte0($contract);    //FALTA AVERIGUAR DE DONDE SALEN ALGUNOS DATOS
         /*
         $html .= $this->getHtmlParte1($contract);    //FALTA PROBAR CON DATOS!!!!
@@ -169,7 +169,7 @@ class ContractController extends Controller
                 file_put_contents(public_path() . '/' . $data['filename'], $result);
             }
         }
-        return response()->json(['pdf' => base64_encode($result)], 200);
+        return response()->json(['data' => ['pdf' => base64_encode($result)]], 200);
     }
 
     private function getConfigPDFData()
@@ -248,9 +248,8 @@ class ContractController extends Controller
     {
         $propertyGcColaborator = $this->t($contract->property->gc_colaborator);
         //#TODO: así se saca el propietario?
-        if (strtolower($contract->property->gc_colaborator) == 'propietario') {
-            $rol_contract = Owner::find($contract->property->propietario_id);
-        }
+        $rol_contract = Owner::find($contract->property->propietario_id);
+
         //#TODO: cómo se saca el gestor autorizado?
         if (strtolower($contract->property->gc_colaborator) == 'gestor autorizado') {
             $rol_contract = Owner::find($contract->property->propietario_id);
@@ -351,7 +350,7 @@ class ContractController extends Controller
         $description_field = 'descripcion'.($this->inSpanish() ? '_lnges' : '');
         $acommodation_options_field = 'acommodation_options'.($this->inSpanish() ? '_lnges' : '');
 
-        $params['{{WEEK_PRICES_TABLES}}'] = $this->getWeekPricesTables($contract, $contract->property->price->$year->com1);
+        $params['{{WEEK_PRICES_TABLES}}'] = $this->getWeekPricesTables($contract->property->price->$year);
         if ($contract->property->price->$year->com1) {
             $params['{{#PRECIOS_COMISIONABLES}}'] = '';
             $params['{{/PRECIOS_COMISIONABLES}}'] = '';
@@ -394,8 +393,8 @@ class ContractController extends Controller
             $remove['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
         }
 
-        if (hascustomerAditionalCosts()) {
-            $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = $this->getHtmlAditionalCosts();
+        if ($this->hasCustomerAdditionalCosts($contract)) {
+            $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = $this->getHtmlAditionalCosts($contract);
             $remove['{{#CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
         } else {
             $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = '';
@@ -596,7 +595,49 @@ class ContractController extends Controller
                 $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
                 $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
                 unset($remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}']);
-                // # TODO falta estructura de gc_pet_policy_info
+            /* "gc_pet_policy_info": {
+             *      "additional_costs": [0|1],
+             *      "additional_costs_text": {
+             *          "en": "text",
+             *          "es": "text",
+             *      },
+             *      "default_conditions": [0|1],
+             *      "especial_conditions": [0|1],
+             *      "especial_conditions_text": {
+             *          "en": "text",
+             *          "es": "text",
+             *      }
+             * }
+             * */
+                if ($contract->property->gc_pet_policy_info->additional_costs) {
+                    $lang = ($this->inSpanish()?'es':'en');
+                    $text = $contract->property->gc_pet_policy_info->additional_costs_text->$lang;
+                    $params['{{CAMPO_COSTES_ADICIONALES_MASCOTAS}}'] .= '<p>'.$text.'</p>';
+                    $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
+                    $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
+                    $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_SIN_COSTES_ADICIONALES}}'] = '';
+                } else {
+                    $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_SIN_COSTES_ADICIONALES}}'] = '';
+                    $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_SIN_COSTES_ADICIONALES}}'] = '';
+                    $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
+                }
+
+                if ($contract->property->gc_pet_policy_info->default_conditions) {
+                    $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
+                    $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
+                } else {
+                    $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
+                }
+
+                if ($contract->property->gc_pet_policy_info->especial_conditions) {
+                    $lang = ($this->inSpanish()?'es':'en');
+                    $text = $contract->property->gc_pet_policy_info->especial_conditions_text->$lang;
+                    $params['{{CAMPO_CONDICIONES_PARTICULARES_MASCOTAS}}'] .= '<p>'.$text.'</p>';
+                    $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
+                    $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
+                } else {
+                    $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
+                }
                 break;
             case 2:
                 $params['{{#POLITICA_MASCOTAS_UNKOWN}}'] = '';
@@ -604,10 +645,6 @@ class ContractController extends Controller
                 unset($remove['{{#POLITICA_MASCOTAS_UNKOWN}}']);
                 break;
         }
-        /*foreach($contract->property->gc_check_in_out->checkin-checkout->others_text as $frases) {
-            $other = ($this->inSpanish() ? $frases->es : $frases->en);
-            $params['{{INFO_ADICIONAL_CHECK_IN_OUT}}'] .= '<p>'.$other.'</p>';
-        }*/
 
         return $this->getTemplate(Template::PDF_templates[9], $params, $remove);
     }
@@ -619,22 +656,64 @@ class ContractController extends Controller
         $remove['{{#PRELIAISON_SELECCIONADO}}'] = '';
         $remove['{{#AUTO_CHECKIN_SELECCIONADO}}'] = '';
         $remove['{{#LEAD_SELECCIONADO}}'] = '';
-
-        switch ($contract->property->gc_special_clauses) {  // #TODO Falta la estructura de gc_special_clauses
-            case 0:
-            break;
+        $hasSpecialClauses = false;
+        /* "gc_special_clauses": {
+                "auto_checkin": [0|1],
+                "preliaision": [0|1],
+                "lead": [0|1],
+                "special_clause": [0|1],
+                "special_clause_text": {
+                    "en": "text",
+                    "es": "text"
+                },
+            }
+         * */
+        if ($contract->property->gc_special_clauses->preliaision) {
+            $params['{{#PRELIAISON_SELECCIONADO}}'] = '';
+            $params['{{/PRELIAISON_SELECCIONADO}}'] = '';
+            unset($remove['{{#PRELIAISON_SELECCIONADO}}']);
+            $hasSpecialClauses = true;
         }
-        /*foreach($contract->property->gc_check_in_out->checkin-checkout->others_text as $frases) {
-            $other = ($this->inSpanish() ? $frases->es : $frases->en);
-            $params['{{INFO_ADICIONAL_CHECK_IN_OUT}}'] .= '<p>'.$other.'</p>';
-        }*/
-
+        if ($contract->property->gc_special_clauses->auto_checkin) {
+            $params['{{#AUTO_CHECKIN_SELECCIONADO}}'] = '';
+            $params['{{/AUTO_CHECKIN_SELECCIONADO}}'] = '';
+            unset($remove['{{#AUTO_CHECKIN_SELECCIONADO}}']);
+            $hasSpecialClauses = true;
+        }
+        if ($contract->property->gc_special_clauses->lead) {
+            $params['{{#LEAD_SELECCIONADO}}'] = '';
+            $params['{{/LEAD_SELECCIONADO}}'] = '';
+            unset($remove['{{#LEAD_SELECCIONADO}}']);
+            $hasSpecialClauses = true;
+        }
+        if ($contract->property->gc_special_clauses->special_clause) {
+            $lang = $this->inSpanish()?'es':'en';
+            $params['{{OPCION_ALTERNATIVA_SELECCIONADA}}'] = $contract->property->gc_special_clauses->special_clause_text->$lang;
+            $hasSpecialClauses = true;
+        }
+        if (!$hasSpecialClauses) {
+            $params['{{#SIN_CLAUSULAS_ESPECIALES_SELECCIONADAS}}'] = '';
+            $params['{{/SIN_CLAUSULAS_ESPECIALES_SELECCIONADAS}}'] = '';
+            unset($remove['{{#SIN_CLAUSULAS_ESPECIALES_SELECCIONADAS}}']);
+        }
         return $this->getTemplate(Template::PDF_templates[10], $params, $remove);
     }
 
-
     private function getNightRestrictionsTable($contract) {
-        return 'FALTA TABLA NIGHT RESTRICTIONS';
+        $year = $contract->year;
+        $html = '<table>';
+        $html .= $this->getNightRestrictionsTableHeader();
+        foreach ($contract->nightrestriction->$year as $range) {
+            $html .= $this->getNightRestrictionsTableRow($range);
+        }
+        $html .= '</table>';
+        return $html;
+    }
+    private function getNightRestrictionsTableRow($nrRange) {
+        return '<tr><td>'.$nrRange->night_restriction.'</td><td>Changeover day</td><td>'.$nrRange->fecha_ini.' - '.$nrRange->fecha_fin.'</td></tr>';
+    }
+    private function getNightRestrictionsTableHeader() {
+        return '<tr><td>Number of nights</td><td>Changeover day</td><td>Range of dates</td></tr>';
     }
 
     /*{
@@ -781,6 +860,10 @@ class ContractController extends Controller
         return false;
     }
 
+    private function hasCustomerAdditionalCosts($contract) {
+        return $contract->mandatory_additional_costs->additonal_costs;
+    }
+
     private function getShortBookingConditionsTables($contract) {
         $year = $contract->year;
         foreach ($contract->short_booking_conditions->$year as $num => $sbc) {
@@ -802,37 +885,94 @@ class ContractController extends Controller
         return '<tr><td>From - To</td><td>Price_per_night</td></tr>';
     }
 
-    private function getWeekPricesTables($contract, $comisionable) {
-        return 'FALTAN LAS  TABLAS DE PRECIOS COMISIONABLES / NO COMISIONABLES';
+    private function getWeekPricesTables($prices_for_year) {
+        $html = '';
+        $comisionable = $prices_for_year->com1;
+        foreach ($prices_for_year->prices_for_people as $num => $prices) {
+            $html .= '<p>'.$num.'guests</p>';
+            $html .= '<table>';
+            $html .= $this->getWeekPricesTablesHeader($comisionable);
+            foreach ($prices as $price) {
+                $html .= $this->getWeekPricesTablesRow($price, $comisionable);
+            }
+            $html .= '</table>';
+        }
+        return $html;
     }
 
+    private function getWeekPricesTablesRow($price, $comisionable) {
+        $price_per_day = $price->sell_price/7;
+        return '<tr><td>'.$price->fecha_ini.'</td><td>'.$price->fecha_fin.'</td><td>'.$price->sell_price.' € ('.$price_per_day.' €/day)</td>'.($comisionable?'<td>'.$price->margin.'</td>':'').'</tr>';
+    }
+    private function getWeekPricesTablesHeader($comisionable) {
+        return '<tr><td>From</td><td>To</td><td>Price per week</td>'.($comisionable?'<td>Applied commission</td>':'').'</tr>';
+    }
 
-    private function getHtmlAditionalCosts() {
-
+    /*
+     * "mandatory_additional_costs" : {
+     *      "additonal_costs": [0|1];
+     *      "mandatory_costs": {
+     *          "services": [
+     *              {
+     *                  "en": "texto",
+     *                  "es": "texto"
+     *              },
+     *              {
+     *                  "en": "texto",
+     *                  "es": "texto"
+     *              }
+     *          ],
+     *          "equipment": [
+     *              {
+     *                  "en": "texto",
+     *                  "es": "texto"
+     *              },
+     *              {
+     *                  "en": "texto",
+     *                  "es": "texto"
+     *              }
+     *          ]
+     *      },
+     *      "optional_costs": {
+     *          "services": [
+     *              {
+     *                  "en": "texto",
+     *                  "es": "texto"
+     *              },
+     *              {
+     *                  "en": "texto",
+     *                  "es": "texto"
+     *              }
+     *          ],
+     *          "equipment": [
+     *              {
+     *                  "en": "texto",
+     *                  "es": "texto"
+     *              },
+     *              {
+     *                  "en": "texto",
+     *                  "es": "texto"
+     *              }
+     *          ]
+     *      }
+     * }
+     */
+    private function getHtmlAditionalCosts($contract)
+    {
         $html = '';
-        /*{{CON_COSTES_ADICIONALES_OBLIGATORIOS}}
-
-        {{CON_COSTES_ADICIONALES_OBLIGATORIOS | SERVICIOS}}
-        Texto 1: Se muestra aquí el texto que haya en el el gestor
-        Texto 2: Se muestra aquí el texto que haya en el el gestor
-        [FIN DE COMUNICACION CON COSTES ADICIONALES OBLIGATORIOS SERVICIOS]
-
-        {{CON_COSTES_ADICIONALES_OBLIGATORIOS |EQUIPAMIENTO}}
-        Texto 1: Se muestra aquí el texto que haya en el el gestor
-        Texto 2: Se muestra aquí el texto que haya en el el gestor
-        [FIN DE COMUNICACION CON COSTES ADICIONALES OBLIGATORIOS EQUIPAMIENTO]
-
-        {{CON_COSTES_ADICIONALES_OPCIONALES}} – campo nuevo!
-
-        {{CON_COSTES_ADICIONALES_OPCIONALES |SERVICIOS}}
-        Texto 1: Se muestra aquí el texto que haya en el el gestor
-        Texto 2: Se muestra aquí el texto que haya en el el gestor
-        [FIN DE COMUNICACION CON COSTES ADICIONALES OPCIONALES SERVCIOS]
-
-        {{CON_COSTES_ADICIONALES_OPCIONALES |EQUIPAMIENTO}}
-        Texto 1: Se muestra aquí el texto que haya en el el gestor
-        Texto 2: Se muestra aquí el texto que haya en el el gestor
-        [FIN DE COMUNICACION CON COSTES ADICIONALES OPCIONALES EQUIPAMIENTO]*/
+        $lang = ($this->inSpanish()?'es':'en');
+        foreach ($contract->mandatory_additional_costs->mandatory_costs->services as $service) {
+            $html .= '<p>'.$service->$lang.'</p>';
+        }
+        foreach ($contract->mandatory_additional_costs->mandatory_costs->equipment as $equipment) {
+            $html .= '<p>'.$equipment->$lang.'</p>';
+        }
+        foreach ($contract->mandatory_additional_costs->optional_costs->services as $service) {
+            $html .= '<p>'.$service->$lang.'</p>';
+        }
+        foreach ($contract->mandatory_additional_costs->optional_costs->equipment as $equipment) {
+            $html .= '<p>'.$equipment->$lang.'</p>';
+        }
         return $html;
     }
 
