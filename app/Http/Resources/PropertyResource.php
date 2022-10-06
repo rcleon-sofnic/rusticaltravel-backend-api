@@ -19,8 +19,8 @@ class PropertyResource extends JsonResource
             return $this->resource;
         }
         $propertyData = parent::toArray($request);
-        $propertyData['price'] = $this->getPriceParsedData($propertyData);
-        $propertyData['nightrestriction'] = $this->getNightRestrictionsParsedData($propertyData);
+        $propertyData['price'] = json_decode(json_encode($this->getPriceParsedData($propertyData));
+        $propertyData['nightrestriction'] = json_decode(json_encode($this->getNightRestrictionsParsedData($propertyData));
         return $propertyData;
     }
 
