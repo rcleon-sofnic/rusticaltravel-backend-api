@@ -219,7 +219,16 @@ class Property extends Model
         'covid19_policy_enabled' => 'int',
         'enable_synchronization' => 'int',
         'gc_tourism_record_status' => 'int',
-        'gc_restrictions_on_events' => 'int'
+        'gc_restrictions_on_events' => 'int',
+        'gc_collaboration_type' => 'array',
+        'gc_restrictions_on_persons' => 'array',
+        'gc_restrictions_on_pool' => 'array',
+        'gc_short_booking_conditions' => 'array',
+        'gc_long_booking_conditions' => 'array',
+        'gc_cancellation_policy_owner' => 'array',
+        'gc_check_in_out' => 'array',
+        'gc_pet_policy' => 'array',
+        'gc_special_clauses' => 'array'
     ];
 
     protected $dates = [
