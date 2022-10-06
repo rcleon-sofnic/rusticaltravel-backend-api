@@ -51,7 +51,7 @@ class ContractController extends Controller
 
         $contract = Contract::create($request->all());
 
-        return (new ContractResource($contract));
+        return (new ContractResource($contract->load('property')));
     }
 
     /**
@@ -64,19 +64,7 @@ class ContractController extends Controller
     {
         //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        // We need to parse price and nightrestriction records. TODO => interfaces
-        $res = $contract->load('property')->jsonSerialize();
-        $res = Contract::calculateNewStateStatus($res);
-        if (isset($res['property'])) {
-            $res['property'] = Property::parsePropertyRawData($res['property']);
-        }
-
-        $res['short_booking_conditions'] = Contract::getShortBookingConditions($res);
-
-        $return['data'] = $res;
-        return $return;
-
-        //return new ContractResource($contract->load('property'));
+        return new ContractResource($contract->load('property'));
     }
 
     /**
