@@ -23,7 +23,8 @@ class ContractResource extends JsonResource
         $contractData = Contract::calculateNewStateStatus($contractData);
         $contractData['property']['price'] = PropertyResource::getPriceParsedData($contractData['property']);
         $contractData['property']['nightrestriction'] = PropertyResource::getNightRestrictionsParsedData($contractData['property']);
-        $contractData['short_booking_conditions'] = json_decode(json_encode($this->getShortBookingConditions($contractData)));
+        $contractData['short_booking_conditions'] = $this->getShortBookingConditions($contractData);
+        $contractData = json_decode(json_encode($contractData));
         return $contractData;
     }
 
