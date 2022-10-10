@@ -83,7 +83,7 @@ class ContractController extends Controller
         $contract->update($request->all());
 
         if ($request->has('property')) {
-            $prop = Property::find($request['property']['id']);
+            $prop = Property::find($request['property']['id'])->load('icsLinks');
             $prop->update($request['property']);
 
             if (isset($request['property']['iban'])) {
@@ -91,9 +91,21 @@ class ContractController extends Controller
                 $iban->update($request['property']['iban']);
             }
             if (isset($request['property']['ics_links'])) {
+                $ics_links_old = array_column($prop->icsLinks->toArray(), 'id', 'id');
                 foreach ($request['property']['ics_links'] as $ics_link){
-                    $ics = PropertiesIcsLink::find($ics_link['id']);
-                    $ics->update($ics_link);
+                    if (isset($ics_link['id'])) {
+                        unset($ics_links_old[$ics_link['id']]);
+                        $ics = PropertiesIcsLink::find($ics_link['id']);
+                        $ics->update($ics_link);
+                    } else {
+                        $ics = new PropertiesIcsLink($ics_link);
+                        $ics_link['id_propiedad'] = $request['property']['id'];
+                        $ics->create($ics_link);
+                    }
+                }
+                foreach ($ics_links_old as $key => $del_ics) {
+                    $ics = PropertiesIcsLink::find($del_ics);
+                    $ics->delete();
                 }
             }
         }
