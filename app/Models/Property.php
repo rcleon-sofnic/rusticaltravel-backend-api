@@ -161,7 +161,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $gc_long_booking_conditions
  * @property string $gc_cancellation_policy_owner
  * @property string $gc_check_in_out
- * @property string $gc_pet_policy
+ * @property int|null $gc_pet_policy
+ * @property string|null $gc_pet_policy_info
  * @property string $gc_special_clauses
  * @property string $gc_cancellation_policy_owner_type
  * @property string $gc_cancellation_policy_owner_special
@@ -227,7 +228,8 @@ class Property extends Model
         'gc_long_booking_conditions' => 'array',
         'gc_cancellation_policy_owner' => 'array',
         'gc_check_in_out' => 'array',
-        'gc_pet_policy' => 'array',
+        'gc_pet_policy' => 'int',
+        'gc_pet_policy_info' => 'array',
         'gc_special_clauses' => 'array'
     ];
 
@@ -393,6 +395,7 @@ class Property extends Model
         'gc_cancellation_policy_owner',
         'gc_check_in_out',
         'gc_pet_policy',
+        'gc_pet_policy_info',
         'gc_special_clauses',
         'gc_cancellation_policy_owner_type',
         'gc_cancellation_policy_owner_special'
