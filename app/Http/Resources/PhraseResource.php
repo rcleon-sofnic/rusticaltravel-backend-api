@@ -25,11 +25,13 @@ class PhraseResource extends JsonResource
      */
     public function getParsedData($data)
     {
-        foreach ($data as $index => $record) {
-            $data[$index]['descripcion'] = strip_tags($record['descripcion']);
-            $data[$index]['descripcion_lnges'] = strip_tags($record['descripcion_lnges']);
+        $arrDataByType = [];
+        foreach ($data as $record) {
+            $record['descripcion'] = strip_tags($record['descripcion']);
+            $record['descripcion_lnges'] = strip_tags($record['descripcion_lnges']);
+            $arrDataByType[$record['tipo']][] = $record;
         }
 
-        return $data;
+        return $arrDataByType;
     }
 }
