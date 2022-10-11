@@ -50,7 +50,10 @@ class Contract extends Model
 
     protected $casts = [
         'property_id' => 'int',
-        'year' => 'int'
+        'year' => 'int',
+        'long_booking_conditions' => 'array',
+        'short_booking_conditions' => 'array',
+        'mandatory_additional_costs' => 'array'
     ];
 
     protected $fillable = [
