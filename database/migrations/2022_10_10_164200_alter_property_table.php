@@ -25,8 +25,14 @@ return new class extends Migration
 
             ALTER TABLE `ohdi9_avz_properties`
             CHANGE COLUMN `gc_pet_policy` `gc_pet_policy` TINYINT NOT NULL DEFAULT 0,
-            ADD COLUMN `gc_pet_policy_info` MEDIUMTEXT NULL AFTER `gc_pet_policy`;
-
+            ADD COLUMN `gc_pet_policy_info` MEDIUMTEXT NULL AFTER `gc_pet_policy`,
+            DROP COLUMN `gc_long_booking_conditions`,
+            DROP COLUMN `gc_short_booking_conditions`,
+            CHANGE COLUMN `gc_collaboration_type` `gc_collaboration_type` MEDIUMTEXT NULL,
+            CHANGE COLUMN `gc_restrictions_on_persons` `gc_restrictions_on_persons` MEDIUMTEXT NULL,
+            CHANGE COLUMN `gc_restrictions_on_pool` `gc_restrictions_on_pool` MEDIUMTEXT NULL,
+            CHANGE COLUMN `gc_check_in_out` `gc_check_in_out` MEDIUMTEXT NULL,
+            CHANGE COLUMN `gc_special_clauses` `gc_special_clauses` MEDIUMTEXT NULL ;
             SET @@sql_mode := @old_sql_mode ;
         ");
     }
