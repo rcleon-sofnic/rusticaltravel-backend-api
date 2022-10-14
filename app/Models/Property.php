@@ -227,6 +227,7 @@ class Property extends Model
         'gc_short_booking_conditions' => 'array',
         'gc_long_booking_conditions' => 'array',
         'gc_cancellation_policy_owner' => 'array',
+        'gc_cancellation_policy_owner_special' => 'array',
         'gc_check_in_out' => 'array',
         'gc_pet_policy' => 'int',
         'gc_pet_policy_info' => 'array',
