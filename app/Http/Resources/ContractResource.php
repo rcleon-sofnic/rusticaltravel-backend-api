@@ -52,7 +52,7 @@ class ContractResource extends JsonResource
 
         $shortBookingConditionsArray = [];
         if (isset($contractData['short_booking_conditions'])) {
-            $shortBookingConditionsArray = json_decode($contractData['short_booking_conditions'], true);
+            $shortBookingConditionsArray = $contractData['short_booking_conditions'];
         }
 
         // 3. Prepare JSON response
