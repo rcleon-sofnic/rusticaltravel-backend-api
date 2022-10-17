@@ -97,8 +97,8 @@ class ContractResource extends JsonResource
      */
     public static function inRange($personPricedata, $nightrestrictionLowDates) {
         foreach ($nightrestrictionLowDates as $nrRange) {
-            if ( $personPricedata['fecha_ini'] >= $nrRange['fecha_ini'] &&
-                $personPricedata['fecha_fin'] <= $nrRange['fecha_fin']
+            if ( $personPricedata['fecha_ini'] >= date("Y-m-d", strtotime($nrRange['fecha_ini'])) &&
+                $personPricedata['fecha_fin'] <= date("Y-m-d", strtotime($nrRange['fecha_fin']))
             ) {
                 return true;
             }
