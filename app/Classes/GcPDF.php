@@ -78,42 +78,6 @@ class GcPDF
         return in_array($lang, [self::ES, self::EN]);
     }
 
-    private function getConfigPDFData()
-    {
-        $margins = [
-            'margin_left' => 10,
-            'margin_right' => 10,
-            'margin_top' => 25,
-            'margin_bottom' => 30,
-            'margin_header' => 5,
-            'margin_footer' => 0
-        ];
-        $importFonts = [
-            'muliextrabold' => [
-                'R' => 'administrator/components/com_avzpropiedades/assets/fonts/Muli-ExtraBold.ttf',
-            ],
-            'mulisemibold' => [
-                'R' => 'administrator/components/com_avzpropiedades/assets/fonts/Muli-SemiBold_0.ttf',
-            ],
-            'mulilight' => [
-                'R' => 'administrator/components/com_avzpropiedades/assets/fonts/Muli-Light_0.ttf',
-            ],
-        ];
-        $header = '<div class="header">
-                <img src="'.env('JPATH_ROOT').env('PDF_HEADER_IMG').'" width="200px" />
-                </div>';
-        $footer = '<div class="footer">
-                <img src="'.env('JPATH_ROOT').env('PDF_FOOTER_IMG').'" />
-                </div>';
-
-        return [
-            'margins' => $margins,
-            'importFonts' => $importFonts,
-            'header' => $header,
-            'footer' => $footer
-        ];
-    }
-
     /**
      * Get template
      *
@@ -586,7 +550,7 @@ class GcPDF
     }
 
     private function getNightRestrictionsTableHeader() {
-        return '<tr><td>Number of nights</td><td>Changeover day</td><td>Range of dates</td></tr>';
+        return '<tr><th>Number of nights</th><th>Changeover day</th><th>Range of dates</th></tr>';
     }
 
     private function getHtmlRestrictionsPerson($restrictions)
@@ -718,7 +682,7 @@ class GcPDF
     }
 
     private function getSBCTableHeader() {
-        return '<tr><td>From - To</td><td>Price_per_night</td></tr>';
+        return '<tr><th>From - To</th><th>Price_per_night</th></tr>';
     }
 
     private function getWeekPricesTables($prices_for_year) {
@@ -727,21 +691,21 @@ class GcPDF
         foreach ($prices_for_year['prices_for_people'] as $num => $prices) {
             $html .= '<p>'.$num.' '.__('guests').'</p>';
             $html .= '<table>';
-            $html .= $this->getWeekPricesTablesHeader($comisionable);
+            $html .= $this->getWeekPricesTableHeader($comisionable);
             foreach ($prices as $price) {
-                $html .= $this->getWeekPricesTablesRow($price, $comisionable);
+                $html .= $this->getWeekPricesTableRow($price, $comisionable);
             }
             $html .= '</table>';
         }
         return $html;
     }
 
-    private function getWeekPricesTablesRow($price, $comisionable) {
+    private function getWeekPricesTableRow($price, $comisionable) {
         $price_per_day = round($price['sell_price']/7, 2);
         return '<tr><td>'.$price['fecha_ini'].'</td><td>'.$price['fecha_fin'].'</td><td>'.$price['sell_price'].' € ('.$price_per_day.' €/day)</td>'.($comisionable?'<td>'.$price['margin'].'</td>':'').'</tr>';
     }
-    private function getWeekPricesTablesHeader($comisionable) {
-        return '<tr><td>From</td><td>To</td><td>Price per week</td>'.($comisionable?'<td>Applied commission</td>':'').'</tr>';
+    private function getWeekPricesTableHeader($comisionable) {
+        return '<tr><th>From</th><th>To</th><th>Price per week</th>'.($comisionable?'<th>Applied commission</th>':'').'</tr>';
     }
 
 
@@ -763,51 +727,142 @@ class GcPDF
         return $html;
     }
 
+    private function getConfigPDFData()
+    {
+        $margins = [
+            'margin_left' => 0,
+            'margin_right' => 0,
+            'margin_top' => 25,
+            'margin_bottom' => 30,
+            'margin_header' => 5,
+            'margin_footer' => 0
+        ];
+        $importFonts = [
+            'muliextrabold' => [
+                'R' => 'administrator/components/com_avzpropiedades/assets/fonts/Muli-ExtraBold.ttf',
+            ],
+            'mulisemibold' => [
+                'R' => 'administrator/components/com_avzpropiedades/assets/fonts/Muli-SemiBold_0.ttf',
+            ],
+            'mulilight' => [
+                'R' => 'administrator/components/com_avzpropiedades/assets/fonts/Muli-Light_0.ttf',
+            ],
+        ];
+        $header = '<div class="header">
+                <img src="'.env('JPATH_ROOT').env('PDF_HEADER_IMG').'" width="200px" />
+                </div>';
+        $footer = '<div class="footer">
+                <img src="'.env('JPATH_ROOT').env('PDF_FOOTER_IMG').'" />
+                </div>';
+
+        return [
+            'margins' => $margins,
+            'importFonts' => $importFonts,
+            'header' => $header,
+            'footer' => $footer
+        ];
+    }
+
     private function getHtmlHeader() {
         return '<html>
             <head>
                 <style>
                 .inkfree {
-                font-family: "Ink Free" ;
+                    font-family: "Ink Free" ;
                 }
                 .muliextrabold {
-                font-family: "Muli ExtraBold";
+                    font-family: "Muli ExtraBold";
                 }
                 body {
-                margin: 0;
-                padding: 0;
-                font-family: mulilight;
-                  font-weight: 400;
-                  font-size: 11px;
-                  line-height: 25px;
+                    font-family: mulilight;
+                    font-weight: 400;
+                    font-size: 11px;
+                    line-height: 25px;
                 }
                 h1 {
-                font-family: mulisemibold;
-                  font-weight: 700;
-                  font-size: 14px;
+                    font-family: mulisemibold;
+                    font-weight: 700;
+                    font-size: 14px;
                 }
                 h2 {
-                font-family: muliextrabold;
-                  font-weight: 800;
-                  font-size: 12px;
+                    font-family: muliextrabold;
+                    font-weight: 800;
+                    font-size: 12px;
                 }
                 h3 {
-                font-family: mulisemibold;
-                  font-weight: 700;
-                  font-size: 12px;
+                    font-family: mulisemibold;
+                    font-weight: 700;
+                    font-size: 12px;
                 }
                 h4, h5 {
-                font-family: mulisemibold;
-                  font-weight: 700;
-                  font-size: 11px;
+                    font-family: mulisemibold;
+                    font-weight: 700;
+                    font-size: 11px;
+                }
+                table {
+                    width: 100%;
+                    border-spacing: 0;
+                    border-left: 0.5px solid black;
+                }
+                tr {
+                    padding: 0;
+                }
+                th {
+                    color: white;
+                    background-color: #587b6f;
+                    font-weight: bold;
+                    text-align: center;
+                    line-height: 25px;
+                    border: 0.5px solid black;
+                    border-left: 0;
+                    border-top: 0
+                    padding: 0;
+                }
+                td {
+                    text-align: center;
+                    line-height: 25px;
+                    border: 0.5px solid black;
+                    border-left: 0;
+                    border-top: 0;
+                    padding: 0;
+                }
+                .center {
+                    text-align: center;
+                }
+                .header {
+                    width: 100%;
+                    height: 100px;
+                    text-align: center;
+                }
+                .clearfix {
+                    clear: both;
+                }
+                .content {
+                    width: 80%;
+                    margin: 0 auto;
+                }
+                hr {
+                    margin: 20px 0;
+                    color: rgb(216,216,216);
+                }
+                .section_more_info {
+                    color: rgb(242,180,110);
+                }
+                .orange_line {
+                    width: 80%;
+                    height: 3px;
+                    background: rgb(242,180,110);
+                    margin: 20px auto;
                 }
                 </style>
             </head>
-            <body>';
+            <body>
+            <div class="content">';
     }
 
     private function getHtmlFooter() {
-        return '</body>
+        return '</div>
+            </body>
             </html>';
     }
 
