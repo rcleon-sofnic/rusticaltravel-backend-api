@@ -51,6 +51,15 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $other_emails
  * @property Carbon|null $access_given
  * @property int $politica_privacidad_aceptada
+ * @property string $communication_language
+ * @property string $docid_type
+ * @property string $docid_value
+ * @property string $address
+ * @property int $company
+ * @property string $company_name
+ * @property string $company_docid_type
+ * @property string $company_address
+ * @property string $company_docid_value
  *
  * @property Collection|Ohdi9AvzUsersLanguage[] $ohdi9_avz_users_languages
  * @property Collection|Ohdi9AvzUsersProperty[] $ohdi9_avz_users_properties
@@ -72,7 +81,8 @@ class Owner extends Model
 		'gid' => 'int',
 		'need_approval' => 'int',
 		'requireReset' => 'int',
-		'politica_privacidad_aceptada' => 'int'
+		'politica_privacidad_aceptada' => 'int',
+        'company' => 'int'
 	];
 
 	protected $dates = [
@@ -124,7 +134,16 @@ class Owner extends Model
 		'other_information',
 		'other_emails',
 		'access_given',
-		'politica_privacidad_aceptada'
+		'politica_privacidad_aceptada',
+        'communication_language',
+        'docid_type',
+        'docid_value',
+        'address',
+        'company',
+        'company_name',
+        'company_docid_type',
+        'company_address',
+        'company_docid_value'
 	];
 
     /*

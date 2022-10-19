@@ -1,0 +1,861 @@
+<?php
+/*
+ *
+ * @category RusticalTravel
+ * @package RusticalTravel/__MODULE__
+ * @author Mj SANTOS <mariajose.santos@ebolution.com>
+ * @copyright 2022 Rustical Travel
+ * @license https://www.rusticaltravel.com/ Proprietary
+ */
+
+namespace App\Classes;
+
+use App\Exceptions\ApplicationException;
+use App\Models\Contract;
+use App\Models\Property;
+use App\Models\Template;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\App;
+
+class GcPDF
+{
+    private const ES = 'es';
+    private const EN = 'en';
+    private $hasNightRestrictionLow = false;
+
+    /**
+    * Create contract PDF.
+    *
+    * @param Contract $contract
+    * @return JsonResponse
+    */
+    public function pdf(Contract $contract)
+    {
+        $this->setLanguage($contract);
+        $this->hasNightRestrictionLow = false;
+        // generar HTML para pasarlo en el endpoint
+        $html = $this->getHtmlHeader();
+        $html .= $this->getHtmlParte0($contract);   //Firmantes
+        $html .= $this->getHtmlParte1($contract);   //Modalidad
+        $html .= $this->getHtmlParte2($contract);   //Tipos colaboracion
+        $html .= $this->getHtmlParte3($contract);   //Restricciones
+        $html .= $this->getHtmlParte4($contract);   //Tarifas
+        $html .= $this->getHtmlParte5($contract);   //Fianzas
+        $html .= $this->getHtmlParte6($contract);   //Formas pago
+        $html .= $this->getHtmlParte7($contract);   //Cancelaciones
+        $html .= $this->getHtmlParte8($contract);   //Hora entrada-salida
+        $html .= $this->getHtmlParte9($contract);   //Mascotas
+        $html .= $this->getHtmlParte10($contract);  //Clausulas especiales
+        $html .= $this->getHtmlFooter();
+
+        if (env('SEND_PDF_CONFIG')) {
+            $data = $this->getConfigPDFData();
+        }
+        $data['html'] = $html;
+        $data['filename'] = 'contract_'.$contract->id.'_'.$contract->year.'_'.date("Ymd").'.pdf';
+
+        $result = $this->getPDFCurl($data);
+        if (!$result) {
+            return response()->json(['message' => 'ERROR'], 200);
+        }
+        if (env('APP_ENV')=='local') {
+            if (is_writable(public_path() . '/')) {
+                file_put_contents(public_path() . '/' . $data['filename'], $result);
+            }
+        }
+        return response()->json(['data' => ['pdf' => base64_encode($result)]], 200);
+    }
+
+    private function setLanguage($contract) {
+        $lang = $contract->property->owners[0]->communication_language;
+        if (!$this->isValidLanguage($lang)) {
+            $lang = 'es';
+        }
+        App::setLocale($lang);
+    }
+
+    private function isValidLanguage($lang){
+        return in_array($lang, [self::ES, self::EN]);
+    }
+
+    private function getConfigPDFData()
+    {
+        $margins = [
+            'margin_left' => 10,
+            'margin_right' => 10,
+            'margin_top' => 25,
+            'margin_bottom' => 30,
+            'margin_header' => 5,
+            'margin_footer' => 0
+        ];
+        $importFonts = [
+            'muliextrabold' => [
+                'R' => 'administrator/components/com_avzpropiedades/assets/fonts/Muli-ExtraBold.ttf',
+            ],
+            'mulisemibold' => [
+                'R' => 'administrator/components/com_avzpropiedades/assets/fonts/Muli-SemiBold_0.ttf',
+            ],
+            'mulilight' => [
+                'R' => 'administrator/components/com_avzpropiedades/assets/fonts/Muli-Light_0.ttf',
+            ],
+        ];
+        $header = '<div class="header">
+                <img src="'.env('JPATH_ROOT').env('PDF_HEADER_IMG').'" width="200px" />
+                </div>';
+        $footer = '<div class="footer">
+                <img src="'.env('JPATH_ROOT').env('PDF_FOOTER_IMG').'" />
+                </div>';
+
+        return [
+            'margins' => $margins,
+            'importFonts' => $importFonts,
+            'header' => $header,
+            'footer' => $footer
+        ];
+    }
+
+    /**
+     * Get template
+     *
+     * @param int $id
+     * @return string
+     */
+    private function getTemplate($id, $params = null, $templs = null) {
+        $template = Template::find($id);
+        $html = $template->cuerpo; //EN
+        if (App::isLocale('es')) {
+            $html = $template->cuerpo_lnges; //ES
+        }
+
+        if (isset($params)) {
+            foreach ($params as $key => $value) {
+                if (is_array($value)) {
+                    $value = implode("<br>", $value);
+                }
+                $html = str_replace($key, $value, $html);
+            }
+        }
+        if (isset($templs)) {
+            foreach ($templs as $key => $val) {
+                $key_fin = str_replace('#', '/', $key);
+                $s1 = explode($key, $html);
+                $s2 = explode($key_fin, $s1[1]);
+                unset($s2[0]);
+                $html = implode(" ", array_merge([$s1[0]], [$s2[1]]));
+            }
+        }
+
+        return $html;
+    }
+
+    /**
+     * @throws ApplicationException
+     */
+    private function getHtmlParte0($contract)
+    {
+        $propertyGcColaborator = __($contract->property->gc_colaborator); // OWNER - MANAGER
+        $ownerInfo = $contract->property->owners[0];
+
+        $ownerName = $ownerInfo->name;
+        $ownerDocType = $ownerInfo->docid_type;
+        $ownerDocValue = $ownerInfo->docid_value;
+
+        if ($contract->property->gc_entity == GcEntity::Empresa) {
+            if ($ownerInfo->company == 0) {
+                throw new ApplicationException("Intentado crear un contrato con una empresa sin los datos de la empresa", 500);
+            }
+            $ownerName = $ownerInfo->company_name;
+            $ownerDocType = $ownerInfo->company_docid_value;
+            $ownerDocValue = $ownerInfo->company_docid_type;
+        }
+        $numeroRegistroTurismo = __('in process');
+        if ($contract->property->gc_tourism_record_status) {
+            $numeroRegistroTurismo = $contract->property->gc_tourism_record;
+        }
+
+        $params['{{PROPERTY_NAME}}'] = $contract->property->name;
+        $params['{{ROL_CONTRACT_NAME}}'] = $ownerName;
+        $params['{{TIPO_ID_DOCUMENT}}'] = $ownerDocType;
+        $params['{{NUMERO_ID_DOCUMENT}}'] = ($ownerDocValue??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
+        $params['{{PROPERTY_GC_COLABORATOR}}'] = $propertyGcColaborator;
+        $params['{{NUMERO_REGISTRO_TURISMO}}'] = $numeroRegistroTurismo;
+        $params['{{PROPERTY_ADDRESS_GPS_COORDINATES}}'] = ($contract->property->gps_notes??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
+        return $this->getTemplate(Template::PDF_templates[0], $params);
+    }
+
+    private function getHtmlParte1($contract)
+    {
+        if ($contract->property->gc_availavility_communication == GcAvailavitityComunication::Gestor) { //gestor de propietarios
+            $params['{{#COMUNICACION_ELEGIDA|GESTOR_PROPIETARIOS}}'] = '';
+            $params['{{/COMUNICACION_ELEGIDA|GESTOR_PROPIETARIOS}}'] = '';
+
+            $remove['{{#COMUNICACION_ELEGIDA|MANUAL}}'] = '';
+            $remove['{{#COMUNICACION_ELEGIDA|SINCRONIZACION}}'] = '';
+        }
+        if ($contract->property->gc_availavility_communication == GcAvailavitityComunication::Ical) { //sincronizacion-ical
+            $params['{{#COMUNICACION_ELEGIDA|SINCRONIZACION}}'] = '';
+            $params['{{/COMUNICACION_ELEGIDA|SINCRONIZACION}}'] = '';
+
+            $remove['{{#COMUNICACION_ELEGIDA|GESTOR_PROPIETARIOS}}'] = '';
+            $remove['{{#COMUNICACION_ELEGIDA|MANUAL}}'] = '';
+        }
+        if ($contract->property->gc_availavility_communication == GcAvailavitityComunication::Email) { //manual-email
+            $params['{{#COMUNICACION_ELEGIDA|MANUAL}}'] = '';
+            $params['{{/COMUNICACION_ELEGIDA|MANUAL}}'] = '';
+
+            $remove['{{#COMUNICACION_ELEGIDA|GESTOR_PROPIETARIOS}}'] = '';
+            $remove['{{#COMUNICACION_ELEGIDA|SINCRONIZACION}}'] = '';
+        }
+        return $this->getTemplate(Template::PDF_templates[1], $params, $remove);
+    }
+
+    private function getHtmlParte2($contract)
+    {
+        $params = $remove = [];
+        $colTypes  = ['HOLD_FIRST',  'REPORT_AND_SELL',  'JUST_SELL'];
+        foreach ($colTypes as $ct) {
+            $remove['{{#MODALIDAD_ELEGIDA|' . $ct . '}}'] = '';
+        }
+        foreach ($contract->property->gc_collaboration_type as $ct) {
+            if (array_search($ct['collaborationType'], $colTypes)) {
+                $params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][] = ' '. __('From').' '.$ct['dates']['from'].' '.__('to').' '.$ct['dates']['to'];
+                unset($remove['{{#MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}']); // si se rellena no hay que quitar el bloque entero, solo las etiquetas
+                $params['{{#MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}'] = '';
+                $params['{{/MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}'] = '';
+                if (!count($params['{{FECHA_CADUCIDAD_MODALIDAD|'.$ct['collaborationType'].'}}']??[])) {
+                    $remove['{{#FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}'] = '';
+                }
+                if ($ct['expiration']) {
+                    $params['{{FECHA_CADUCIDAD_MODALIDAD|'.$ct['collaborationType'].'}}'][] = date('d/m/Y', strtotime($ct['expiration']));
+                    unset($remove['{{#FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}']); // si se rellena no hay que quitar el bloque entero, solo las etiquetas
+                    $params['{{#FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}'] = '';
+                    $params['{{/FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}'] = '';
+                }
+            }
+        }
+        return $this->getTemplate(Template::PDF_templates[2], $params, $remove);
+    }
+
+    private function getHtmlParte3($contract)
+    {
+        $result_persons = $this->getHtmlRestrictionsPerson($contract->property->gc_restrictions_on_persons);
+        $result_pool = $this->getHtmlRestrictionsPool($contract->property->gc_restrictions_on_pool);
+        $result_event = $this->getHtmlRestrictionsEvent($contract->property->gc_restrictions_on_events);
+        $params = array_merge($result_persons['params'], $result_pool['params'], $result_event['params']);
+        $remove = array_merge($result_persons['remove'], $result_pool['remove'], $result_event['remove']);
+        $params['{{TABLA_NIGHT_RESTRICTIONS}}'] = $this->getNightRestrictionsTable($contract);
+        return $this->getTemplate(Template::PDF_templates[3], $params, $remove);
+    }
+
+    private function getHtmlParte4($contract)
+    {
+        $year = $contract->year;
+        $params['{{PROPERTY_NAME}}'] = $contract->property->name;
+        $description_field = 'descripcion'.(App::isLocale('es') ? '_lnges' : '');
+        $acommodation_options_field = 'accommodation_options'.(App::isLocale('es') ? '_lnges' : '');
+
+        $propertyData = $contract->property->jsonSerialize();
+        $prices  = Property::getPriceParsedData($propertyData);
+        $params['{{WEEK_PRICES_TABLES}}'] = $this->getWeekPricesTables($prices[$year]);
+        if ($prices[$year]['com1']) {
+            $params['{{#PRECIOS_COMISIONABLES}}'] = '';
+            $params['{{/PRECIOS_COMISIONABLES}}'] = '';
+            $remove['{{#PRECIOS_NO_COMISIONABLES}}'] = '';
+        } else {
+            $params['{{#PRECIOS_NO_COMISIONABLES}}'] = '';
+            $params['{{/PRECIOS_NO_COMISIONABLES}}'] = '';
+            $remove['{{#PRECIOS_COMISIONABLES}}'] = '';
+        }
+        $params['{{PRICE_YEAR_DESCRIPTION}}'] = $prices[$year][$description_field];
+
+        $contractData = $contract->jsonSerialize();
+        $params['{{ACCOMMODATION_OPTIONS}}'] = $contractData[$acommodation_options_field];
+        if ($contract[$acommodation_options_field]) {
+            $remove['{{#ACCOMMODATION_OPTIONS_NO_INFORMADO}}'] = '';
+        } else {
+            $params['{{#ACCOMMODATION_OPTIONS_NO_INFORMADO}}'] = '';
+            $params['{{/ACCOMMODATION_OPTIONS_NO_INFORMADO}}'] = '';
+        }
+
+        $remove['{{#SHORT_BOOKINGS_COMUNICATION}}'] = '';
+        if ($this->hasNightRestrictionLow) {
+            $params['{{#SHORT_BOOKINGS_COMUNICATION}}'] = '';
+            $params['{{/SHORT_BOOKINGS_COMUNICATION}}'] = '';
+            unset($remove['{{#SHORT_BOOKINGS_COMUNICATION}}']);
+        }
+
+        $params['{{NIGHT_PRICES_TABLES}}'] = $this->getShortBookingConditionsTables($contractData);
+
+        if ($contract->long_booking_conditions['reduction']) {
+            $params['{{NUMERO_NOCHES_CON_REDUCCION_PRECIO}}'] = $contract->long_booking_conditions['nights'];
+            $params['{{PORCENTAJE_DESCUENTO_ESTANCIAS_LARGAS}}'] = $contract->long_booking_conditions['reduction_percent'];
+
+            $params['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
+            $params['{{/LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
+            $remove['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
+            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_DATES}}'] = $contract->long_booking_conditions['dates'][0]['date-from'].'-'.$contract->long_booking_conditions['dates'][0]['date-to'];
+        } else {
+            $params['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
+            $params['{{/LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
+            $remove['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
+        }
+
+        if ($this->hasCustomerAdditionalCosts($contract)) {
+            $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = $this->getHtmlAditionalCosts($contract);
+            $remove['{{#CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
+        } else {
+            $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = '';
+            $params['{{#CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
+            $params['{{/CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
+        }
+
+        return $this->getTemplate(Template::PDF_templates[4], $params, $remove);
+    }
+
+    private function getHtmlParte5($contract)
+    {
+        if (is_numeric($contract->property->security_deposit)){
+            $params['{{DEPOSIT_VALUE}}'] = $contract->property->security_deposit;
+            $params['{{#SECURITY_DEPOSIT}}'] = '';
+            $params['{{/SECURITY_DEPOSIT}}'] = '';
+            $remove['{{#NO_SECURITY_DEPOSIT}}'] = '';
+
+            if ($contract->property->security_deposit_managed_by_rustical == 1) {
+                $params['{{#DEPOSIT_ADMINISTERED_RUSTICAL_TRAVEL}}'] = '';
+                $params['{{/DEPOSIT_ADMINISTERED_RUSTICAL_TRAVEL}}'] = '';
+                $remove['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER}}'] = '';
+            } else {
+                $params['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER}}'] = '';
+                $params['{{/DEPOSIT_ADMINISTERED_PROPERTY_OWNER}}'] = '';
+                $remove['{{#DEPOSIT_ADMINISTERED_RUSTICAL_TRAVEL}}'] = '';
+                $params['{{DEPOSIT_ADMINISTERED_PROPERTY_OWNER_OTHER}}'] = '';
+                $remove['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CASH_ARRIVAL}}'] = '';
+                $remove['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CARD_SWIPE}}'] = '';
+                $remove['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_BANK_TRANSFER}}'] = '';
+
+                switch ($contract->property->security_deposit_cash) {
+                    case GcSecurityDepositCash::Cash:
+                        $params['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CASH_ARRIVAL}}'] = '';
+                        $params['{{/DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CASH_ARRIVAL}}'] = '';
+                        unset($remove['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CASH_ARRIVAL}}']);
+                        break;
+                    case GcSecurityDepositCash::Card:
+                        $params['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CARD_SWIPE}}'] = '';
+                        $params['{{/DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CARD_SWIPE}}'] = '';
+                        unset($remove['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CARD_SWIPE}}']);
+                        break;
+                    case GcSecurityDepositCash::Transfer:
+                        $params['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_BANK_TRANSFER}}'] = '';
+                        $params['{{/DEPOSIT_ADMINISTERED_PROPERTY_OWNER_BANK_TRANSFER}}'] = '';
+                        unset($remove['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_BANK_TRANSFER}}']);
+                        break;
+                    case GcSecurityDepositCash::Other:
+                        $desc = '';
+                        if (isset($contract->property->security_deposit_cash_other)) {
+                            $desc = $contract->property->security_deposit_cash_other[App::getLocale()];
+                        }
+                        $params['{{DEPOSIT_ADMINISTERED_PROPERTY_OWNER_OTHER}}'] = $desc;
+                }
+            }
+
+        } else {
+            $params['{{#NO_SECURITY_DEPOSIT}}'] = '';
+            $params['{{/NO_SECURITY_DEPOSIT}}'] = '';
+            $remove['{{#SECURITY_DEPOSIT}}'] = '';
+        }
+
+        return $this->getTemplate(Template::PDF_templates[5], $params, $remove);
+    }
+
+    private function getHtmlParte6($contract)
+    {
+        $remove['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
+
+        if (is_numeric($contract->property->anticipo_cantidad)) {
+            $params['{{PORCENTAJE_PAGO_ANTICIPO}}'] = $contract->property->anticipo_cantidad;
+            $params['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
+            $params['{{/PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
+            unset($remove['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}']);
+        }
+        if (is_numeric($contract->property->dias_de_pago)) {
+            $params['{{FECHA_PAGO_ANTICIPO_NUMERO_DIAS}}'] = $contract->property->dias_de_pago;
+            $params['{{#FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
+            $params['{{/FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
+            $remove['{{#FECHA_PAGO_ANTICIPADA_NO_INFORMADA}}'] = '';
+        } else {
+            $params['{{#FECHA_PAGO_ANTICIPADA_NO_INFORMADA}}'] = '';
+            $params['{{/FECHA_PAGO_ANTICIPADA_NO_INFORMADA}}'] = '';
+            $remove['{{#FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
+        }
+        if (is_numeric($contract->property->iban_id)) {
+            $params['{{NUMERO_CUENTA_BANCARIA_PROPIETARIO}}'] = $contract->property->iban->iban;
+            $params['{{TITULAR_CUENTA_BANCARIA_PROPIETARIO}}'] = $contract->property->iban->titular;
+            $params['{{#CUENTA_BANCARIA_PROPIETARIO_INFORMADA}}'] = '';
+            $params['{{/CUENTA_BANCARIA_PROPIETARIO_INFORMADA}}'] = '';
+            $remove['{{#CUENTA_BANCARIA_PROPIETARIO_NO_INFORMADA}}'] = '';
+        } else {
+            $params['{{#CUENTA_BANCARIA_PROPIETARIO_NO_INFORMADA}}'] = '';
+            $params['{{/CUENTA_BANCARIA_PROPIETARIO_NO_INFORMADA}}'] = '';
+            $remove['{{#CUENTA_BANCARIA_PROPIETARIO_INFORMADA}}'] = '';
+        }
+
+        return $this->getTemplate(Template::PDF_templates[6], $params, $remove);
+    }
+
+    private function getHtmlParte7($contract)
+    {
+        $remove['{{#POLITICA_CANCELACIONES_MUY_RESTRICTIVA}}'] = '';
+        $remove['{{#POLITICA_CANCELACIONES_RESTRICTIVA}}'] = '';
+        $remove['{{#POLITICA_CANCELACIONES_POCO_RESTRICTIVA}}'] = '';
+        $params['{{POLITICA_CANCELACIONES_PERSONALIZADA}}'] = '';
+        switch ($contract->property->gc_cancellation_policy_owner_type) {  //Very_Restrictive|Restrictive|Normal|Special
+            case GcCancelPolicyOwnerType::VeryRestrictive:
+                $params['{{#POLITICA_CANCELACIONES_MUY_RESTRICTIVA}}'] = '';
+                $params['{{/POLITICA_CANCELACIONES_MUY_RESTRICTIVA}}'] = '';
+                unset($remove['{{#POLITICA_CANCELACIONES_MUY_RESTRICTIVA}}']);
+                break;
+            case GcCancelPolicyOwnerType::Restrictive:
+                $params['{{#POLITICA_CANCELACIONES_RESTRICTIVA}}'] = '';
+                $params['{{/POLITICA_CANCELACIONES_RESTRICTIVA}}'] = '';
+                unset($remove['{{#POLITICA_CANCELACIONES_RESTRICTIVA}}']);
+                break;
+            case GcCancelPolicyOwnerType::Normal:
+                $params['{{#POLITICA_CANCELACIONES_POCO_RESTRICTIVA}}'] = '';
+                $params['{{/POLITICA_CANCELACIONES_POCO_RESTRICTIVA}}'] = '';
+                unset($remove['{{#POLITICA_CANCELACIONES_POCO_RESTRICTIVA}}']);
+                break;
+            case GcCancelPolicyOwnerType::Special:
+                $pos = '';;
+                if (isset($contract->property->gc_cancellation_policy_owner_special)) {
+                    $pos = '<p>'.$contract->property->gc_cancellation_policy_owner_special[App::getLocale()].'</p>';
+                }
+                $params['{{POLITICA_CANCELACIONES_PERSONALIZADA}}'] = $pos;
+                break;
+        }
+
+        return $this->getTemplate(Template::PDF_templates[7], $params, $remove);
+    }
+
+    private function getHtmlParte8($contract)
+    {
+        $params['{{HORA_INICIO_CHECK_IN}}'] = $contract->property->gc_check_in_out['checkInFrom'];
+        $params['{{HORA_FIN_CHECK_IN}}'] = $contract->property->gc_check_in_out['checkInTo'];
+        $params['{{HORA_CHECK_OUT}}'] = $contract->property->gc_check_in_out['checkOut'];
+        $params['{{COSTE_LATE_CHECK_IN}}'] = '';
+        $params['{{INFO_ADICIONAL_CHECK_IN_OUT}}'] = '';
+        $remove['{{#FLEXIBLE_CHECK_IN_TIME}}'] = '';
+
+        if ($contract->property->gc_check_in_out['flexibleTime']) {
+            $params['{{#FLEXIBLE_CHECK_IN_TIME}}'] = '';
+            $params['{{/FLEXIBLE_CHECK_IN_TIME}}'] = '';
+            unset($remove['{{#FLEXIBLE_CHECK_IN_TIME}}']);
+        }
+        if ($contract->property->gc_check_in_out['lateCheckIn']) {
+            $desc = '';
+            if (isset($contract->property->gc_check_in_out['description'])) {
+                $desc = '<p>'.$contract->property->gc_check_in_out['description'][App::getLocale()].'</p>';
+            }
+            $params['{{FLEXIBLE_CHECK_IN_TIME}}'] = '<p>'.$desc.'</p>';
+        }
+        $desc = '';
+        if (isset($contract->property->gc_check_in_out['additional'])) {
+            $desc = '<p>'.$contract->property->gc_check_in_out['additional'][App::getLocale()].'</p>';
+        }
+        $params['{{INFO_ADICIONAL_CHECK_IN_OUT}}'] = '<p>'.$desc.'</p>';
+
+        return $this->getTemplate(Template::PDF_templates[8], $params, $remove);
+    }
+
+    private function getHtmlParte9($contract)
+    {
+        $params['{{CAMPO_COSTES_ADICIONALES_MASCOTAS}}'] = '';
+        $params['{{CAMPO_CONDICIONES_PARTICULARES_MASCOTAS}}'] = '';
+        $remove['{{#POLITICA_MASCOTAS_UNKOWN}}'] = '';
+        $remove['{{#POLITICA_MASCOTAS_NO_ACEPTADAS}}'] = '';
+        $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
+
+        switch ($contract->property->gc_pet_policy) {  // 0 => NO acepta mascotas    1 => Si acepta mascotas       2 => Unknow
+            case GcPetPolicy::NoAcepta:
+                $params['{{#POLITICA_MASCOTAS_NO_ACEPTADAS}}'] = '';
+                $params['{{/POLITICA_MASCOTAS_NO_ACEPTADAS}}'] = '';
+                unset($remove['{{#POLITICA_MASCOTAS_NO_ACEPTADAS}}']);
+                break;
+            case GcPetPolicy::Acepta:
+                $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
+                $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
+                unset($remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}']);
+                if (isset($contract->property->gc_pet_policy_info['costsText'])) {
+                    $text = $contract->property->gc_pet_policy_info['costsText'][app::getLocale()];
+                    $params['{{CAMPO_COSTES_ADICIONALES_MASCOTAS}}'] .= '<p>'.$text.'</p>';
+                    $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
+                    $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
+                    $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_SIN_COSTES_ADICIONALES}}'] = '';
+                } else {
+                    $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_SIN_COSTES_ADICIONALES}}'] = '';
+                    $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_SIN_COSTES_ADICIONALES}}'] = '';
+                    $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
+                }
+
+                if ($contract->property->gc_pet_policy_info['conditions']) {
+                    $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
+                    $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
+                } else {
+                    $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
+                }
+
+                if (isset($contract->property->gc_pet_policy_info['conditionsText'])) {
+                    $text = $contract->property->gc_pet_policy_info['conditionsText'][app::getLocale()];
+                    $params['{{CAMPO_CONDICIONES_PARTICULARES_MASCOTAS}}'] .= '<p>'.$text.'</p>';
+                    $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
+                    $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
+                } else {
+                    $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
+                }
+                break;
+            case GcPetPolicy::Unknow:
+                $params['{{#POLITICA_MASCOTAS_UNKOWN}}'] = '';
+                $params['{{/POLITICA_MASCOTAS_UNKOWN}}'] = '';
+                unset($remove['{{#POLITICA_MASCOTAS_UNKOWN}}']);
+                break;
+        }
+
+        return $this->getTemplate(Template::PDF_templates[9], $params, $remove);
+    }
+
+    private function getHtmlParte10($contract)
+    {
+        $params['{{OPCION_ALTERNATIVA_SELECCIONADA}}'] = '';
+        $remove['{{#SIN_CLAUSULAS_ESPECIALES_SELECCIONADAS}}'] = '';
+        $remove['{{#PRELIAISON_SELECCIONADO}}'] = '';
+        $remove['{{#AUTO_CHECKIN_SELECCIONADO}}'] = '';
+        $remove['{{#LEAD_SELECCIONADO}}'] = '';
+        $hasSpecialClauses = false;
+
+        if ($contract->property->gc_special_clauses['preliaison']) {
+            $params['{{#PRELIAISON_SELECCIONADO}}'] = '';
+            $params['{{/PRELIAISON_SELECCIONADO}}'] = '';
+            unset($remove['{{#PRELIAISON_SELECCIONADO}}']);
+            $hasSpecialClauses = true;
+        }
+        if ($contract->property->gc_special_clauses['checkin']) {
+            $params['{{#AUTO_CHECKIN_SELECCIONADO}}'] = '';
+            $params['{{/AUTO_CHECKIN_SELECCIONADO}}'] = '';
+            unset($remove['{{#AUTO_CHECKIN_SELECCIONADO}}']);
+            $hasSpecialClauses = true;
+        }
+        if ($contract->property->gc_special_clauses['lead']) {
+            $params['{{#LEAD_SELECCIONADO}}'] = '';
+            $params['{{/LEAD_SELECCIONADO}}'] = '';
+            unset($remove['{{#LEAD_SELECCIONADO}}']);
+            $hasSpecialClauses = true;
+        }
+        if ($contract->property->gc_special_clauses['specialClause']) {
+            $desc = '';
+            if (isset($contract->property->gc_special_clauses['description'])) {
+                $desc = $contract->property->gc_special_clauses['description'][app::getLocale()];
+            }
+            $params['{{OPCION_ALTERNATIVA_SELECCIONADA}}'] = $desc;
+            $hasSpecialClauses = true;
+        }
+        if (!$hasSpecialClauses) {
+            $params['{{#SIN_CLAUSULAS_ESPECIALES_SELECCIONADAS}}'] = '';
+            $params['{{/SIN_CLAUSULAS_ESPECIALES_SELECCIONADAS}}'] = '';
+            unset($remove['{{#SIN_CLAUSULAS_ESPECIALES_SELECCIONADAS}}']);
+        }
+        return $this->getTemplate(Template::PDF_templates[10], $params, $remove);
+    }
+
+    private function getNightRestrictionsTable($contract) {
+        $year = $contract->year;
+        $html = '<table>';
+        $html .= $this->getNightRestrictionsTableHeader();
+        $propertyData = $contract->property->jsonSerialize();
+        $nightrestrictions  = Property::getNightRestrictionsParsedData($propertyData);
+        foreach ($nightrestrictions[$year] as $range) {
+            $html .= $this->getNightRestrictionsTableRow($range);
+            if ($range['mode']=='LOW') {
+                $this->hasNightRestrictionLow = true;
+            }
+        }
+        $html .= '</table>';
+        return $html;
+    }
+
+    private function getNightRestrictionsTableRow($nrRange) {
+        return '<tr><td>'.$nrRange['night_restriction'].'</td><td>????</td><td>'.$nrRange['range_of_dates'].'</td></tr>';
+    }
+
+    private function getNightRestrictionsTableHeader() {
+        return '<tr><td>Number of nights</td><td>Changeover day</td><td>Range of dates</td></tr>';
+    }
+
+    private function getHtmlRestrictionsPerson($restrictions)
+    {
+        $params = $remove = [];
+        if (!isset($restrictions)) {
+            return ['params' => $params, 'remove' => $remove];
+        }
+        if ($restrictions['restriction'] == 0) {
+            $params['{{#RESTRICCIONES|PEOPLE|NO_APLICAN}}'] = '';
+            $params['{{/RESTRICCIONES|PEOPLE|NO_APLICAN}}'] = '';
+            $remove['{{#RESTRICCIONES|PEOPLE}}'] = '';
+        }
+        if ($restrictions['restriction'] == 1) {
+            $params['{{#RESTRICCIONES|PEOPLE}}'] = '';
+            $params['{{/RESTRICCIONES|PEOPLE}}'] = '';
+            $remove['{{#RESTRICCIONES|PEOPLE|NO_APLICAN}}'] = '';
+            $remove['{{#RESTRICCIONES|CHILDREN_ALLOWANCE}}'] = '';
+            if ($restrictions['childrenAllowance'] == 1) {
+                $params['{{#RESTRICCIONES|CHILDREN_ALLOWANCE}}'] = '';
+                $params['{{/RESTRICCIONES|CHILDREN_ALLOWANCE}}'] = '';
+                $params['{{EDAD_MINIMA_ACEPTACION_NINOS}}'] = $restrictions['childrenMinAge'];
+                unset($remove['{{#RESTRICCIONES|CHILDREN_ALLOWANCE}}']);
+            }
+            if ($restrictions['others'] == 1) {
+                $params['{{RESTRICCIONES|OTHER_PEOPLE}}'] = $restrictions['othersText'][app::getLocale()];
+            }
+        }
+        return ['params' => $params, 'remove' => $remove];
+    }
+
+    private function getHtmlRestrictionsPool($restrictions)
+    {
+        $params = $remove = [];
+        if (!isset($restrictions)) {
+            return ['params' => $params, 'remove' => $remove];
+        }
+        $remove['{{#RESTRICCIONES|POOL}}'] = '';
+        if ($restrictions['restrictionOnPool'] == 1) {
+            unset($remove['{{#RESTRICCIONES|POOL}}']);
+            $params['{{#RESTRICCIONES|POOL}}'] = '';
+            $params['{{/RESTRICCIONES|POOL}}'] = '';
+        }
+        $remove['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
+        /* if ($restrictions['allSeasons'] == 1) {
+             unset($remove['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}']);
+             $params['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
+             $params['{{/RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
+             $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
+
+             if ($restrictions['allSeasonsTime'] == 1) {
+                 unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}']);
+                 $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
+                 $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
+                 $params['{{DIA_INICIO_TEMPORADA_BANO}}'] = $restrictions['allSeasonsFrom'];
+                 $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $restrictions['allSeasonsFromMonth'];
+                 $params['{{DIA_FIN_TEMPORADA_BANO}}'] = $restrictions['allSeasonsUntil'];
+                 $params['{{MES_FIN_TEMPORADA_BANO}}'] = $restrictions['allSeasonsUntilMonth'];
+             }
+         }*/
+
+        $remove['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
+        if ($restrictions['hasBathTime'] == 1) {
+            unset($remove['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}']);
+            $params['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
+            $params['{{/RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
+            $params['{{DIA_INICIO_TEMPORADA_PISCINA}}'] = __($restrictions['bathSeasonFrom']);
+            $params['{{MES_INICIO_TEMPORADA_PISCINA}}'] = date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonFromMonth'].'-1'));
+            $params['{{DIA_FIN_TEMPORADA_PISCINA}}'] = __($restrictions['bathSeasonUntil']);
+            $params[ '{{MES_FIN_TEMPORADA_PISCINA}}'] = date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonUntilMonth'].'-1'));
+            $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
+
+            /*if ($restrictions['open_recommended_dates'] == 1) {
+                unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}']);
+                $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
+                $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
+                $params['{{DIA_INICIO_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_ini_day'];
+                $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_ini_month'];
+                $params['{{DIA_FIN_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_end_day'];
+                $params['{{MES_FIN_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_end_month'];
+            }*/
+        }
+
+        if ($restrictions['others']) {
+            $params['{{RESTRICCIONES|OTHER_POOL}}'] = $restrictions['othersText'][App::getLocale()];
+        }
+
+        return ['params' => $params, 'remove' => $remove];
+    }
+
+    private function getHtmlRestrictionsEvent($restrictions)
+    {
+        $params = [];
+        $remove['{{#RESTRICCIONES|EVENTS}}'] = '';
+        if ($restrictions == 1) {
+            $params['{{#RESTRICCIONES|EVENTS}}'] = '';
+            $params['{{/RESTRICCIONES|EVENTS}}'] = '';
+            unset($remove['{{#RESTRICCIONES|EVENTS}}']);
+        }
+        return ['params' => $params, 'remove' => $remove];
+    }
+
+    private function hasCustomerAdditionalCosts($contract) {
+        return $contract->mandatory_additional_costs['hasAdditionalCost'];
+    }
+
+    private function getShortBookingConditionsTables($contractData) {
+        $html = '';
+        if ($contractData['short_booking_conditions']) {
+            foreach ($contractData['short_booking_conditions'][$contractData['year']] as $num => $sbc) {
+                $html = '<p>Sleeps '.$num.'</p>';
+                $html .= '<table>';
+                $html .= $this->getSBCTableHeader();
+                foreach ($sbc as $range) {
+                    $html .= $this->getSBCTableRow($range);
+                }
+                $html .= '</table>';
+            }
+        }
+        return $html;
+    }
+
+    private function getSBCTableRow($sbcRange) {
+        $pp = 'PRICE_PENALTY???';
+        if (isset($sbcRange['price_penalty'])) {
+            $pp = $sbcRange['price_penalty'];
+        }
+        return '<tr><td>'.$sbcRange['dates'].'</td><td>'.$pp.'</td></tr>';
+    }
+
+    private function getSBCTableHeader() {
+        return '<tr><td>From - To</td><td>Price_per_night</td></tr>';
+    }
+
+    private function getWeekPricesTables($prices_for_year) {
+        $html = '';
+        $comisionable = $prices_for_year['com1'];
+        foreach ($prices_for_year['prices_for_people'] as $num => $prices) {
+            $html .= '<p>'.$num.' '.__('guests').'</p>';
+            $html .= '<table>';
+            $html .= $this->getWeekPricesTablesHeader($comisionable);
+            foreach ($prices as $price) {
+                $html .= $this->getWeekPricesTablesRow($price, $comisionable);
+            }
+            $html .= '</table>';
+        }
+        return $html;
+    }
+
+    private function getWeekPricesTablesRow($price, $comisionable) {
+        $price_per_day = round($price['sell_price']/7, 2);
+        return '<tr><td>'.$price['fecha_ini'].'</td><td>'.$price['fecha_fin'].'</td><td>'.$price['sell_price'].' € ('.$price_per_day.' €/day)</td>'.($comisionable?'<td>'.$price['margin'].'</td>':'').'</tr>';
+    }
+    private function getWeekPricesTablesHeader($comisionable) {
+        return '<tr><td>From</td><td>To</td><td>Price per week</td>'.($comisionable?'<td>Applied commission</td>':'').'</tr>';
+    }
+
+
+    private function getHtmlAditionalCosts($contract)
+    {
+        $html = '';
+        foreach ($contract->mandatory_additional_costs['mandatoryServices'] as $service) {
+            $html .= '<p>'.$service[App::getLocale()].'</p>';
+        }
+        foreach ($contract->mandatory_additional_costs['mandatoryEquipment'] as $equipment) {
+            $html .= '<p>'.$equipment[App::getLocale()].'</p>';
+        }
+        foreach ($contract->mandatory_additional_costs['optionalServices'] as $service) {
+            $html .= '<p>'.$service[App::getLocale()].'</p>';
+        }
+        foreach ($contract->mandatory_additional_costs['optionalEquipment'] as $equipment) {
+            $html .= '<p>'.$equipment[App::getLocale()].'</p>';
+        }
+        return $html;
+    }
+
+    private function getHtmlHeader() {
+        return '<html>
+            <head>
+                <style>
+                .inkfree {
+                font-family: "Ink Free" ;
+                }
+                .muliextrabold {
+                font-family: "Muli ExtraBold";
+                }
+                body {
+                margin: 0;
+                padding: 0;
+                font-family: mulilight;
+                  font-weight: 400;
+                  font-size: 11px;
+                  line-height: 25px;
+                }
+                h1 {
+                font-family: mulisemibold;
+                  font-weight: 700;
+                  font-size: 14px;
+                }
+                h2 {
+                font-family: muliextrabold;
+                  font-weight: 800;
+                  font-size: 12px;
+                }
+                h3 {
+                font-family: mulisemibold;
+                  font-weight: 700;
+                  font-size: 12px;
+                }
+                h4, h5 {
+                font-family: mulisemibold;
+                  font-weight: 700;
+                  font-size: 11px;
+                }
+                </style>
+            </head>
+            <body>';
+    }
+
+    private function getHtmlFooter() {
+        return '</body>
+            </html>';
+    }
+
+    /**********
+     * @param $url string
+     * @param $header array
+     * @param $data array
+     * @param $action string
+     * @param $implode bool
+     *
+     * @return string json
+     * */
+    private function getPDFCurl($data) {
+        $url = env('JOOMLA_URL'). env('JOOMLA_PDF_QUERYSTRING');
+        $header = [
+            "Accept:*/*",
+            "Content-Type: application/x-www-form-urlencoded"
+        ];
+
+        $curl = curl_init($url);
+        curl_setopt($curl, CURLOPT_HTTPHEADER, $header);
+
+        curl_setopt($curl, CURLOPT_POST, true);  // application/x-www-form-urlencoded
+        curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($data));
+
+        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+
+        $result = curl_exec($curl);
+        if (json_decode($result) !==null ){
+            $result = json_decode($result);
+        }
+
+        if (curl_errno($curl)){
+            $error = "CURL ERROR: ".curl_error($curl);
+            curl_close($curl);
+            return false;
+        }
+        if (isset($result->error) || isset($result->errors)) {
+            $error = "CURL url: ".$url ."<br>".
+                "header: ". json_encode($header) ."<br>".
+                "params: ". json_encode($data) ."<br>".
+                "result: ". json_encode($result);
+            return false;
+        }
+
+        curl_close($curl);
+        return $result;
+    }
+}
