@@ -231,7 +231,8 @@ class Property extends Model
         'gc_check_in_out' => 'array',
         'gc_pet_policy' => 'int',
         'gc_pet_policy_info' => 'array',
-        'gc_special_clauses' => 'array'
+        'gc_special_clauses' => 'array',
+        'security_deposit_cash_other' => 'array'
     ];
 
     protected $dates = [
