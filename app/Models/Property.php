@@ -6,8 +6,10 @@
 
 namespace App\Models;
 
+use App\Http\Resources\PropertyResource;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 
 /**
  * Class Property
@@ -545,6 +547,20 @@ class Property extends Model
         }
 
         return $nightRestrictions;
+    }
+
+    /**
+     * Return array with model load parsed data
+     *
+     * @param int $id
+     * @return mixed
+     */
+    public static function loadByIdWithRelations(int $id): mixed
+    {
+        $property = Property::find($id);
+        $propertyResource = new PropertyResource($property->load(Property::relations));
+        $propertyData = $propertyResource->toArray(new Request());
+        return json_decode(json_encode($propertyData), true);
     }
 
 }

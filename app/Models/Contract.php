@@ -13,8 +13,10 @@
 
 namespace App\Models;
 
+use App\Http\Resources\ContractResource;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 
 /**
  * Class Contract
@@ -44,6 +46,18 @@ class Contract extends Model
     const NON_UPDATABLE_FIELDS = [
         'property_id',
         'year'
+    ];
+
+    const REPLICATABLE_FIELDS = [
+        'changeover_day',
+        'collaboration_type',
+        'changeover_day',
+        'changeover_day_lnges',
+        'accommodation_options',
+        'accommodation_options_lnges',
+        'mandatory_additional_costs',
+        'short_booking_conditions',
+        'long_booking_conditions'
     ];
 
     protected $table = 'ohdi9_avz_contracts';
@@ -91,6 +105,21 @@ class Contract extends Model
     public function contractsHistory()
     {
         return $this->hasMany(ContractHistory::class, 'id', 'id');
+    }
+
+    public static function retrieveDefaultInfo($contractData): array
+    {
+        // Copy property static fields to contract only if new contract in new contract system
+        if ($contractDataLastYear = self::existsPreviousYear($contractData)) {
+            $contractData = self::addLastYearInfoToRequest($contractData, $contractDataLastYear);
+        } else {
+            $propertyData = Property::loadByIdWithRelations($contractData['property_id']);
+            $contractData['changeover_day'] = $propertyData['price'][$contractData['year']]['changeover_day'] ?? '';
+            $contractData['changeover_day_lnges'] =
+                $propertyData['price'][$contractData['year']]['changeover_day_lnges'] ?? '';
+        }
+
+        return Contract::calculateNewStateStatus($contractData);
     }
 
 
@@ -142,15 +171,47 @@ class Contract extends Model
 
     /**
      * @param $contractData
-     * @return bool
+     * @return int
      */
-    public static function existsPreviousYear($contractData): bool
+    public static function existsPreviousYear($contractData)
     {
-        return false;
+        $result  = Contract::where('property_id', $contractData['property_id'])
+                        ->where('year', ($contractData['year']-1))
+                        ->first();
+
+        return $result ?: false;
     }
 
     public static function allRequiredOk($contractData, $contract = false): bool
     {
-        return true;
+        return false;
+    }
+
+    /**
+     * Return array with model load parsed data
+     *
+     * @param int $id
+     * @return mixed
+     */
+    public static function loadByIdWithRelations(int $id): mixed
+    {
+        $contract = Contract::find($id);
+        $contractResource = new ContractResource($contract->load('property'));
+        $contractData = $contractResource->toArray(new Request());
+        return json_decode(json_encode($contractData), true);
+    }
+
+    /**
+     * @param array $contract
+     * @param $contractLastYear
+     * @return array
+     */
+    public static function addLastYearInfoToRequest(array $contract, $contractLastYear): array
+    {
+        foreach (self::REPLICATABLE_FIELDS as $field) {
+            $contract[$field] = $contractLastYear->{$field};
+        }
+
+        return $contract;
     }
 }
