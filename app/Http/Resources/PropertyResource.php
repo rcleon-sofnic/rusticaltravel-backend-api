@@ -2,18 +2,21 @@
 
 namespace App\Http\Resources;
 
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use JsonSerializable;
 
 class PropertyResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param Request $request
+     * @return Collection|array|JsonSerializable|Arrayable
      */
-    public function toArray($request)
+    public function toArray($request): Collection|array|JsonSerializable|Arrayable
     {
         if ($this->resource instanceof Collection) {
             return $this->resource;
@@ -21,8 +24,7 @@ class PropertyResource extends JsonResource
         $propertyData = parent::toArray($request);
         $propertyData['price'] = $this->getPriceParsedData($propertyData);
         $propertyData['nightrestriction'] = $this->getNightRestrictionsParsedData($propertyData);
-        $propertyData = json_decode(json_encode($propertyData));
-        return $propertyData;
+        return json_decode(json_encode($propertyData));
     }
 
     /**
@@ -38,6 +40,8 @@ class PropertyResource extends JsonResource
                 if (!isset($prices[$year])) {
                     $prices[$year]['descripcion'] = $priceInfo['descripcion'];
                     $prices[$year]['descripcion_lnges'] = $priceInfo['descripcion_lnges'];
+                    $prices[$year]['changeover_day'] = $priceInfo['changeover_day'] ?? '';
+                    $prices[$year]['changeover_day_lnges'] = $priceInfo['changeover_day_lnges'] ?? '';
                     $prices[$year]['com1'] = $priceInfo['com1'];
                     $prices[$year]['com1_cantidad'] = $priceInfo['com1_cantidad'];
                 }

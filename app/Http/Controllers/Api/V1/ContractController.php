@@ -45,7 +45,7 @@ class ContractController extends Controller
         $contractData = $request->all();
         $contractData['state'] = Contract::STATE_NEW;
         $contractData['status'] = Contract::STATUS_PENDING;
-        $contractData = Contract::calculateNewStateStatus($contractData);
+        $contractData = Contract::retrieveDefaultInfo($contractData);
         $request->merge($contractData);
 
         $contract = Contract::create($request->all());
