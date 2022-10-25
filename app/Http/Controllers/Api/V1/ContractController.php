@@ -76,7 +76,7 @@ class ContractController extends Controller
     public function update(ContractRequest $request, Contract $contract)
     {
         $contractData = $request->all();
-        $contractData = Contract::prepareAndValidateEnteredData($contractData, $contract);
+        $contractData = Contract::prepareAndValidateEnteredData($contractData, $contract, $request);
         $request->merge($contractData);
 
         $contract->update($request->all());

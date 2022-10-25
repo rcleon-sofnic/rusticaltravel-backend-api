@@ -146,7 +146,7 @@ class Contract extends Model
      * @param Contract $contract
      * @return array
      */
-    public static function prepareAndValidateEnteredData($contractData, Contract $contract): array
+    public static function prepareAndValidateEnteredData($contractData, Contract $contract, $request): array
     {
         foreach (self::NON_UPDATABLE_FIELDS as $removeField) {
             unset($contractData[$removeField]);
@@ -162,7 +162,9 @@ class Contract extends Model
         $contractData['year'] = $contract->year;
         $contractData['updated_at'] = date("Y-m-d H:i:s");
 
-        if (in_array($contract->state, [Contract::STATE_NEW, Contract::STATE_RENOVATION])) {
+        if ($request->getMethod() == 'POST' &&
+            in_array($contract->state, [Contract::STATE_NEW, Contract::STATE_RENOVATION])
+        ) {
             $contractData = Contract::calculateNewStateStatus($contractData);
         }
 
