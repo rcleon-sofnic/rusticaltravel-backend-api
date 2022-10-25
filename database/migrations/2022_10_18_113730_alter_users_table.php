@@ -33,9 +33,16 @@ return new class extends Migration
     public function down()
     {
         DB::statement("
-        ALTER TABLE `ohdi9_avz_contracts`
-              DROP COLUMN `accommodation_options`,
-              DROP COLUMN `accommodation_options_lnges`;
+        ALTER TABLE `ohdi9_avz_users`
+            DROP COLUMN `communication_language`,
+            DROP COLUMN `docid_type`,
+            DROP COLUMN `docid_value`,
+            DROP COLUMN `address`,
+            DROP COLUMN `company`,
+            DROP COLUMN `company_name`,
+            DROP COLUMN `company_docid_type`,
+            DROP COLUMN `company_address`,
+            DROP COLUMN `company_docid_value`;
         ");
     }
 };
