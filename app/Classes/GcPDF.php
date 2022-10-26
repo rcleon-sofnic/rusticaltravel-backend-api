@@ -402,31 +402,36 @@ class GcPDF
 
     private function getHtmlParte8($contract)
     {
-        $params['{{HORA_INICIO_CHECK_IN}}'] = $contract->property->gc_check_in_out['checkInFrom'];
-        $params['{{HORA_FIN_CHECK_IN}}'] = $contract->property->gc_check_in_out['checkInTo'];
-        $params['{{HORA_CHECK_OUT}}'] = $contract->property->gc_check_in_out['checkOut'];
+        $params['{{HORA_INICIO_CHECK_IN}}'] = '';
+        $params['{{HORA_FIN_CHECK_IN}}'] = '';
+        $params['{{HORA_CHECK_OUT}}'] = '';
         $params['{{COSTE_LATE_CHECK_IN}}'] = '';
         $params['{{INFO_ADICIONAL_CHECK_IN_OUT}}'] = '';
         $remove['{{#FLEXIBLE_CHECK_IN_TIME}}'] = '';
 
-        if ($contract->property->gc_check_in_out['flexibleTime']) {
-            $params['{{#FLEXIBLE_CHECK_IN_TIME}}'] = '';
-            $params['{{/FLEXIBLE_CHECK_IN_TIME}}'] = '';
-            unset($remove['{{#FLEXIBLE_CHECK_IN_TIME}}']);
-        }
-        if ($contract->property->gc_check_in_out['lateCheckIn']) {
-            $desc = '';
-            if (isset($contract->property->gc_check_in_out['description'])) {
-                $desc = '<p>'.$contract->property->gc_check_in_out['description'][App::getLocale()].'</p>';
-            }
-            $params['{{FLEXIBLE_CHECK_IN_TIME}}'] = '<p>'.$desc.'</p>';
-        }
-        $desc = '';
-        if (isset($contract->property->gc_check_in_out['additional'])) {
-            $desc = '<p>'.$contract->property->gc_check_in_out['additional'][App::getLocale()].'</p>';
-        }
-        $params['{{INFO_ADICIONAL_CHECK_IN_OUT}}'] = '<p>'.$desc.'</p>';
+        if (isset($contract->property->gc_check_in_out)) {
+            $params['{{HORA_INICIO_CHECK_IN}}'] = $contract->property->gc_check_in_out['checkInFrom']??'';
+            $params['{{HORA_FIN_CHECK_IN}}'] = $contract->property->gc_check_in_out['checkInTo']??'';
+            $params['{{HORA_CHECK_OUT}}'] = $contract->property->gc_check_in_out['checkOut']??'';
 
+            if ($contract->property->gc_check_in_out['flexibleTime']??0) {
+                $params['{{#FLEXIBLE_CHECK_IN_TIME}}'] = '';
+                $params['{{/FLEXIBLE_CHECK_IN_TIME}}'] = '';
+                unset($remove['{{#FLEXIBLE_CHECK_IN_TIME}}']);
+            }
+            if ($contract->property->gc_check_in_out['lateCheckIn']??0) {
+                $desc = '';
+                if (isset($contract->property->gc_check_in_out['description'])) {
+                    $desc = '<p>'.$contract->property->gc_check_in_out['description'][App::getLocale()].'</p>';
+                }
+                $params['{{FLEXIBLE_CHECK_IN_TIME}}'] = '<p>'.$desc.'</p>';
+            }
+            $desc = '';
+            if (isset($contract->property->gc_check_in_out['additional'])) {
+                $desc = '<p>'.$contract->property->gc_check_in_out['additional'][App::getLocale()].'</p>';
+            }
+            $params['{{INFO_ADICIONAL_CHECK_IN_OUT}}'] = '<p>'.$desc.'</p>';
+        }
         return $this->getTemplate(Template::PDF_templates[8], $params, $remove);
     }
 
