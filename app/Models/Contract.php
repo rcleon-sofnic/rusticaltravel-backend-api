@@ -229,6 +229,9 @@ class Contract extends Model
                 if (!isset($aux)) {
                     return false;
                 }
+                if (!isset($aux[$field])) {
+                    return false;
+                }
                 $aux = $aux[$field];
                 $cont++;
             }
