@@ -175,7 +175,7 @@ class Property extends Model
 {
     protected $table = 'ohdi9_avz_properties';
 	public $timestamps = false;
-    const relations = ['contracts', 'icsLinks', 'owners', 'contractsHistory', 'iban', 'price', 'nightrestriction'];
+    const relations = ['icsLinks', 'owners', 'iban', 'price', 'nightrestriction'];
 
     protected $casts = [
         'propietario_id' => 'int',

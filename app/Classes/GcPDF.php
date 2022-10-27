@@ -12,7 +12,6 @@ namespace App\Classes;
 
 use App\Exceptions\ApplicationException;
 use App\Models\Contract;
-use App\Models\Property;
 use App\Models\Template;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\App;
@@ -24,17 +23,37 @@ class GcPDF
     private $hasNightRestrictionLow = false;
 
     /**
+     * Create contract PDF.
+     *
+     * @param Contract $contract
+     *
+     * @return JsonResponse
+     */
+    public function pdf(Contract $contract, string $type)
+    {
+        $contractData = Contract::loadWithRelations($contract);
+        return $this->generatePdf($contractData, $type);
+    }
+
+    public function pdfFromContent(string $content, string $type, bool $saveToFile = true)
+    {
+        return $this->generatePdf($content, $type, $saveToFile);
+    }
+
+    /**
     * Create contract PDF.
     *
-    * @param Contract $contract
     * @return JsonResponse
     */
-    public function pdf(Contract $contract)
+    private function generatePdf(mixed $contract, string $type, bool $saveToFile = false)
     {
+        if (!is_array($contract)) {
+            $contract = json_decode($contract, true);
+        }
         $this->setLanguage($contract);
         $this->hasNightRestrictionLow = false;
         // generar HTML para pasarlo en el endpoint
-        $html = $this->getHtmlHeader();
+        $html = $this->getHtmlHeader($type);
         $html .= $this->getHtmlParte0($contract);   //Firmantes
         $html .= $this->getHtmlParte1($contract);   //Modalidad
         $html .= $this->getHtmlParte2($contract);   //Tipos colaboracion
@@ -52,22 +71,23 @@ class GcPDF
             $data = $this->getConfigPDFData();
         }
         $data['html'] = $html;
-        $data['filename'] = 'contract_'.$contract->id.'_'.$contract->year.'_'.date("Ymd").'.pdf';
+        $data['filename'] = 'contract_'.$contract['id'].'_'.$contract['year'].'_'.date("Ymd").'.pdf';
 
         $result = $this->getPDFCurl($data);
         if (!$result) {
             return response()->json(['message' => 'ERROR'], 200);
         }
-        if (env('APP_ENV')=='local') {
-            if (is_writable(public_path() . '/')) {
-                file_put_contents(public_path() . '/' . $data['filename'], $result);
+
+        if (env('APP_ENV')=='local' || $saveToFile) {
+            if (is_writable(env('PATH_PDF'). '/')) {
+                file_put_contents(env('PATH_PDF'). '/' . $data['filename'], $result);
             }
         }
         return response()->json(['data' => ['pdf' => base64_encode($result)]], 200);
     }
 
     private function setLanguage($contract) {
-        $lang = $contract->property->owners[0]->communication_language;
+        $lang = $contract['property']['owners'][0]['communication_language'];
         if (!$this->isValidLanguage($lang)) {
             $lang = 'es';
         }
@@ -117,53 +137,53 @@ class GcPDF
      */
     private function getHtmlParte0($contract)
     {
-        $propertyGcColaborator = __($contract->property->gc_colaborator); // OWNER - MANAGER
-        $ownerInfo = $contract->property->owners[0];
+        $propertyGcColaborator = __($contract['property']['gc_colaborator']); // OWNER - MANAGER
+        $ownerInfo = $contract['property']['owners'][0];
 
-        $ownerName = $ownerInfo->name;
-        $ownerDocType = $ownerInfo->docid_type;
-        $ownerDocValue = $ownerInfo->docid_value;
+        $ownerName = $ownerInfo['name'];
+        $ownerDocType = $ownerInfo['docid_type'];
+        $ownerDocValue = $ownerInfo['docid_value'];
 
-        if ($contract->property->gc_entity == GcEntity::Empresa) {
-            if ($ownerInfo->company == 0) {
+        if ($contract['property']['gc_entity'] == GcEntity::Empresa) {
+            if ($ownerInfo['company'] == 0) {
                 throw new ApplicationException("Intentado crear un contrato con una empresa sin los datos de la empresa", 500);
             }
-            $ownerName = $ownerInfo->company_name;
-            $ownerDocType = $ownerInfo->company_docid_value;
-            $ownerDocValue = $ownerInfo->company_docid_type;
+            $ownerName = $ownerInfo['company_name'];
+            $ownerDocType = $ownerInfo['company_docid_value'];
+            $ownerDocValue = $ownerInfo['company_docid_type'];
         }
         $numeroRegistroTurismo = __('in process');
-        if ($contract->property->gc_tourism_record_status) {
-            $numeroRegistroTurismo = $contract->property->gc_tourism_record;
+        if ($contract['property']['gc_tourism_record_status']) {
+            $numeroRegistroTurismo = $contract['property']['gc_tourism_record'];
         }
 
-        $params['{{PROPERTY_NAME}}'] = $contract->property->name;
+        $params['{{PROPERTY_NAME}}'] = $contract['property']['name'];
         $params['{{ROL_CONTRACT_NAME}}'] = $ownerName;
         $params['{{TIPO_ID_DOCUMENT}}'] = $ownerDocType;
         $params['{{NUMERO_ID_DOCUMENT}}'] = ($ownerDocValue??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
         $params['{{PROPERTY_GC_COLABORATOR}}'] = $propertyGcColaborator;
         $params['{{NUMERO_REGISTRO_TURISMO}}'] = $numeroRegistroTurismo;
-        $params['{{PROPERTY_ADDRESS_GPS_COORDINATES}}'] = ($contract->property->gps_notes??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
+        $params['{{PROPERTY_ADDRESS_GPS_COORDINATES}}'] = ($contract['property']['gps_notes']??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
         return $this->getTemplate(Template::PDF_templates[0], $params);
     }
 
     private function getHtmlParte1($contract)
     {
-        if ($contract->property->gc_availavility_communication == GcAvailavitityComunication::Gestor) { //gestor de propietarios
+        if ($contract['property']['gc_availavility_communication'] == GcAvailavitityComunication::Gestor) { //gestor de propietarios
             $params['{{#COMUNICACION_ELEGIDA|GESTOR_PROPIETARIOS}}'] = '';
             $params['{{/COMUNICACION_ELEGIDA|GESTOR_PROPIETARIOS}}'] = '';
 
             $remove['{{#COMUNICACION_ELEGIDA|MANUAL}}'] = '';
             $remove['{{#COMUNICACION_ELEGIDA|SINCRONIZACION}}'] = '';
         }
-        if ($contract->property->gc_availavility_communication == GcAvailavitityComunication::Ical) { //sincronizacion-ical
+        if ($contract['property']['gc_availavility_communication'] == GcAvailavitityComunication::Ical) { //sincronizacion-ical
             $params['{{#COMUNICACION_ELEGIDA|SINCRONIZACION}}'] = '';
             $params['{{/COMUNICACION_ELEGIDA|SINCRONIZACION}}'] = '';
 
             $remove['{{#COMUNICACION_ELEGIDA|GESTOR_PROPIETARIOS}}'] = '';
             $remove['{{#COMUNICACION_ELEGIDA|MANUAL}}'] = '';
         }
-        if ($contract->property->gc_availavility_communication == GcAvailavitityComunication::Email) { //manual-email
+        if ($contract['property']['gc_availavility_communication'] == GcAvailavitityComunication::Email) { //manual-email
             $params['{{#COMUNICACION_ELEGIDA|MANUAL}}'] = '';
             $params['{{/COMUNICACION_ELEGIDA|MANUAL}}'] = '';
 
@@ -180,7 +200,7 @@ class GcPDF
         foreach ($colTypes as $ct) {
             $remove['{{#MODALIDAD_ELEGIDA|' . $ct . '}}'] = '';
         }
-        foreach ($contract->property->gc_collaboration_type as $ct) {
+        foreach ($contract['property']['gc_collaboration_type'] as $ct) {
             if (array_search($ct['collaborationType'], $colTypes)) {
                 $params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][] = ' '. __('From').' '.$ct['dates']['from'].' '.__('to').' '.$ct['dates']['to'];
                 unset($remove['{{#MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}']); // si se rellena no hay que quitar el bloque entero, solo las etiquetas
@@ -202,9 +222,9 @@ class GcPDF
 
     private function getHtmlParte3($contract)
     {
-        $result_persons = $this->getHtmlRestrictionsPerson($contract->property->gc_restrictions_on_persons);
-        $result_pool = $this->getHtmlRestrictionsPool($contract->property->gc_restrictions_on_pool);
-        $result_event = $this->getHtmlRestrictionsEvent($contract->property->gc_restrictions_on_events);
+        $result_persons = $this->getHtmlRestrictionsPerson($contract['property']['gc_restrictions_on_persons']);
+        $result_pool = $this->getHtmlRestrictionsPool($contract['property']['gc_restrictions_on_pool']);
+        $result_event = $this->getHtmlRestrictionsEvent($contract['property']['gc_restrictions_on_events']);
         $params = array_merge($result_persons['params'], $result_pool['params'], $result_event['params']);
         $remove = array_merge($result_persons['remove'], $result_pool['remove'], $result_event['remove']);
         $params['{{TABLA_NIGHT_RESTRICTIONS}}'] = $this->getNightRestrictionsTable($contract);
@@ -213,13 +233,12 @@ class GcPDF
 
     private function getHtmlParte4($contract)
     {
-        $year = $contract->year;
-        $params['{{PROPERTY_NAME}}'] = $contract->property->name;
+        $year = $contract['year'];
+        $params['{{PROPERTY_NAME}}'] = $contract['property']['name'];
         $description_field = 'descripcion'.(App::isLocale('es') ? '_lnges' : '');
         $acommodation_options_field = 'accommodation_options'.(App::isLocale('es') ? '_lnges' : '');
 
-        $propertyData = $contract->property->jsonSerialize();
-        $prices  = Property::getPriceParsedData($propertyData);
+        $prices  = $contract['property']['price'];
         $params['{{WEEK_PRICES_TABLES}}'] = $this->getWeekPricesTables($prices[$year]);
         if ($prices[$year]['com1']) {
             $params['{{#PRECIOS_COMISIONABLES}}'] = '';
@@ -232,8 +251,7 @@ class GcPDF
         }
         $params['{{PRICE_YEAR_DESCRIPTION}}'] = $prices[$year][$description_field];
 
-        $contractData = $contract->jsonSerialize();
-        $params['{{ACCOMMODATION_OPTIONS}}'] = $contractData[$acommodation_options_field];
+        $params['{{ACCOMMODATION_OPTIONS}}'] = $contract[$acommodation_options_field];
         if ($contract[$acommodation_options_field]) {
             $remove['{{#ACCOMMODATION_OPTIONS_NO_INFORMADO}}'] = '';
         } else {
@@ -248,23 +266,23 @@ class GcPDF
             unset($remove['{{#SHORT_BOOKINGS_COMUNICATION}}']);
         }
 
-        $params['{{NIGHT_PRICES_TABLES}}'] = $this->getShortBookingConditionsTables($contractData);
+        $params['{{NIGHT_PRICES_TABLES}}'] = $this->getShortBookingConditionsTables($contract);
 
-        if ($contract->long_booking_conditions['reduction']) {
-            $params['{{NUMERO_NOCHES_CON_REDUCCION_PRECIO}}'] = $contract->long_booking_conditions['nights'];
-            $params['{{PORCENTAJE_DESCUENTO_ESTANCIAS_LARGAS}}'] = $contract->long_booking_conditions['reduction_percent'];
+        if ($contract['long_booking_conditions']['reduction']) {
+            $params['{{NUMERO_NOCHES_CON_REDUCCION_PRECIO}}'] = $contract['long_booking_conditions']['nights'];
+            $params['{{PORCENTAJE_DESCUENTO_ESTANCIAS_LARGAS}}'] = $contract['long_booking_conditions']['reduction_percent'];
 
             $params['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
             $params['{{/LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
             $remove['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
-            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_DATES}}'] = $contract->long_booking_conditions['dates'][0]['date-from'].'-'.$contract->long_booking_conditions['dates'][0]['date-to'];
+            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_DATES}}'] = $contract['long_booking_conditions']['dates'][0]['date-from'].'-'.$contract['long_booking_conditions']['dates'][0]['date-to'];
         } else {
             $params['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
             $params['{{/LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
             $remove['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
         }
 
-        if ($this->hasCustomerAdditionalCosts($contract)) {
+        if ($contract['mandatory_additional_costs']['hasAdditionalCost']) {
             $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = $this->getHtmlAditionalCosts($contract);
             $remove['{{#CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
         } else {
@@ -278,13 +296,13 @@ class GcPDF
 
     private function getHtmlParte5($contract)
     {
-        if (is_numeric($contract->property->security_deposit)){
-            $params['{{DEPOSIT_VALUE}}'] = $contract->property->security_deposit;
+        if (is_numeric($contract['property']['security_deposit'])){
+            $params['{{DEPOSIT_VALUE}}'] = $contract['property']['security_deposit'];
             $params['{{#SECURITY_DEPOSIT}}'] = '';
             $params['{{/SECURITY_DEPOSIT}}'] = '';
             $remove['{{#NO_SECURITY_DEPOSIT}}'] = '';
 
-            if ($contract->property->security_deposit_managed_by_rustical == 1) {
+            if ($contract['property']['security_deposit_managed_by_rustical'] == 1) {
                 $params['{{#DEPOSIT_ADMINISTERED_RUSTICAL_TRAVEL}}'] = '';
                 $params['{{/DEPOSIT_ADMINISTERED_RUSTICAL_TRAVEL}}'] = '';
                 $remove['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER}}'] = '';
@@ -297,7 +315,7 @@ class GcPDF
                 $remove['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CARD_SWIPE}}'] = '';
                 $remove['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_BANK_TRANSFER}}'] = '';
 
-                switch ($contract->property->security_deposit_cash) {
+                switch ($contract['property']['security_deposit_cash']) {
                     case GcSecurityDepositCash::Cash:
                         $params['{{#DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CASH_ARRIVAL}}'] = '';
                         $params['{{/DEPOSIT_ADMINISTERED_PROPERTY_OWNER_CASH_ARRIVAL}}'] = '';
@@ -315,8 +333,8 @@ class GcPDF
                         break;
                     case GcSecurityDepositCash::Other:
                         $desc = '';
-                        if (isset($contract->property->security_deposit_cash_other)) {
-                            $desc = $contract->property->security_deposit_cash_other[App::getLocale()];
+                        if (isset($contract['property']['security_deposit_cash_other'])) {
+                            $desc = $contract['property']['security_deposit_cash_other'][App::getLocale()];
                         }
                         $params['{{DEPOSIT_ADMINISTERED_PROPERTY_OWNER_OTHER}}'] = $desc;
                 }
@@ -335,14 +353,14 @@ class GcPDF
     {
         $remove['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
 
-        if (is_numeric($contract->property->anticipo_cantidad)) {
-            $params['{{PORCENTAJE_PAGO_ANTICIPO}}'] = $contract->property->anticipo_cantidad;
+        if (is_numeric($contract['property']['anticipo_cantidad'])) {
+            $params['{{PORCENTAJE_PAGO_ANTICIPO}}'] = $contract['property']['anticipo_cantidad'];
             $params['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
             $params['{{/PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
             unset($remove['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}']);
         }
-        if (is_numeric($contract->property->dias_de_pago)) {
-            $params['{{FECHA_PAGO_ANTICIPO_NUMERO_DIAS}}'] = $contract->property->dias_de_pago;
+        if (is_numeric($contract['property']['dias_pago'])) {
+            $params['{{FECHA_PAGO_ANTICIPO_NUMERO_DIAS}}'] = $contract['property']['dias_pago'];
             $params['{{#FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
             $params['{{/FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
             $remove['{{#FECHA_PAGO_ANTICIPADA_NO_INFORMADA}}'] = '';
@@ -351,9 +369,9 @@ class GcPDF
             $params['{{/FECHA_PAGO_ANTICIPADA_NO_INFORMADA}}'] = '';
             $remove['{{#FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
         }
-        if (is_numeric($contract->property->iban_id)) {
-            $params['{{NUMERO_CUENTA_BANCARIA_PROPIETARIO}}'] = $contract->property->iban->iban;
-            $params['{{TITULAR_CUENTA_BANCARIA_PROPIETARIO}}'] = $contract->property->iban->titular;
+        if (is_numeric($contract['property']['iban_id'])) {
+            $params['{{NUMERO_CUENTA_BANCARIA_PROPIETARIO}}'] = $contract['property']['iban']['iban'];
+            $params['{{TITULAR_CUENTA_BANCARIA_PROPIETARIO}}'] = $contract['property']['iban']['titular'];
             $params['{{#CUENTA_BANCARIA_PROPIETARIO_INFORMADA}}'] = '';
             $params['{{/CUENTA_BANCARIA_PROPIETARIO_INFORMADA}}'] = '';
             $remove['{{#CUENTA_BANCARIA_PROPIETARIO_NO_INFORMADA}}'] = '';
@@ -372,7 +390,7 @@ class GcPDF
         $remove['{{#POLITICA_CANCELACIONES_RESTRICTIVA}}'] = '';
         $remove['{{#POLITICA_CANCELACIONES_POCO_RESTRICTIVA}}'] = '';
         $params['{{POLITICA_CANCELACIONES_PERSONALIZADA}}'] = '';
-        switch ($contract->property->gc_cancellation_policy_owner_type) {  //Very_Restrictive|Restrictive|Normal|Special
+        switch ($contract['property']['gc_cancellation_policy_owner_type']) {  //Very_Restrictive|Restrictive|Normal|Special
             case GcCancelPolicyOwnerType::VeryRestrictive:
                 $params['{{#POLITICA_CANCELACIONES_MUY_RESTRICTIVA}}'] = '';
                 $params['{{/POLITICA_CANCELACIONES_MUY_RESTRICTIVA}}'] = '';
@@ -390,8 +408,8 @@ class GcPDF
                 break;
             case GcCancelPolicyOwnerType::Special:
                 $pos = '';;
-                if (isset($contract->property->gc_cancellation_policy_owner_special)) {
-                    $pos = '<p>'.$contract->property->gc_cancellation_policy_owner_special[App::getLocale()].'</p>';
+                if (isset($contract['property']['gc_cancellation_policy_owner_special'])) {
+                    $pos = '<p>'.$contract['property']['gc_cancellation_policy_owner_special'][App::getLocale()].'</p>';
                 }
                 $params['{{POLITICA_CANCELACIONES_PERSONALIZADA}}'] = $pos;
                 break;
@@ -409,26 +427,26 @@ class GcPDF
         $params['{{INFO_ADICIONAL_CHECK_IN_OUT}}'] = '';
         $remove['{{#FLEXIBLE_CHECK_IN_TIME}}'] = '';
 
-        if (isset($contract->property->gc_check_in_out)) {
-            $params['{{HORA_INICIO_CHECK_IN}}'] = $contract->property->gc_check_in_out['checkInFrom']??'';
-            $params['{{HORA_FIN_CHECK_IN}}'] = $contract->property->gc_check_in_out['checkInTo']??'';
-            $params['{{HORA_CHECK_OUT}}'] = $contract->property->gc_check_in_out['checkOut']??'';
+        if (isset($contract['property']['gc_check_in_out'])) {
+            $params['{{HORA_INICIO_CHECK_IN}}'] = $contract['property']['gc_check_in_out']['checkInFrom']??'';
+            $params['{{HORA_FIN_CHECK_IN}}'] = $contract['property']['gc_check_in_out']['checkInTo']??'';
+            $params['{{HORA_CHECK_OUT}}'] = $contract['property']['gc_check_in_out']['checkOut']??'';
 
-            if ($contract->property->gc_check_in_out['flexibleTime']??0) {
+            if ($contract['property']['gc_check_in_out']['flexibleTime']??0) {
                 $params['{{#FLEXIBLE_CHECK_IN_TIME}}'] = '';
                 $params['{{/FLEXIBLE_CHECK_IN_TIME}}'] = '';
                 unset($remove['{{#FLEXIBLE_CHECK_IN_TIME}}']);
             }
-            if ($contract->property->gc_check_in_out['lateCheckIn']??0) {
+            if ($contract['property']['gc_check_in_out']['lateCheckIn']??0) {
                 $desc = '';
-                if (isset($contract->property->gc_check_in_out['description'])) {
-                    $desc = '<p>'.$contract->property->gc_check_in_out['description'][App::getLocale()].'</p>';
+                if (isset($contract['property']['gc_check_in_out']['description'])) {
+                    $desc = '<p>'.$contract['property']['gc_check_in_out']['description'][App::getLocale()].'</p>';
                 }
                 $params['{{FLEXIBLE_CHECK_IN_TIME}}'] = '<p>'.$desc.'</p>';
             }
             $desc = '';
-            if (isset($contract->property->gc_check_in_out['additional'])) {
-                $desc = '<p>'.$contract->property->gc_check_in_out['additional'][App::getLocale()].'</p>';
+            if (isset($contract['property']['gc_check_in_out']['additional'])) {
+                $desc = '<p>'.$contract['property']['gc_check_in_out']['additional'][App::getLocale()].'</p>';
             }
             $params['{{INFO_ADICIONAL_CHECK_IN_OUT}}'] = '<p>'.$desc.'</p>';
         }
@@ -443,7 +461,7 @@ class GcPDF
         $remove['{{#POLITICA_MASCOTAS_NO_ACEPTADAS}}'] = '';
         $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
 
-        switch ($contract->property->gc_pet_policy) {  // 0 => NO acepta mascotas    1 => Si acepta mascotas       2 => Unknow
+        switch ($contract['property']['gc_pet_policy']) {  // 0 => NO acepta mascotas    1 => Si acepta mascotas       2 => Unknow
             case GcPetPolicy::NoAcepta:
                 $params['{{#POLITICA_MASCOTAS_NO_ACEPTADAS}}'] = '';
                 $params['{{/POLITICA_MASCOTAS_NO_ACEPTADAS}}'] = '';
@@ -453,8 +471,8 @@ class GcPDF
                 $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
                 $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
                 unset($remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}']);
-                if (isset($contract->property->gc_pet_policy_info['costsText'])) {
-                    $text = $contract->property->gc_pet_policy_info['costsText'][app::getLocale()];
+                if (isset($contract['property']['gc_pet_policy_info']['costsText'])) {
+                    $text = $contract['property']['gc_pet_policy_info']['costsText'][app::getLocale()];
                     $params['{{CAMPO_COSTES_ADICIONALES_MASCOTAS}}'] .= '<p>'.$text.'</p>';
                     $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
                     $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
@@ -465,15 +483,15 @@ class GcPDF
                     $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
                 }
 
-                if ($contract->property->gc_pet_policy_info['conditions']) {
+                if ($contract['property']['gc_pet_policy_info']['conditions']) {
                     $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
                     $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
                 } else {
                     $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
                 }
 
-                if (isset($contract->property->gc_pet_policy_info['conditionsText'])) {
-                    $text = $contract->property->gc_pet_policy_info['conditionsText'][app::getLocale()];
+                if (isset($contract['property']['gc_pet_policy_info']['conditionsText'])) {
+                    $text = $contract['property']['gc_pet_policy_info']['conditionsText'][app::getLocale()];
                     $params['{{CAMPO_CONDICIONES_PARTICULARES_MASCOTAS}}'] .= '<p>'.$text.'</p>';
                     $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
                     $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
@@ -500,28 +518,28 @@ class GcPDF
         $remove['{{#LEAD_SELECCIONADO}}'] = '';
         $hasSpecialClauses = false;
 
-        if ($contract->property->gc_special_clauses['preliaison']) {
+        if ($contract['property']['gc_special_clauses']['preliaison']) {
             $params['{{#PRELIAISON_SELECCIONADO}}'] = '';
             $params['{{/PRELIAISON_SELECCIONADO}}'] = '';
             unset($remove['{{#PRELIAISON_SELECCIONADO}}']);
             $hasSpecialClauses = true;
         }
-        if ($contract->property->gc_special_clauses['checkin']) {
+        if ($contract['property']['gc_special_clauses']['checkin']) {
             $params['{{#AUTO_CHECKIN_SELECCIONADO}}'] = '';
             $params['{{/AUTO_CHECKIN_SELECCIONADO}}'] = '';
             unset($remove['{{#AUTO_CHECKIN_SELECCIONADO}}']);
             $hasSpecialClauses = true;
         }
-        if ($contract->property->gc_special_clauses['lead']) {
+        if ($contract['property']['gc_special_clauses']['lead']) {
             $params['{{#LEAD_SELECCIONADO}}'] = '';
             $params['{{/LEAD_SELECCIONADO}}'] = '';
             unset($remove['{{#LEAD_SELECCIONADO}}']);
             $hasSpecialClauses = true;
         }
-        if ($contract->property->gc_special_clauses['specialClause']) {
+        if ($contract['property']['gc_special_clauses']['specialClause']) {
             $desc = '';
-            if (isset($contract->property->gc_special_clauses['description'])) {
-                $desc = $contract->property->gc_special_clauses['description'][app::getLocale()];
+            if (isset($contract['property']['gc_special_clauses']['description'])) {
+                $desc = $contract['property']['gc_special_clauses']['description'][app::getLocale()];
             }
             $params['{{OPCION_ALTERNATIVA_SELECCIONADA}}'] = $desc;
             $hasSpecialClauses = true;
@@ -535,11 +553,10 @@ class GcPDF
     }
 
     private function getNightRestrictionsTable($contract) {
-        $year = $contract->year;
+        $year = $contract['year'];
         $html = '<table>';
         $html .= $this->getNightRestrictionsTableHeader();
-        $propertyData = $contract->property->jsonSerialize();
-        $nightrestrictions  = Property::getNightRestrictionsParsedData($propertyData);
+        $nightrestrictions  = $contract['property']['nightrestriction'];
         foreach ($nightrestrictions[$year] as $range) {
             $html .= $this->getNightRestrictionsTableRow($range);
             if ($range['mode']=='LOW') {
@@ -659,7 +676,7 @@ class GcPDF
     }
 
     private function hasCustomerAdditionalCosts($contract) {
-        return $contract->mandatory_additional_costs['hasAdditionalCost'];
+        return $contract['mandatory_additional_costs']['hasAdditionalCost'];
     }
 
     private function getShortBookingConditionsTables($contractData) {
@@ -679,7 +696,7 @@ class GcPDF
     }
 
     private function getSBCTableRow($sbcRange) {
-        $pp = 'PRICE_PENALTY???';
+        $pp = '';
         if (isset($sbcRange['price_penalty'])) {
             $pp = $sbcRange['price_penalty'];
         }
@@ -717,16 +734,16 @@ class GcPDF
     private function getHtmlAditionalCosts($contract)
     {
         $html = '';
-        foreach ($contract->mandatory_additional_costs['mandatoryServices'] as $service) {
+        foreach ($contract['mandatory_additional_costs']['mandatoryServices'] as $service) {
             $html .= '<p>'.$service[App::getLocale()].'</p>';
         }
-        foreach ($contract->mandatory_additional_costs['mandatoryEquipment'] as $equipment) {
+        foreach ($contract['mandatory_additional_costs']['mandatoryEquipment'] as $equipment) {
             $html .= '<p>'.$equipment[App::getLocale()].'</p>';
         }
-        foreach ($contract->mandatory_additional_costs['optionalServices'] as $service) {
+        foreach ($contract['mandatory_additional_costs']['optionalServices'] as $service) {
             $html .= '<p>'.$service[App::getLocale()].'</p>';
         }
-        foreach ($contract->mandatory_additional_costs['optionalEquipment'] as $equipment) {
+        foreach ($contract['mandatory_additional_costs']['optionalEquipment'] as $equipment) {
             $html .= '<p>'.$equipment[App::getLocale()].'</p>';
         }
         return $html;
@@ -768,8 +785,8 @@ class GcPDF
         ];
     }
 
-    private function getHtmlHeader() {
-        return '<html>
+    private function getHtmlHeader($type) {
+        $html = '<html>
             <head>
                 <style>
                 .inkfree {
@@ -859,10 +876,19 @@ class GcPDF
                     background: rgb(242,180,110);
                     margin: 20px auto;
                 }
-                </style>
+                .draft {
+                    background-image: url("draft_'.App::getLocale().'.png");
+                }';
+            if ($type == Contract::TYPE_DRAFT){
+                $html .= '@page {
+    background: url("draft_'.App::getLocale().'.png") no-repeat 0 0;
+    background-image-resize: 6;}';
+            }
+            $html .='</style>
             </head>
-            <body>
+            <body class="'.$type.'">
             <div class="content">';
+            return $html;
     }
 
     private function getHtmlFooter() {

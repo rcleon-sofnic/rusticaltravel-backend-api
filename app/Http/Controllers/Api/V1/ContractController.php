@@ -13,11 +13,14 @@ use App\Classes\GcPDF;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContractRequest;
 use App\Http\Resources\ContractResource;
+use App\Mail\ContractSent;
 use App\Models\Contract;
+use App\Models\ContractHistory;
 use App\Models\Iban;
 use App\Models\PropertiesIcsLink;
 use App\Models\Property;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Mail;
 
 class ContractController extends Controller
 {
@@ -132,11 +135,48 @@ class ContractController extends Controller
      * @param Contract $contract
      * @return JsonResponse
      */
-    public function pdf(Contract $contract)
+    public function pdf(Contract $contract, string $type)
     {
         //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        return (new GcPDF)->pdf($contract);
+        return (new GcPDF)->pdf($contract, $type);
+    }
+
+    /**
+     * Send contract PDF.
+     *
+     * @param Contract $contract
+     * @return JsonResponse
+     */
+    public function send(Contract $contract, string $type)  // type = [ initial, draft, renovation, resend ]
+    {
+        //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $contractHist = new ContractHistory();
+        $contractHist->content = json_encode(Contract::loadWithRelations($contract));
+        $contractHist->created_at = now();
+        $contractHist->type = $type;
+        $contractHist->property_id = $contract->property->id;
+        //$contractHist->save();
+
+        if ($type == Contract::TYPE_INITIAL) {
+            $contract->state = Contract::STATE_PENDING;
+            $contract->status = Contract::STATUS_SENT;
+            $contract->save();
+        }
+
+        $pdf_file = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
+
+        $message = __('Email was not sent');
+        /*$contractSent = new ContractSent($contract);
+        $contractSent->attach('pdf.pdf');
+
+        if ($sentMessage = Mail::to($contract->property->owners[0])
+            ->send($contractSent)) {
+            $message = $sentMessage->getMessage();
+        }*/
+
+        return response()->json(['message' => $message], 200);
     }
 
 }

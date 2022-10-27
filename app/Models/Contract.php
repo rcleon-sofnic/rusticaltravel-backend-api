@@ -13,6 +13,8 @@
 
 namespace App\Models;
 
+use App\Classes\GcEntity;
+use App\Exceptions\ApplicationException;
 use App\Http\Resources\ContractResource;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -39,9 +41,15 @@ class Contract extends Model
     const STATE_SIGNED = 'signed';
 
     const STATUS_PENDING = 'pending';
+    const STATUS_DRAFT = 'draft';
     const STATUS_READY = 'ready';
     const STATUS_SENT = 'sent';
     const STATUS_FINAL = 'final';
+
+    const TYPE_INITIAL = 'initial';
+    const TYPE_DRAFT = 'draft';
+    const TYPE_RENOVATION = 'renovation';
+    const TYPE_RESEND = 'resend';
 
     const NON_UPDATABLE_FIELDS = [
         'property_id',
@@ -58,6 +66,27 @@ class Contract extends Model
         'mandatory_additional_costs',
         'short_booking_conditions',
         'long_booking_conditions'
+    ];
+
+    const REQUIRED_FIELDS = [
+        'property,gc_colaborator',
+        'property,gc_entity',
+        'property,gc_tourism_record',
+        'property,gc_availavility_communication',
+        'property,gc_collaboration_type',
+        'property,nightrestriction,{{year}}',
+        'property,gc_restrictions_on_persons,restriction',
+        'property,gc_restrictions_on_pool,restrictionOnPool',
+        'property,gc_restrictions_on_events',
+        'property,price,{{year}}',
+        'long_booking_conditions,reduction',
+        'mandatory_additional_costs,hasAdditionalCost',
+        'property,gc_cancellation_policy_owner_type',
+        'property,gc_cancellation_policy_owner_special',
+        'property,gc_check_in_out,checkInFrom',
+        'property,gc_check_in_out,checkInTo',
+        'property,gc_check_in_out,checkOut',
+        'property,gc_pet_policy'
     ];
 
     protected $table = 'ohdi9_avz_contracts';
@@ -122,8 +151,6 @@ class Contract extends Model
         return Contract::calculateNewStateStatus($contractData);
     }
 
-
-
     /**
      * @param $contractData
      * @return array
@@ -134,8 +161,12 @@ class Contract extends Model
             $contractData['state'] = self::STATE_RENOVATION;
         }
         $contractData['status'] = self::STATUS_PENDING;
-        if (self::allRequiredOk($contractData)){
-            $contractData['status'] = self::STATUS_READY;
+        if (self::drafStatus($contractData)) {
+            $contractData['status'] = self::STATUS_DRAFT;
+        } else {
+            if (self::allRequiredOk($contractData)){
+                $contractData['status'] = self::STATUS_READY;
+            }
         }
 
         return $contractData;
@@ -184,8 +215,45 @@ class Contract extends Model
         return $result ?: false;
     }
 
-    public static function allRequiredOk($contractData, $contract = false): bool
+    public static function allRequiredOk($contractData): bool
     {
+        foreach (self::REQUIRED_FIELDS as $requireField) {
+            $requireField = str_replace('{{year}}', $contractData['year'], $requireField);
+            $fields = explode(',', $requireField);
+            $cont = 1;
+            $aux = null;
+            foreach ($fields as $field){
+                if ($cont == 1) {
+                    $aux = $contractData;
+                }
+                if (!isset($aux)) {
+                    return false;
+                }
+                $aux = $aux[$field];
+                $cont++;
+            }
+            if (!isset($aux) || $aux=='') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static function drafStatus($contractData): bool
+    {
+        $ownerInfo = $contractData['property']['owners'][0];
+
+        $ownerDocValue = $ownerInfo['docid_value'];
+        if ($contractData['property']['gc_entity'] == GcEntity::Empresa) {
+            $ownerDocValue = $ownerInfo['company_docid_type'];
+        }
+        $numeroRegistroTurismo = $contractData['property']['gc_tourism_record'];
+        $propertyLocation = $contractData['property']['gps_notes'];
+
+        if ($ownerDocValue=='' || $numeroRegistroTurismo=='' || $propertyLocation=='') {
+            return true;
+        }
+
         return false;
     }
 
@@ -198,6 +266,17 @@ class Contract extends Model
     public static function loadByIdWithRelations(int $id): mixed
     {
         $contract = Contract::find($id);
+        return self::loadWithRelations($contract);
+    }
+
+    /**
+     * Return array with model load parsed data
+     *
+     * @param Contract $contract
+     * @return mixed
+     */
+    public static function loadWithRelations(Contract $contract): mixed
+    {
         $contractResource = new ContractResource($contract->load('property'));
         $contractData = $contractResource->toArray(new Request());
         return json_decode(json_encode($contractData), true);
