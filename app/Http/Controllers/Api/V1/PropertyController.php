@@ -66,7 +66,7 @@ class PropertyController extends Controller
             }
             $res['contracts'] = $arrContracts;
         }
-        return $res;
+        return new PropertyResource($res);
     }
 
     /**
