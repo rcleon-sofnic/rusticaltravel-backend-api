@@ -63,16 +63,20 @@ class ContractResource extends JsonResource
                     $index = 0;
                     foreach ($personPricedata as $range) {
                         if (isset($nightrestrictionLowDates[$year]) &&
-                            self::inRange($range, $nightrestrictionLowDates[$year])
+                            $matchDates = self::matchDates($range, $nightrestrictionLowDates[$year])
                         ) {
                             // Stored data
-                            $type = $shortBookingConditionsArray[$year][$person][$index]['type'] ?? '';
+                            $type = $shortBookingConditionsArray[$year][$person][$index]['type'] ?? 'prorrata';
                             $priceManual = $shortBookingConditionsArray[$year][$person][$index]['price_manual'] ?? 0;
+                            if (!empty($type) && $type == 'prorrata'){
+                                $priceManual = ceil($range['cost_price'] / 7);
+                            }
+
                             $pricePenaltyEnable =
                                 $shortBookingConditionsArray[$year][$person][$index]['price_penalty_enable'] ?? 0;
                             $currentShortBookingConditions['dates'] =
-                                date("d-m-Y", strtotime($range['fecha_ini'])) . ' - ' .
-                                date("d-m-Y", strtotime($range['fecha_fin']));
+                                date("d-m-Y", strtotime($matchDates['fecha_ini'])) . ' - ' .
+                                date("d-m-Y", strtotime($matchDates['fecha_fin']));
                             $currentShortBookingConditions['type'] = $type; // Prorrata / Manual / (empty)
                             $currentShortBookingConditions['price_manual'] = $priceManual;
                             $currentShortBookingConditions['price_penalty'] =
@@ -95,14 +99,52 @@ class ContractResource extends JsonResource
      * @param $nightrestrictionLowDates
      * @return bool
      */
-    public static function inRange($personPricedata, $nightrestrictionLowDates) {
+    public static function matchDates($personPricedata, $nightrestrictionLowDates) {
+        $matchDates = [];
         foreach ($nightrestrictionLowDates as $nrRange) {
-            if ( $personPricedata['fecha_ini'] >= date("Y-m-d", strtotime($nrRange['fecha_ini'])) &&
-                $personPricedata['fecha_fin'] <= date("Y-m-d", strtotime($nrRange['fecha_fin']))
-            ) {
-                return true;
+            $matchDatesFechaIni = false;
+            $matchDatesFechaFin = false;
+            $nrRangeIni = $nrRange['fecha_ini'];
+            $nrRangeIniInTime = strtotime($nrRangeIni);
+            $year = date("Y", $nrRangeIniInTime);
+            $nrRangeFin = $nrRange['fecha_fin'];
+            $nrRangeFinInTime = strtotime($nrRangeFin);
+            $personPricedataIni = $personPricedata['fecha_ini'];
+            $personPricedataIniInTime = strtotime($personPricedataIni);
+            $personPricedataFin = $personPricedata['fecha_fin'];
+            $personPricedataFinInTime = strtotime($personPricedataFin);
+
+
+            if ($nrRangeFinInTime <= $personPricedataIniInTime) {
+                // Nada
+            } else {
+                if ($nrRangeIniInTime <= $personPricedataIniInTime) {
+                    $matchDatesFechaIni = date("Y-m-d", $personPricedataIniInTime);
+                } elseif ($nrRangeIniInTime < $personPricedataFinInTime) {
+                    $matchDatesFechaIni = date("Y-m-d", $nrRangeIniInTime);
+                }
             }
+
+            if ($nrRangeIniInTime >= $personPricedataFinInTime) {
+                // Nada
+            } else {
+                if ($nrRangeFinInTime >= $personPricedataFinInTime) {
+                    $matchDatesFechaFin = date("Y-m-d", $personPricedataFinInTime);
+                } elseif ($nrRangeFinInTime >= $personPricedataIniInTime) {
+                    $matchDatesFechaFin = date("Y-m-d", $nrRangeFinInTime);
+                }
+            }
+
+            if ($matchDatesFechaIni !== false && $matchDatesFechaFin !== false) {
+                $matchDates = [
+                    'fecha_ini' => $matchDatesFechaIni,
+                    'fecha_fin' => $matchDatesFechaFin
+                ];
+            }
+            $matchDatesFechaIni = false;
+            $matchDatesFechaFin = false;
         }
-        return false;
+
+        return count($matchDates) > 0 ? $matchDates : false;
     }
 }
