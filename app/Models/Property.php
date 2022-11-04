@@ -154,7 +154,6 @@ use Illuminate\Http\Request;
  * @property string $gc_entity
  * @property int $gc_tourism_record_status
  * @property string $gc_tourism_record
- * @property string $gc_collaboration_type
  * @property string $gc_availavility_communication
  * @property string $gc_restrictions_on_persons
  * @property string $gc_restrictions_on_pool
@@ -223,7 +222,6 @@ class Property extends Model
         'enable_synchronization' => 'int',
         'gc_tourism_record_status' => 'int',
         'gc_restrictions_on_events' => 'int',
-        'gc_collaboration_type' => 'array',
         'gc_restrictions_on_persons' => 'array',
         'gc_restrictions_on_pool' => 'array',
         'gc_short_booking_conditions' => 'array',
@@ -389,7 +387,6 @@ class Property extends Model
         'gc_entity',
         'gc_tourism_record_status',
         'gc_tourism_record',
-        'gc_collaboration_type',
         'gc_availavility_communication',
         'gc_restrictions_on_persons',
         'gc_restrictions_on_pool',

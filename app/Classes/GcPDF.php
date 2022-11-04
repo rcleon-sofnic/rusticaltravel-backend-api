@@ -200,7 +200,7 @@ class GcPDF
         foreach ($colTypes as $ct) {
             $remove['{{#MODALIDAD_ELEGIDA|' . $ct . '}}'] = '';
         }
-        foreach ($contract['property']['gc_collaboration_type'] as $ct) {
+        foreach ($contract['collaboration_type'] as $ct) {
             if (array_search($ct['collaborationType'], $colTypes)) {
                 $params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][] = ' '. __('From').' '.$ct['dates']['from'].' '.__('to').' '.$ct['dates']['to'];
                 unset($remove['{{#MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}']); // si se rellena no hay que quitar el bloque entero, solo las etiquetas
