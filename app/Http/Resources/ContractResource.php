@@ -68,11 +68,7 @@ class ContractResource extends JsonResource
                             foreach ($matchDates as $matchDate) {
                                 // Stored data
                                 $type = $shortBookingConditionsArray[$year][$person][$index]['type'] ?? 'prorrata';
-                                $priceManual = '';
-                                if (!empty($type) && $type == 'prorrata') {
-                                    $priceManual = ceil($range['cost_price'] / 7);
-                                }
-
+                                $priceManual = ceil($range['cost_price'] / 7);
                                 $pricePenaltyEnable =
                                     $shortBookingConditionsArray[$year][$person][$index]['price_penalty_enable'] ?? 1;
                                 $currentShortBookingConditions['dates'] =
