@@ -65,26 +65,28 @@ class ContractResource extends JsonResource
                         if (isset($nightrestrictionLowDates[$year]) &&
                             $matchDates = self::matchDates($range, $nightrestrictionLowDates[$year])
                         ) {
-                            // Stored data
-                            $type = $shortBookingConditionsArray[$year][$person][$index]['type'] ?? 'prorrata';
-                            $priceManual = $shortBookingConditionsArray[$year][$person][$index]['price_manual'] ?? 0;
-                            if (!empty($type) && $type == 'prorrata'){
-                                $priceManual = ceil($range['cost_price'] / 7);
+                            foreach ($matchDates as $matchDate) {
+                                // Stored data
+                                $type = $shortBookingConditionsArray[$year][$person][$index]['type'] ?? 'prorrata';
+                                $priceManual = $shortBookingConditionsArray[$year][$person][$index]['price_manual'] ?? 0;
+                                if (!empty($type) && $type == 'prorrata') {
+                                    $priceManual = ceil($range['cost_price'] / 7);
+                                }
+
+                                $pricePenaltyEnable =
+                                    $shortBookingConditionsArray[$year][$person][$index]['price_penalty_enable'] ?? 0;
+                                $currentShortBookingConditions['dates'] =
+                                    date("d-m-Y", strtotime($matchDate['fecha_ini'])) . ' - ' .
+                                    date("d-m-Y", strtotime($matchDate['fecha_fin']));
+                                $currentShortBookingConditions['type'] = $type; // Prorrata / Manual / (empty)
+                                $currentShortBookingConditions['price_manual'] = $priceManual;
+                                $currentShortBookingConditions['price_penalty'] =
+                                    ceil($range['sell_price'] / 7);
+                                $currentShortBookingConditions['price_penalty_enable'] = $pricePenaltyEnable;
+
+                                $shortBookingConditions[$year][$person][] = $currentShortBookingConditions;
+                                $index++;
                             }
-
-                            $pricePenaltyEnable =
-                                $shortBookingConditionsArray[$year][$person][$index]['price_penalty_enable'] ?? 0;
-                            $currentShortBookingConditions['dates'] =
-                                date("d-m-Y", strtotime($matchDates['fecha_ini'])) . ' - ' .
-                                date("d-m-Y", strtotime($matchDates['fecha_fin']));
-                            $currentShortBookingConditions['type'] = $type; // Prorrata / Manual / (empty)
-                            $currentShortBookingConditions['price_manual'] = $priceManual;
-                            $currentShortBookingConditions['price_penalty'] =
-                                ceil($range['sell_price'] / 7);
-                            $currentShortBookingConditions['price_penalty_enable'] = $pricePenaltyEnable;
-
-                            $shortBookingConditions[$year][$person][] = $currentShortBookingConditions;
-                            $index++;
                         }
                     }
                 }
@@ -136,7 +138,7 @@ class ContractResource extends JsonResource
             }
 
             if ($matchDatesFechaIni !== false && $matchDatesFechaFin !== false) {
-                $matchDates = [
+                $matchDates[] = [
                     'fecha_ini' => $matchDatesFechaIni,
                     'fecha_fin' => $matchDatesFechaFin
                 ];
