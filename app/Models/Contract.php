@@ -30,6 +30,7 @@ use Illuminate\Http\Request;
  * @property string $status
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property string $collaboration_type
  *
  * @package App\Models
  */
@@ -73,7 +74,7 @@ class Contract extends Model
         'property,gc_entity',
         'property,gc_tourism_record',
         'property,gc_availavility_communication',
-        'property,gc_collaboration_type',
+        'collaboration_type',
         'property,nightrestriction,{{year}}',
         'property,gc_restrictions_on_persons,restriction',
         'property,gc_restrictions_on_pool,restrictionOnPool',
@@ -96,7 +97,8 @@ class Contract extends Model
         'year' => 'int',
         'long_booking_conditions' => 'array',
         'short_booking_conditions' => 'array',
-        'mandatory_additional_costs' => 'array'
+        'mandatory_additional_costs' => 'array',
+        'collaboration_type' => 'array'
     ];
 
     protected $fillable = [
