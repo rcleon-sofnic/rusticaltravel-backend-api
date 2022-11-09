@@ -78,12 +78,21 @@ class GcPDF
             return response()->json(['message' => 'ERROR'], 200);
         }
 
+        if (!is_dir(env('PATH_PDF'). '/')) {
+            mkdir(env('PATH_PDF'), 0755,  true);
+        }
+
         if (env('APP_ENV')=='local' || $saveToFile) {
             if (is_writable(env('PATH_PDF'). '/')) {
                 file_put_contents(env('PATH_PDF'). '/' . $data['filename'], $result);
             }
         }
-        return response()->json(['data' => ['pdf' => base64_encode($result)]], 200);
+        return response()->json([
+            'data' => [
+                'pdf' => base64_encode($result),
+                'file' => env('PATH_PDF'). '/' .$data['filename']
+            ]
+        ], 200);
     }
 
     private function setLanguage($contract) {
@@ -200,6 +209,7 @@ class GcPDF
         foreach ($colTypes as $ct) {
             $remove['{{#MODALIDAD_ELEGIDA|' . $ct . '}}'] = '';
         }
+        $contract['collaboration_type'] = $contract['collaboration_type']??[];
         foreach ($contract['collaboration_type'] as $ct) {
             if (array_search($ct['collaborationType'], $colTypes)) {
                 $params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][] = ' '. __('From').' '.$ct['dates']['from'].' '.__('to').' '.$ct['dates']['to'];
