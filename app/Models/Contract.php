@@ -187,7 +187,7 @@ class Contract extends Model
                 break;
             case self::STATE_SIGNED.'-'.self::STATUS_FINAL:
                 $buttons[] = ['label' => 'resend', 'url' => 'contract/send/'.$contractData['id'].'/resend'];
-                $buttons[] = ['label' => 'pdf', 'url' => 'contract/pdf/'.$contractData['id'].'/draft'];
+                $buttons[] = ['label' => 'pdf', 'url' => 'contract/pdf/'.$contractData['id'].'/resend'];
                 break;
         }
         return $buttons;
