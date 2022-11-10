@@ -163,31 +163,31 @@ class Contract extends Model
         switch ($contractData['state'].'-'.$contractData['status']) {
             case self::STATE_RENOVATION . '-' . self::STATUS_PENDING:
             case self::STATE_NEW.'-'.self::STATUS_PENDING:
-                $buttons[] = ['label' => 'pdf', 'url' => 'contract/pdf/'.$contractData['id'].'/draft'];
+                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/draft'];
                 break;
             case self::STATE_RENOVATION . '-' . self::STATUS_DRAFT:
             case self::STATE_NEW.'-'.self::STATUS_DRAFT:
-                $buttons[] = ['label' => 'draft', 'url' => 'contract/send/'.$contractData['id'].'/draft'];
-                $buttons[] = ['label' => 'pdf', 'url' => 'contract/pdf/'.$contractData['id'].'/draft'];
+                $buttons[] = ['label' => 'draft', 'url' => 'contracts/send/'.$contractData['id'].'/draft'];
+                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/draft'];
                 break;
             case self::STATE_NEW.'-'.self::STATUS_READY:
-                $buttons[] = ['label' => 'initial', 'url' => 'contract/send/'.$contractData['id'].'/initial'];
-                $buttons[] = ['label' => 'draft', 'url' => 'contract/send/'.$contractData['id'].'/draft'];
-                $buttons[] = ['label' => 'pdf', 'url' => 'contract/pdf/'.$contractData['id'].'/initial'];
+                $buttons[] = ['label' => 'initial', 'url' => 'contracts/send/'.$contractData['id'].'/initial'];
+                $buttons[] = ['label' => 'draft', 'url' => 'contracts/send/'.$contractData['id'].'/draft'];
+                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/initial'];
                 break;
             case self::STATE_RENOVATION.'-'.self::STATUS_READY:
-                $buttons[] = ['label' => 'renovation', 'url' => 'contract/send/'.$contractData['id'].'/renovation'];
-                $buttons[] = ['label' => 'draft', 'url' => 'contract/send/'.$contractData['id'].'/draft'];
-                $buttons[] = ['label' => 'pdf', 'url' => 'contract/pdf/'.$contractData['id'].'/renovation'];
+                $buttons[] = ['label' => 'renovation', 'url' => 'contracts/send/'.$contractData['id'].'/renovation'];
+                $buttons[] = ['label' => 'draft', 'url' => 'contracts/send/'.$contractData['id'].'/draft'];
+                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/renovation'];
                 break;
             case self::STATE_PENDING.'-'.self::STATUS_SENT:
-                $buttons[] = ['label' => 'renovation', 'url' => 'contract/send/'.$contractData['id'].'/renovation'];
-                $buttons[] = ['label' => 'resend', 'url' => 'contract/send/'.$contractData['id'].'/resend'];
-                $buttons[] = ['label' => 'pdf', 'url' => 'contract/pdf/'.$contractData['id'].'/renovation'];
+                $buttons[] = ['label' => 'renovation', 'url' => 'contracts/send/'.$contractData['id'].'/renovation'];
+                $buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
+                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/renovation'];
                 break;
             case self::STATE_SIGNED.'-'.self::STATUS_FINAL:
-                $buttons[] = ['label' => 'resend', 'url' => 'contract/send/'.$contractData['id'].'/resend'];
-                $buttons[] = ['label' => 'pdf', 'url' => 'contract/pdf/'.$contractData['id'].'/resend'];
+                $buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
+                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/resend'];
                 break;
         }
         return $buttons;
