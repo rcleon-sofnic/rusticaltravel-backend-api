@@ -14,13 +14,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ContractRequest;
 use App\Http\Resources\ContractResource;
 use App\Mail\ContractSent;
+use App\Mail\Mail;
 use App\Models\Contract;
 use App\Models\ContractHistory;
 use App\Models\Iban;
 use App\Models\PropertiesIcsLink;
 use App\Models\Property;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Mail;
 
 class ContractController extends Controller
 {
@@ -147,6 +147,7 @@ class ContractController extends Controller
      *
      * @param Contract $contract
      * @return JsonResponse
+     * @throws \ReflectionException
      */
     public function send(Contract $contract, string $type)  // type = [ initial, draft, renovation, resend ]
     {
@@ -157,7 +158,7 @@ class ContractController extends Controller
         $contractHist->created_at = now();
         $contractHist->type = $type;
         $contractHist->property_id = $contract->property->id;
-        //$contractHist->save();
+        $contractHist->save();
 
         if ($type == Contract::TYPE_INITIAL) {
             $contract->state = Contract::STATE_PENDING;
@@ -165,18 +166,26 @@ class ContractController extends Controller
             $contract->save();
         }
 
-        $pdf_file = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
-
+        $data = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
+        $pdf_file = $data->original['data']['file'];
+        $to = $contract->property->owners[0]->email;
         $message = __('Email was not sent');
-        /*$contractSent = new ContractSent($contract);
-        $contractSent->attach('pdf.pdf');
 
-        if ($sentMessage = Mail::to($contract->property->owners[0])
-            ->send($contractSent)) {
-            $message = $sentMessage->getMessage();
-        }*/
+        $contractSent = new ContractSent($contract);
+        $contractSent->to($to);
+        $contractSent->attach($pdf_file);
+        // if (Mail::to($to)->send($contractSent)) {
+        //    $message = __('Email was sent');
+        // }
+        if (Mail::send($contractSent)) {
+            $message = __('Email was sent');
+        }
 
-        return response()->json(['message' => $message], 200);
+        return response()->json([
+            'data' => [
+                'message' => $message
+            ]
+        ], 200);
     }
 
 }
