@@ -160,6 +160,9 @@ class Contract extends Model
     public static function GetButtons($contractData): array
     {
         $buttons = [];
+        if (!isset($contractData['id'])) {
+            return $buttons;
+        }
         switch ($contractData['state'].'-'.$contractData['status']) {
             case self::STATE_RENOVATION . '-' . self::STATUS_PENDING:
             case self::STATE_NEW.'-'.self::STATUS_PENDING:
@@ -288,14 +291,21 @@ class Contract extends Model
 
     public static function drafStatus($contractData): bool
     {
-        $ownerInfo = $contractData['property']['owners'][0];
+        $propertyData = $contractData['property'] ?? false;
+        if (!$propertyData ) {
+            return false;
+        }
+        $ownerInfo = $contractData['property']['owners'][0] ?? false;
+        if (!$ownerInfo) {
+            return false;
+        }
 
         $ownerDocValue = $ownerInfo['docid_value'];
-        if ($contractData['property']['gc_entity'] == GcEntity::Empresa) {
+        if ($propertyData['gc_entity'] == GcEntity::Empresa) {
             $ownerDocValue = $ownerInfo['company_docid_type'];
         }
-        $numeroRegistroTurismo = $contractData['property']['gc_tourism_record'];
-        $propertyLocation = $contractData['property']['gps_notes'];
+        $numeroRegistroTurismo = $propertyData['gc_tourism_record'];
+        $propertyLocation = $propertyData['gps_notes'];
 
         if ($ownerDocValue=='' || $numeroRegistroTurismo=='' || $propertyLocation=='') {
             return true;
