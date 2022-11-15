@@ -13,6 +13,8 @@ namespace App\Classes;
 use App\Exceptions\ApplicationException;
 use App\Models\Contract;
 use App\Models\Template;
+use DateTime;
+use DateTimeZone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\App;
 
@@ -105,6 +107,12 @@ class GcPDF
 
     private function isValidLanguage($lang){
         return in_array($lang, [self::ES, self::EN]);
+    }
+
+    private function formatDate($date)
+    {
+        $dt = new DateTime($date);
+        return $dt->setTimezone(new DateTimeZone('Europe/Madrid'))->format((App::isLocale('es') ? 'd/m/Y' : 'Y-m-d'));
     }
 
     /**
@@ -215,7 +223,11 @@ class GcPDF
         $contract['collaboration_type'] = $contract['collaboration_type']??[];
         foreach ($contract['collaboration_type'] as $ct) {
             if (array_search($ct['collaborationType'], $colTypes)) {
-                $params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][] = ' '. __('From').' '.$ct['dates']['from'].' '.__('to').' '.$ct['dates']['to'];
+
+                $date_from = $this->formatDate($ct['dates']['from']);
+                $date_to = $this->formatDate($ct['dates']['to']);
+
+                $params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][] = ' '. __('From').' '.$date_from.' '.__('to').' '.$date_to;
                 unset($remove['{{#MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}']); // si se rellena no hay que quitar el bloque entero, solo las etiquetas
                 $params['{{#MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}'] = '';
                 $params['{{/MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}'] = '';
@@ -223,7 +235,8 @@ class GcPDF
                     $remove['{{#FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}'] = '';
                 }
                 if (isset($ct['expiration']) && $ct['expiration']) {
-                    $params['{{FECHA_CADUCIDAD_MODALIDAD|'.$ct['collaborationType'].'}}'][] = date('d/m/Y', strtotime($ct['expiration']));
+                    $expiration_date = $this->formatDate($ct['expiration']);
+                    $params['{{FECHA_CADUCIDAD_MODALIDAD|'.$ct['collaborationType'].'}}'][] = $expiration_date;
                     unset($remove['{{#FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}']); // si se rellena no hay que quitar el bloque entero, solo las etiquetas
                     $params['{{#FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}'] = '';
                     $params['{{/FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}'] = '';
@@ -297,7 +310,10 @@ class GcPDF
             $params['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
             $params['{{/LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
             $remove['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
-            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_DATES}}'] = $contract['long_booking_conditions']['dates'][0]['date-from'].'-'.$contract['long_booking_conditions']['dates'][0]['date-to'];
+            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_DATES}}'] = '';
+            if (isset($contract['long_booking_conditions']['dates']) && isset($contract['long_booking_conditions']['dates'][0])) {
+                $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_DATES}}'] = $contract['long_booking_conditions']['dates'][0]['date-from'].'-'.$contract['long_booking_conditions']['dates'][0]['date-to'];
+            }
         } else {
             $params['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
             $params['{{/LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
