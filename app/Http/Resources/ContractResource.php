@@ -68,7 +68,9 @@ class ContractResource extends JsonResource
                             foreach ($matchDates as $matchDate) {
                                 // Stored data
                                 $type = $shortBookingConditionsArray[$year][$person][$index]['type'] ?? 'prorrata';
-                                $priceManual = ceil($range['cost_price'] / 7);
+                                $costPrice = ceil($range['cost_price'] / 7);
+                                $priceManual =
+                                    $shortBookingConditionsArray[$year][$person][$index]['price_manual'] ?? $costPrice;
                                 $pricePenaltyEnable =
                                     $shortBookingConditionsArray[$year][$person][$index]['price_penalty_enable'] ?? 1;
                                 $currentShortBookingConditions['dates'] =
@@ -77,11 +79,11 @@ class ContractResource extends JsonResource
                                 $currentShortBookingConditions['fecha_ini'] = $matchDate['fecha_ini'];
                                 $currentShortBookingConditions['fecha_fin'] = $matchDate['fecha_fin'];
                                 $currentShortBookingConditions['type'] = $type; // Prorrata / Manual / (empty)
+                                $currentShortBookingConditions['cost_price'] = $costPrice;
                                 $currentShortBookingConditions['price_manual'] = $priceManual;
                                 $currentShortBookingConditions['price_penalty'] =
                                     ceil($range['sell_price'] / 7);
                                 $currentShortBookingConditions['price_penalty_enable'] = $pricePenaltyEnable;
-
                                 $shortBookingConditions[$year][$person][] = $currentShortBookingConditions;
                                 $index++;
                             }
