@@ -60,6 +60,7 @@ class GcPDF
         $html .= $this->getHtmlParte1($contract);   //Modalidad
         $html .= $this->getHtmlParte2($contract);   //Tipos colaboracion
         $html .= $this->getHtmlParte3($contract);   //Restricciones
+        $html .= "<pagebreak />";
         $html .= $this->getHtmlParte4($contract);   //Tarifas
         $html .= $this->getHtmlParte5($contract);   //Fianzas
         $html .= $this->getHtmlParte6($contract);   //Formas pago
@@ -77,7 +78,7 @@ class GcPDF
 
         $result = $this->getPDFCurl($data);
         if (!$result) {
-            return response()->json(['message' => 'ERROR'], 200);
+            return response()->json(['message' => 'ERROR getPDFCurl'], 200);
         }
 
         if (!is_dir(env('PATH_PDF'). '/')) {
@@ -109,10 +110,10 @@ class GcPDF
         return in_array($lang, [self::ES, self::EN]);
     }
 
-    private function formatDate($date)
+    private function formatDate($date, $format = 'Y-m-d')
     {
         $dt = new DateTime($date);
-        return $dt->setTimezone(new DateTimeZone('Europe/Madrid'))->format((App::isLocale('es') ? 'd/m/Y' : 'Y-m-d'));
+        return __($dt->setTimezone(new DateTimeZone('Europe/Madrid'))->format(__($format)));
     }
 
     /**
@@ -165,14 +166,14 @@ class GcPDF
         $ownerDocType = $ownerInfo['docid_type'];
         $ownerDocValue = $ownerInfo['docid_value'];
 
-        if ($contract['property']['gc_entity'] == GcEntity::Empresa) {
+        /*if ($contract['property']['gc_entity'] == GcEntity::Empresa) {
             if ($ownerInfo['company'] == 0) {
                 throw new ApplicationException("Intentado crear un contrato con una empresa sin los datos de la empresa", 500);
             }
             $ownerName = $ownerInfo['company_name'];
             $ownerDocType = $ownerInfo['company_docid_value'];
             $ownerDocValue = $ownerInfo['company_docid_type'];
-        }
+        }*/
         $numeroRegistroTurismo = __('in process');
         if ($contract['property']['gc_tourism_record_status']) {
             $numeroRegistroTurismo = $contract['property']['gc_tourism_record'];
@@ -222,12 +223,12 @@ class GcPDF
         }
         $contract['collaboration_type'] = $contract['collaboration_type']??[];
         foreach ($contract['collaboration_type'] as $ct) {
-            if (array_search($ct['collaborationType'], $colTypes)) {
+            if (array_search($ct['collaborationType'], $colTypes)!==false) {
 
                 $date_from = $this->formatDate($ct['dates']['from']);
                 $date_to = $this->formatDate($ct['dates']['to']);
 
-                $params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][] = ' '. __('From').' '.$date_from.' '.__('to').' '.$date_to;
+                $params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][] = ' '. __('From').' '.$date_from.' '.__('To').' '.$date_to;
                 unset($remove['{{#MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}']); // si se rellena no hay que quitar el bloque entero, solo las etiquetas
                 $params['{{#MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}'] = '';
                 $params['{{/MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}'] = '';
@@ -304,16 +305,13 @@ class GcPDF
         $params['{{NIGHT_PRICES_TABLES}}'] = $this->getShortBookingConditionsTables($contract);
 
         if (isset($contract['long_booking_conditions']) && $contract['long_booking_conditions']['reduction']) {
-            $params['{{NUMERO_NOCHES_CON_REDUCCION_PRECIO}}'] = $contract['long_booking_conditions']['nights'];
-            $params['{{PORCENTAJE_DESCUENTO_ESTANCIAS_LARGAS}}'] = $contract['long_booking_conditions']['reduction_percent'];
+
+            $params['{{NUMERO_NOCHES_CON_REDUCCION_PRECIO}}'] = $contract['long_booking_conditions']['nights']??'';
+            $params['{{PORCENTAJE_DESCUENTO_ESTANCIAS_LARGAS}}'] = $contract['long_booking_conditions']['reduction_percent']??'';
 
             $params['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
             $params['{{/LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
             $remove['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
-            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_DATES}}'] = '';
-            if (isset($contract['long_booking_conditions']['dates']) && isset($contract['long_booking_conditions']['dates'][0])) {
-                $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_DATES}}'] = $contract['long_booking_conditions']['dates'][0]['date-from'].'-'.$contract['long_booking_conditions']['dates'][0]['date-to'];
-            }
         } else {
             $params['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
             $params['{{/LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
@@ -478,13 +476,13 @@ class GcPDF
             if ($contract['property']['gc_check_in_out']['lateCheckIn']??0) {
                 $desc = '';
                 if (isset($contract['property']['gc_check_in_out']['description'])) {
-                    $desc = '<p>'.$contract['property']['gc_check_in_out']['description'][App::getLocale()].'</p>';
+                    $desc = '<p>'.$contract['property']['gc_check_in_out']['description'][App::getLocale()]??''.'</p>';
                 }
-                $params['{{FLEXIBLE_CHECK_IN_TIME}}'] = '<p>'.$desc.'</p>';
+                $params['{{COSTE_LATE_CHECK_IN}}'] = '<p>'.$desc.'</p>';
             }
             $desc = '';
             if (isset($contract['property']['gc_check_in_out']['additional'])) {
-                $desc = '<p>'.$contract['property']['gc_check_in_out']['additional'][App::getLocale()].'</p>';
+                $desc = '<p>'.$contract['property']['gc_check_in_out']['additional'][App::getLocale()]??''.'</p>';
             }
             $params['{{INFO_ADICIONAL_CHECK_IN_OUT}}'] = '<p>'.$desc.'</p>';
         }
@@ -556,25 +554,25 @@ class GcPDF
         $remove['{{#LEAD_SELECCIONADO}}'] = '';
         $hasSpecialClauses = false;
 
-        if (isset($contract['gc_special_clauses']) && $contract['property']['gc_special_clauses']['preliaison']) {
+        if (isset($contract['property']['gc_special_clauses']) && $contract['property']['gc_special_clauses']['preliaison']) {
             $params['{{#PRELIAISON_SELECCIONADO}}'] = '';
             $params['{{/PRELIAISON_SELECCIONADO}}'] = '';
             unset($remove['{{#PRELIAISON_SELECCIONADO}}']);
             $hasSpecialClauses = true;
         }
-        if (isset($contract['gc_special_clauses']) && $contract['property']['gc_special_clauses']['checkin']) {
+        if (isset($contract['property']['gc_special_clauses']) && $contract['property']['gc_special_clauses']['checkin']) {
             $params['{{#AUTO_CHECKIN_SELECCIONADO}}'] = '';
             $params['{{/AUTO_CHECKIN_SELECCIONADO}}'] = '';
             unset($remove['{{#AUTO_CHECKIN_SELECCIONADO}}']);
             $hasSpecialClauses = true;
         }
-        if (isset($contract['gc_special_clauses']) && $contract['property']['gc_special_clauses']['lead']) {
+        if (isset($contract['property']['gc_special_clauses']) && $contract['property']['gc_special_clauses']['lead']) {
             $params['{{#LEAD_SELECCIONADO}}'] = '';
             $params['{{/LEAD_SELECCIONADO}}'] = '';
             unset($remove['{{#LEAD_SELECCIONADO}}']);
             $hasSpecialClauses = true;
         }
-        if (isset($contract['gc_special_clauses']) && $contract['property']['gc_special_clauses']['specialClause']) {
+        if (isset($contract['property']['gc_special_clauses']) && $contract['property']['gc_special_clauses']['specialClause']) {
             $desc = '';
             if (isset($contract['property']['gc_special_clauses']['description'])) {
                 $desc = $contract['property']['gc_special_clauses']['description'][app::getLocale()];
@@ -596,7 +594,7 @@ class GcPDF
         if (!isset($nightrestrictions) || !isset($nightrestrictions[$year])) {
             return '';
         }
-        $html = '<table>';
+        $html = '<table style="page-break-inside:avoid">';
         $html .= $this->getNightRestrictionsTableHeader();
         foreach ($nightrestrictions[$year] as $range) {
             $html .= $this->getNightRestrictionsTableRow($range);
@@ -609,11 +607,33 @@ class GcPDF
     }
 
     private function getNightRestrictionsTableRow($nrRange) {
-        return '<tr><td>'.$nrRange['night_restriction'].'</td><td>????</td><td>'.$nrRange['range_of_dates'].'</td></tr>';
+        return '<tr>
+                <td>'.$this->getNumberNights($nrRange).'</td>
+                <td>'.$this->getChangeOverDay($nrRange).'</td>
+                <td>'.$this->getRangeDates($nrRange).'</td>
+                </tr>';
     }
 
     private function getNightRestrictionsTableHeader() {
-        return '<tr><th>Number of nights</th><th>Changeover day</th><th>Range of dates</th></tr>';
+        return '<tr><th>'.__('Number of nights').'</th><th>'.__('Changeover day').'</th><th>'.__('Range of dates').'</th></tr>';
+    }
+
+    private function getNumberNights($nr) {
+        $non = str_replace(' ('.$nr['mode'].')','', $nr['night_restriction']);
+        return __($non);
+    }
+
+    private function getChangeOverDay($nr) {
+        if (strtoupper($nr['mode'])=='MAX') {
+            return $this->formatDate($nr['fecha_ini'], 'l');
+        }
+        return __('Flexible');
+    }
+
+    private function getRangeDates($nr) {
+        $di = $this->formatDate($nr['fecha_ini'], 'l').', '.$this->formatDate($nr['fecha_ini']);
+        $df = $this->formatDate($nr['fecha_fin'], 'l').', '.$this->formatDate($nr['fecha_fin']);
+        return $di.' - '.$df;
     }
 
     private function getHtmlRestrictionsPerson($restrictions)
@@ -683,10 +703,10 @@ class GcPDF
             unset($remove['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}']);
             $params['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
             $params['{{/RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
-            $params['{{DIA_INICIO_TEMPORADA_PISCINA}}'] = __($restrictions['bathSeasonFrom']);
-            $params['{{MES_INICIO_TEMPORADA_PISCINA}}'] = date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonFromMonth'].'-1'));
-            $params['{{DIA_FIN_TEMPORADA_PISCINA}}'] = __($restrictions['bathSeasonUntil']);
-            $params[ '{{MES_FIN_TEMPORADA_PISCINA}}'] = date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonUntilMonth'].'-1'));
+            $params['{{DIA_INICIO_TEMPORADA_PISCINA}}'] = __(strtolower($restrictions['bathSeasonFrom']));
+            $params['{{MES_INICIO_TEMPORADA_PISCINA}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonFromMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonFromMonth'].'-1'));
+            $params['{{DIA_FIN_TEMPORADA_PISCINA}}'] = __(strtolower($restrictions['bathSeasonUntil']));
+            $params['{{MES_FIN_TEMPORADA_PISCINA}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonUntilMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonUntilMonth'].'-1'));
             $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
 
             /*if ($restrictions['open_recommended_dates'] == 1) {
@@ -719,16 +739,12 @@ class GcPDF
         return ['params' => $params, 'remove' => $remove];
     }
 
-    private function hasCustomerAdditionalCosts($contract) {
-        return $contract['mandatory_additional_costs']['hasAdditionalCost'];
-    }
-
     private function getShortBookingConditionsTables($contractData) {
         $html = '';
         if ($contractData['short_booking_conditions']) {
             foreach ($contractData['short_booking_conditions'][$contractData['year']] as $num => $sbc) {
                 $html = '<p>Sleeps '.$num.'</p>';
-                $html .= '<table>';
+                $html .= '<table style="page-break-inside:avoid">';
                 $html .= $this->getSBCTableHeader();
                 foreach ($sbc as $range) {
                     $html .= $this->getSBCTableRow($range);
@@ -739,24 +755,31 @@ class GcPDF
         return $html;
     }
 
-    private function getSBCTableRow($sbcRange) {
-        $pp = '';
-        if (isset($sbcRange['price_penalty'])) {
-            $pp = $sbcRange['price_penalty'];
-        }
-        return '<tr><td>'.$sbcRange['dates'].'</td><td>'.$pp.'</td></tr>';
+    private function getSBCTableHeader() {
+        return '<tr><th>'.__('From').'</th><th>'.__('To').'</th><th>'.__('Price per night').'</th></tr>';
     }
 
-    private function getSBCTableHeader() {
-        return '<tr><th>From - To</th><th>Price_per_night</th></tr>';
+    private function getSBCTableRow($sbcRange) {
+        $pp = '--';
+        if (isset($sbcRange['price_manual'])) {
+            $pp = $sbcRange['price_manual'];
+        }
+        $di = $this->formatDate($sbcRange['fecha_ini'], 'd') .' '.
+            $this->formatDate($sbcRange['fecha_ini'], 'F') .' '.
+            $this->formatDate($sbcRange['fecha_ini'], 'Y');
+        $df = $this->formatDate($sbcRange['fecha_fin'], 'd') .' '.
+            $this->formatDate($sbcRange['fecha_fin'], 'F') .' '.
+            $this->formatDate($sbcRange['fecha_fin'], 'Y');
+        return '<tr><td>'.$di.'</td><td>'.$df.'</td><td>'.$pp.'</td></tr>';
     }
 
     private function getWeekPricesTables($prices_for_year) {
         $html = '';
         $comisionable = $prices_for_year['com1'];
         foreach ($prices_for_year['prices_for_people'] as $num => $prices) {
-            $html .= '<p>'.$num.' '.__('guests').'</p>';
-            $html .= '<table>';
+            $txt = $prices[0]['texto_personas'.(App::isLocale('es')?'_lnges':'')].'';
+            $html .= '<p>'.($txt!=''?$txt:$num.' '.__('guests')).'</p>';
+            $html .= '<table style="page-break-inside:avoid">';
             $html .= $this->getWeekPricesTableHeader($comisionable);
             foreach ($prices as $price) {
                 $html .= $this->getWeekPricesTableRow($price, $comisionable);
@@ -768,28 +791,35 @@ class GcPDF
 
     private function getWeekPricesTableRow($price, $comisionable) {
         $price_per_day = round($price['sell_price']/7, 2);
-        return '<tr><td>'.$price['fecha_ini'].'</td><td>'.$price['fecha_fin'].'</td><td>'.$price['sell_price'].' € ('.$price_per_day.' €/day)</td>'.($comisionable?'<td>'.$price['margin'].'</td>':'').'</tr>';
+        return '<tr><td>'.$this->formatDate($price['fecha_ini']).'</td>
+                    <td>'.$this->formatDate($price['fecha_fin']).'</td>
+                    <td>'.$price['sell_price'].' € ('.$price_per_day.' €/'.__('night').'</td>'.
+                    ($comisionable?'<td>'.$price['margin'].'</td>':'').'</tr>';
     }
     private function getWeekPricesTableHeader($comisionable) {
-        return '<tr><th>From</th><th>To</th><th>Price per week</th>'.($comisionable?'<th>Applied commission</th>':'').'</tr>';
+        return '<tr><th>'.__('From').'</th>
+                    <th>'.__('To').'</th>
+                    <th>'.__('Price per week').'</th>'.
+                    ($comisionable?'<th>'.__('Applied commission').'</th>':'').'</tr>';
     }
 
 
     private function getHtmlAditionalCosts($contract)
     {
-        $html = '';
+        $html = '<ul>';
         foreach ($contract['mandatory_additional_costs']['mandatoryServices'] as $service) {
-            $html .= '<p>'.$service[App::getLocale()].'</p>';
+            $html .= '<li>'.$service[App::getLocale()].'</li>';
         }
         foreach ($contract['mandatory_additional_costs']['mandatoryEquipment'] as $equipment) {
-            $html .= '<p>'.$equipment[App::getLocale()].'</p>';
+            $html .= '<li>'.$equipment[App::getLocale()].'</li>';
         }
         foreach ($contract['mandatory_additional_costs']['optionalServices'] as $service) {
-            $html .= '<p>'.$service[App::getLocale()].'</p>';
+            $html .= '<li>'.$service[App::getLocale()].'</li>';
         }
         foreach ($contract['mandatory_additional_costs']['optionalEquipment'] as $equipment) {
-            $html .= '<p>'.$equipment[App::getLocale()].'</p>';
+            $html .= '<li>'.$equipment[App::getLocale()].'</li>';
         }
+        $html .= '</ul>';
         return $html;
     }
 
@@ -859,6 +889,7 @@ class GcPDF
                     font-family: mulisemibold;
                     font-weight: 700;
                     font-size: 12px;
+                    margin-top: 20px;
                 }
                 h4, h5 {
                     font-family: mulisemibold;
