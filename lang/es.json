@@ -1,6 +1,8 @@
 {
     "4 nigths minimum": "4 noches mínimo",
     "7 nigths minimum": "7 noches mínimo",
+    "4 nigths or multiple": "4 noches o múltiplo",
+    "7 nigths or multiple": "7 noches o múltiplo",
     "Monday": "Lunes",
     "Tuesday": "Martes",
     "Wednesday": "Miércoles",
@@ -24,6 +26,7 @@
     "Changeover day": "Día de cambio",
     "end": "finales",
     "first": "principios",
+    "middle": "mediados",
     "From": "Del",
     "From - To": "Desde - Hasta",
     "guests" : "personas",

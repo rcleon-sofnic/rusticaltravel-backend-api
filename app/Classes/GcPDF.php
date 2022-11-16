@@ -115,6 +115,13 @@ class GcPDF
         $dt = new DateTime($date);
         return __($dt->setTimezone(new DateTimeZone('Europe/Madrid'))->format(__($format)));
     }
+    private function formatDateLong($date)
+    {
+        $dt = new DateTime($date);
+        return ($dt->setTimezone(new DateTimeZone('Europe/Madrid'))->format('d')). ' ' .
+              __($dt->setTimezone(new DateTimeZone('Europe/Madrid'))->format( 'F')) . ' ' .
+              ($dt->setTimezone(new DateTimeZone('Europe/Madrid'))->format( 'Y'));
+    }
 
     /**
      * Get template
@@ -764,13 +771,9 @@ class GcPDF
         if (isset($sbcRange['price_manual'])) {
             $pp = $sbcRange['price_manual'];
         }
-        $di = $this->formatDate($sbcRange['fecha_ini'], 'd') .' '.
-            $this->formatDate($sbcRange['fecha_ini'], 'F') .' '.
-            $this->formatDate($sbcRange['fecha_ini'], 'Y');
-        $df = $this->formatDate($sbcRange['fecha_fin'], 'd') .' '.
-            $this->formatDate($sbcRange['fecha_fin'], 'F') .' '.
-            $this->formatDate($sbcRange['fecha_fin'], 'Y');
-        return '<tr><td>'.$di.'</td><td>'.$df.'</td><td>'.$pp.'</td></tr>';
+        $di = $this->formatDateLong($sbcRange['fecha_ini']);
+        $df = $this->formatDateLong($sbcRange['fecha_fin']);
+        return '<tr><td>'.$di.'</td><td>'.$df.'</td><td>'.$pp.' €</td></tr>';
     }
 
     private function getWeekPricesTables($prices_for_year) {
@@ -791,8 +794,8 @@ class GcPDF
 
     private function getWeekPricesTableRow($price, $comisionable) {
         $price_per_day = round($price['sell_price']/7, 2);
-        return '<tr><td>'.$this->formatDate($price['fecha_ini']).'</td>
-                    <td>'.$this->formatDate($price['fecha_fin']).'</td>
+        return '<tr><td>'.$this->formatDateLong($price['fecha_ini']).'</td>
+                    <td>'.$this->formatDateLong($price['fecha_fin']).'</td>
                     <td>'.$price['sell_price'].' € ('.$price_per_day.' €/'.__('night').'</td>'.
                     ($comisionable?'<td>'.$price['margin'].'</td>':'').'</tr>';
     }
