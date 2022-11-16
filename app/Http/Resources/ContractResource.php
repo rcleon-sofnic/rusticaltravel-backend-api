@@ -74,6 +74,8 @@ class ContractResource extends JsonResource
                                 $currentShortBookingConditions['dates'] =
                                     date("d-m-Y", strtotime($matchDate['fecha_ini'])) . ' - ' .
                                     date("d-m-Y", strtotime($matchDate['fecha_fin']));
+                                $currentShortBookingConditions['fecha_ini'] = $matchDate['fecha_ini'];
+                                $currentShortBookingConditions['fecha_fin'] = $matchDate['fecha_fin'];
                                 $currentShortBookingConditions['type'] = $type; // Prorrata / Manual / (empty)
                                 $currentShortBookingConditions['price_manual'] = $priceManual;
                                 $currentShortBookingConditions['price_penalty'] =
