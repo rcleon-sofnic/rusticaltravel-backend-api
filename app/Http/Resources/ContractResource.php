@@ -20,7 +20,7 @@ class ContractResource extends JsonResource
             return $this->resource;
         }
         $contractData = parent::toArray($request);
-        $contractData = Contract::calculateNewStateStatus($contractData);
+        //$contractData = Contract::calculateStateStatus($contractData);
         $contractData['property']['price'] = PropertyResource::getPriceParsedData($contractData['property']);
         $contractData['property']['nightrestriction'] = PropertyResource::getNightRestrictionsParsedData($contractData['property']);
         $contractData['short_booking_conditions'] = $this->getShortBookingConditions($contractData);

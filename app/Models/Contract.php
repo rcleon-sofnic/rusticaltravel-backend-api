@@ -145,9 +145,21 @@ class Contract extends Model
             $contractData = self::addLastYearInfoToRequest($contractData, $contractDataLastYear);
         } else {
             $propertyData = Property::loadByIdWithRelations($contractData['property_id']);
-            $contractData['changeover_day'] = $propertyData['price'][$contractData['year']]['changeover_day'] ?? '';
-            $contractData['changeover_day_lnges'] =
-                $propertyData['price'][$contractData['year']]['changeover_day_lnges'] ?? '';
+
+            // Changeover_day
+            $propertyDataPastContractData = $propertyData['price'][$contractData['year']] ?? false;
+            if ($propertyDataPastContractData) {
+                $contractData['changeover_day'] =
+                    strip_tags($propertyDataPastContractData['changeover_day'] ?? '');
+                $contractData['changeover_day_lnges'] =
+                    strip_tags($propertyDataPastContractData['changeover_day_lnges'] ?? '');
+
+                // Accomodation_options
+                $contractData['accommodation_options'] =
+                    strip_tags($propertyDataPastContractData['accommodation_options'] ?? '');
+                $contractData['accommodation_options_lnges'] =
+                    strip_tags($propertyDataPastContractData['accommodation_options_lnges'] ?? '');
+            }
         }
 
         return Contract::calculateNewStateStatus($contractData);
@@ -197,6 +209,8 @@ class Contract extends Model
     }
 
     /**
+     * Calculate state/status only for contracts
+     *
      * @param $contractData
      * @return array
      */
@@ -206,11 +220,24 @@ class Contract extends Model
             $contractData['state'] = self::STATE_RENOVATION;
         }
         $contractData['status'] = self::STATUS_PENDING;
-        if (self::drafStatus($contractData)) {
-            $contractData['status'] = self::STATUS_DRAFT;
-        } else {
-            if (self::allRequiredOk($contractData)){
+
+        return $contractData;
+    }
+
+    /**
+     * Update state/status if neccessary
+     *
+     * @param $contractData
+     * @return array
+     */
+    public static function updateStateStatus($contractData): array
+    {
+        $arrAutoUpdateStatus = ['new', 'renovation'];
+        if (in_array($contractData['state'], $arrAutoUpdateStatus)) {
+            if (self::allRequiredOk($contractData)) {
                 $contractData['status'] = self::STATUS_READY;
+            } elseif (self::drafStatus($contractData)) {
+                $contractData['status'] = self::STATUS_DRAFT;
             }
         }
 
@@ -222,6 +249,7 @@ class Contract extends Model
     /**
      * @param $contractData
      * @param Contract $contract
+     * @param $request
      * @return array
      */
     public static function prepareAndValidateEnteredData($contractData, Contract $contract, $request): array
@@ -243,7 +271,7 @@ class Contract extends Model
         if ($request->getMethod() == 'POST' &&
             in_array($contract->state, [Contract::STATE_NEW, Contract::STATE_RENOVATION])
         ) {
-            $contractData = Contract::calculateNewStateStatus($contractData);
+            $contractData = Contract::updateStateStatus($contractData);
         }
 
         return $contractData;

@@ -39,6 +39,8 @@ class PropertyResource extends JsonResource
                     $prices[$year]['descripcion_lnges'] = $priceInfo['descripcion_lnges'];
                     $prices[$year]['changeover_day'] = $priceInfo['changeover_day'] ?? '';
                     $prices[$year]['changeover_day_lnges'] = $priceInfo['changeover_day_lnges'] ?? '';
+                    $prices[$year]['accommodation_options'] = $priceInfo['accommodation_options'] ?? '';
+                    $prices[$year]['accommodation_options_lnges'] = $priceInfo['accommodation_options_lnges'] ?? '';
                     $prices[$year]['com1'] = $priceInfo['com1'];
                     $prices[$year]['com1_cantidad'] = $priceInfo['com1_cantidad'];
                 }
