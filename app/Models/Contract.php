@@ -228,16 +228,19 @@ class Contract extends Model
      * Update state/status if neccessary
      *
      * @param $contractData
+     * @param bool $hasChanged
      * @return array
      */
-    public static function updateStateStatus($contractData): array
+    public static function updateStateStatus($contractData, bool &$hasChanged): array
     {
         $arrAutoUpdateStatus = ['new', 'renovation'];
         if (in_array($contractData['state'], $arrAutoUpdateStatus)) {
             if (self::allRequiredOk($contractData)) {
                 $contractData['status'] = self::STATUS_READY;
+                $hasChanged = true;
             } elseif (self::drafStatus($contractData)) {
                 $contractData['status'] = self::STATUS_DRAFT;
+                $hasChanged = true;
             }
         }
 
@@ -267,12 +270,6 @@ class Contract extends Model
         $contractData['status'] = $contract->status;
         $contractData['year'] = $contract->year;
         $contractData['updated_at'] = date("Y-m-d H:i:s");
-
-        if ($request->getMethod() == 'POST' &&
-            in_array($contract->state, [Contract::STATE_NEW, Contract::STATE_RENOVATION])
-        ) {
-            $contractData = Contract::updateStateStatus($contractData);
-        }
 
         return $contractData;
     }

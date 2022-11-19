@@ -112,6 +112,16 @@ class ContractController extends Controller
                 }
             }
         }
+
+        // After model save we check if state/status must change
+        $contractData = Contract::loadByIdWithRelations($contract->id);
+        $hasChanged = false;
+        $contractData = Contract::updateStateStatus($contractData, $hasChanged);
+        if ($hasChanged) {
+            $request->merge($contractData);
+            $contract->update($request->all());
+        }
+
         return (new ContractResource($contract->load('property')));
     }
 
