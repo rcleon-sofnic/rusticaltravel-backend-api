@@ -244,8 +244,6 @@ class Contract extends Model
             }
         }
 
-        $contractData['buttons'] = self::GetButtons($contractData);
-
         return $contractData;
     }
 
