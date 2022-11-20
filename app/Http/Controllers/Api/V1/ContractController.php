@@ -10,6 +10,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Classes\GcPDF;
+use App\Classes\GcContractHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContractRequest;
 use App\Http\Resources\ContractResource;
@@ -24,6 +25,8 @@ use Illuminate\Http\JsonResponse;
 
 class ContractController extends Controller
 {
+
+    const CONTRACT_SCRIPT_JOOMLA_PATH = 'feedback/contract-confirmation';
 
     /**
      * Display a listing of the resource.
@@ -143,6 +146,7 @@ class ContractController extends Controller
      * Create contract PDF.
      *
      * @param Contract $contract
+     * @param string $type
      * @return JsonResponse
      */
     public function pdf(Contract $contract, string $type)
@@ -156,6 +160,7 @@ class ContractController extends Controller
      * Send contract PDF.
      *
      * @param Contract $contract
+     * @param string $type
      * @return JsonResponse
      * @throws \ReflectionException
      */
@@ -173,6 +178,7 @@ class ContractController extends Controller
         if ($type == Contract::TYPE_INITIAL) {
             $contract->state = Contract::STATE_PENDING;
             $contract->status = Contract::STATUS_SENT;
+
             $contract->save();
         }
 
@@ -180,6 +186,11 @@ class ContractController extends Controller
         $pdf_file = $data->original['data']['file'];
         $to = $contract->property->owners[0]->email;
         $message = __('Email was not sent');
+
+        // TODO para ser usado en un email de type INITIAL, link seguro de confirmacion
+        $linkSeguroPago = GcContractHelper::generarLinkSeguroDePago(
+            $contract['id'], self::CONTRACT_SCRIPT_JOOMLA_PATH
+        );
 
         $contractSent = new ContractSent($contract);
         $contractSent->to($to);
