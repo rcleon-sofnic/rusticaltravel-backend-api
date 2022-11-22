@@ -12,7 +12,7 @@ namespace App\Classes;
 
 abstract class GcSecurityDepositCash
 {
-    const Cash = 'Cash on arrival';
+    const Cash = 'Cash on Arrival';
     const Card = 'Card Swipe';
     const Transfer = 'Bank Transfer';
     const Other = 'Other';

@@ -228,14 +228,15 @@ class GcPDF
         foreach ($colTypes as $ct) {
             $remove['{{#MODALIDAD_ELEGIDA|' . $ct . '}}'] = '';
         }
+        $index = 0;
         $contract['collaboration_type'] = $contract['collaboration_type']??[];
         foreach ($contract['collaboration_type'] as $ct) {
             if (array_search($ct['collaborationType'], $colTypes)!==false) {
-
+                $index++;
                 $date_from = $this->formatDate($ct['dates']['from']);
                 $date_to = $this->formatDate($ct['dates']['to']);
 
-                $params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][] = ' '. __('From').' '.$date_from.' '.__('To').' '.$date_to;
+                $params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][$index] = ' '. __('From').' '.$date_from.' '.__('To').' '.$date_to;
                 unset($remove['{{#MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}']); // si se rellena no hay que quitar el bloque entero, solo las etiquetas
                 $params['{{#MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}'] = '';
                 $params['{{/MODALIDAD_ELEGIDA|'.$ct['collaborationType'].'}}'] = '';
@@ -244,7 +245,8 @@ class GcPDF
                 }
                 if (isset($ct['expiration']) && $ct['expiration']) {
                     $expiration_date = $this->formatDate($ct['expiration']);
-                    $params['{{FECHA_CADUCIDAD_MODALIDAD|'.$ct['collaborationType'].'}}'][] = $expiration_date;
+                    $params['{{FECHA_CADUCIDAD_MODALIDAD|'.$ct['collaborationType'].'}}'][$index] = $expiration_date .
+                        ' ('.__('For range'). strtolower($params['{{FECHAS_MODALIDAD|'.$ct['collaborationType'].'}}'][$index]).')';
                     unset($remove['{{#FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}']); // si se rellena no hay que quitar el bloque entero, solo las etiquetas
                     $params['{{#FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}'] = '';
                     $params['{{/FECHA_CADUCIDAD_INFORMADA|'.$ct['collaborationType'].'}}'] = '';
@@ -453,6 +455,18 @@ class GcPDF
                 $pos = '';;
                 if (isset($contract['property']['gc_cancellation_policy_owner_special'])) {
                     $pos = '<p>'.$contract['property']['gc_cancellation_policy_owner_special'][App::getLocale()].'</p>';
+                    $pos .= '<p>'.__('More than :numDays25 days before, 25% of the total booking value',
+                            ['numDays25' => $contract['property']['dias_percent_25']]).';<br>';
+                    $pos .= __(':numDays_ini to :numDays_fin days before, :percent% of the total booking value',
+                            ['numDays_ini' => $contract['property']['dias_percent_50'],
+                             'numDays_fin' => $contract['property']['dias_percent_25']-1,
+                                'percent' => '50']).';<br>';
+                    $pos .= __(':numDays_ini to :numDays_fin days before, :percent% of the total booking value',
+                            ['numDays_ini' => $contract['property']['dias_percent_75'],
+                             'numDays_fin' => $contract['property']['dias_percent_50']-1,
+                                'percent' => '75' ]).';<br>';
+                    $pos .= __('Less than :numDays100 days before, 100% of the total booking value',
+                            ['numDays100' => $contract['property']['dias_percent_100']]).'</p>';
                 }
                 $params['{{POLITICA_CANCELACIONES_PERSONALIZADA}}'] = $pos;
                 break;
@@ -677,7 +691,7 @@ class GcPDF
     private function getHtmlRestrictionsPool($restrictions)
     {
         $params = $remove = [];
-        if (!isset($restrictions)) {
+        if (!isset($restrictions) || (isset($restrictions) && $restrictions['restrictionOnPool'] == 0)) {
             $remove['{{#RESTRICCIONES|POOL}}'] = '';
             return ['params' => $params, 'remove' => $remove];
         }
@@ -687,14 +701,13 @@ class GcPDF
             $params['{{#RESTRICCIONES|POOL}}'] = '';
             $params['{{/RESTRICCIONES|POOL}}'] = '';
         }
-        $remove['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
-        /* if ($restrictions['allSeasons'] == 1) {
+        if ($restrictions['hasAllSeasons'] == 1) {
              unset($remove['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}']);
              $params['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
              $params['{{/RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
              $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
 
-             if ($restrictions['allSeasonsTime'] == 1) {
+             /*if ($restrictions['allSeasonsTime'] == 1) {
                  unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}']);
                  $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
                  $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
@@ -702,8 +715,8 @@ class GcPDF
                  $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $restrictions['allSeasonsFromMonth'];
                  $params['{{DIA_FIN_TEMPORADA_BANO}}'] = $restrictions['allSeasonsUntil'];
                  $params['{{MES_FIN_TEMPORADA_BANO}}'] = $restrictions['allSeasonsUntilMonth'];
-             }
-         }*/
+             }*/
+         }
 
         $remove['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
         if ($restrictions['hasBathTime'] == 1) {
@@ -779,33 +792,36 @@ class GcPDF
     private function getWeekPricesTables($prices_for_year) {
         $html = '';
         $comisionable = $prices_for_year['com1'];
+        $com_value = $prices_for_year['com1_cantidad'];
         foreach ($prices_for_year['prices_for_people'] as $num => $prices) {
             $txt = $prices[0]['texto_personas'.(App::isLocale('es')?'_lnges':'')].'';
             $html .= '<p>'.($txt!=''?$txt:$num.' '.__('guests')).'</p>';
             $html .= '<table style="page-break-inside:avoid">';
             $html .= $this->getWeekPricesTableHeader($comisionable);
             foreach ($prices as $price) {
-                $html .= $this->getWeekPricesTableRow($price, $comisionable);
+                $html .= $this->getWeekPricesTableRow($price, $comisionable, $com_value);
             }
             $html .= '</table>';
         }
         return $html;
     }
 
-    private function getWeekPricesTableRow($price, $comisionable) {
-        $price_per_day = round($price['sell_price']/7, 2);
+    private function getWeekPricesTableRow($price, $comisionable, $general_com) {
+        $price_per_night = round($price['sell_price']/7, 0);
+        $com_value = ($price['com1']??($general_com??false));
+        $com_value = $com_value?(($com_value-1)*100).'%':'--';
         return '<tr><td>'.$this->formatDateLong($price['fecha_ini']).'</td>
                     <td>'.$this->formatDateLong($price['fecha_fin']).'</td>
-                    <td>'.$price['sell_price'].' € ('.$price_per_day.' €/'.__('night').'</td>'.
-                    ($comisionable?'<td>'.$price['margin'].'</td>':'').'</tr>';
+                    <td>'.$price['sell_price'].' € ('.$price_per_night.' €/'.__('night').')</td>'.
+                    ($comisionable?'<td>'.$com_value.'</td>':'').'</tr>';
     }
     private function getWeekPricesTableHeader($comisionable) {
-        return '<tr><th>'.__('From').'</th>
-                    <th>'.__('To').'</th>
-                    <th>'.__('Price per week').'</th>'.
-                    ($comisionable?'<th>'.__('Applied commission').'</th>':'').'</tr>';
+        $width = 100 / (3 + (int)$comisionable);
+        return '<tr><th width="'.$width.'%">'.__('From').'</th>
+                    <th width="'.$width.'%">'.__('To').'</th>
+                    <th width="'.$width.'%">'.__('Price per week').'</th>'.
+                    ($comisionable?'<th width="'.$width.'%">'.__('Applied commission').'</th>':'').'</tr>';
     }
-
 
     private function getHtmlAditionalCosts($contract)
     {
@@ -957,11 +973,11 @@ class GcPDF
                 .draft {
                     background-image: url("draft_'.App::getLocale().'.png");
                 }';
-            if ($type == Contract::TYPE_DRAFT){
+/*            if ($type == Contract::TYPE_DRAFT){
                 $html .= '@page {
     background: url("draft_'.App::getLocale().'.png") no-repeat 0 0;
     background-image-resize: 6;}';
-            }
+            }*/
             $html .='</style>
             </head>
             <body class="'.$type.'">
