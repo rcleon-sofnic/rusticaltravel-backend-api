@@ -973,11 +973,11 @@ class GcPDF
                 .draft {
                     background-image: url("draft_'.App::getLocale().'.png");
                 }';
-            if ($type == Contract::TYPE_DRAFT){
+/*            if ($type == Contract::TYPE_DRAFT){
                 $html .= '@page {
     background: url("draft_'.App::getLocale().'.png") no-repeat 0 0;
     background-image-resize: 6;}';
-            }
+            }*/
             $html .='</style>
             </head>
             <body class="'.$type.'">
