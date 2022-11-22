@@ -70,24 +70,24 @@ class Contract extends Model
     ];
 
     const REQUIRED_FIELDS = [
-        'property,gc_colaborator',
-        'property,gc_entity',
-        'property,gc_tourism_record',
-        'property,gc_availavility_communication',
+        'property.gc_colaborator',
+        'property.gc_entity',
+        'property.gc_tourism_record',
+        'property.gc_availavility_communication',
         'collaboration_type',
-        'property,nightrestriction,{{year}}',
-        'property,gc_restrictions_on_persons,restriction',
-        'property,gc_restrictions_on_pool,restrictionOnPool',
-        'property,gc_restrictions_on_events',
-        'property,price,{{year}}',
-        'long_booking_conditions,reduction',
-        'mandatory_additional_costs,hasAdditionalCost',
-        'property,gc_cancellation_policy_owner_type',
-        'property,gc_cancellation_policy_owner_special',
-        'property,gc_check_in_out,checkInFrom',
-        'property,gc_check_in_out,checkInTo',
-        'property,gc_check_in_out,checkOut',
-        'property,gc_pet_policy'
+        'property.nightrestriction.{{year}}',
+        'property.gc_restrictions_on_persons,restriction',
+        'property.gc_restrictions_on_pool.restrictionOnPool',
+        'property.gc_restrictions_on_events',
+        'property.price.{{year}}',
+        'long_booking_conditions.reduction',
+        'mandatory_additional_costs.hasAdditionalCost',
+        'property.gc_cancellation_policy_owner_type',
+        'property.gc_cancellation_policy_owner_special',
+        'property.gc_check_in_out.checkInFrom',
+        'property.gc_check_in_out.checkInTo',
+        'property.gc_check_in_out.checkOut',
+        'property.gc_pet_policy'
     ];
 
     protected $table = 'ohdi9_avz_contracts';
@@ -289,17 +289,14 @@ class Contract extends Model
     {
         foreach (self::REQUIRED_FIELDS as $requireField) {
             $requireField = str_replace('{{year}}', $contractData['year'], $requireField);
-            $fields = explode(',', $requireField);
+            $fields = explode('.', $requireField);
             $cont = 1;
             $aux = null;
             foreach ($fields as $field){
                 if ($cont == 1) {
                     $aux = $contractData;
                 }
-                if (!isset($aux)) {
-                    return false;
-                }
-                if (!isset($aux[$field])) {
+                if (!isset($aux) || !isset($aux[$field])) {
                     return false;
                 }
                 $aux = $aux[$field];
@@ -310,6 +307,33 @@ class Contract extends Model
             }
         }
         return true;
+    }
+
+    public static function requiredFields($contractData): array
+    {
+        $requiredFields = [];
+        foreach (self::REQUIRED_FIELDS as $requireField) {
+            $requireField = str_replace('{{year}}', $contractData['year'], $requireField);
+            $fields = explode('.', $requireField);
+            $cont = 1;
+            $aux = null;
+            foreach ($fields as $field){
+                if ($cont == 1) {
+                    $aux = $contractData;
+                }
+                if (!isset($aux) || !isset($aux[$field])) {
+                    $requiredFields[] = $requireField;
+                    break;
+                } else {
+                    $aux = $aux[$field];
+                }
+                $cont++;
+            }
+            if (!isset($aux) || $aux=='') {
+                $requiredFields[] = $requireField;
+            }
+        }
+        return $requiredFields;
     }
 
     public static function drafStatus($contractData): bool
