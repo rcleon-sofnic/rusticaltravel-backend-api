@@ -455,6 +455,18 @@ class GcPDF
                 $pos = '';;
                 if (isset($contract['property']['gc_cancellation_policy_owner_special'])) {
                     $pos = '<p>'.$contract['property']['gc_cancellation_policy_owner_special'][App::getLocale()].'</p>';
+                    $pos .= '<p>'.__('More than :numDays25 days before, 25% of the total booking value',
+                            ['numDays25' => $contract['property']['dias_percent_25']]).';<br>';
+                    $pos .= __(':numDays_ini to :numDays_fin days before, :percent% of the total booking value',
+                            ['numDays_ini' => $contract['property']['dias_percent_50'],
+                             'numDays_fin' => $contract['property']['dias_percent_25']-1,
+                                'percent' => '50']).';<br>';
+                    $pos .= __(':numDays_ini to :numDays_fin days before, :percent% of the total booking value',
+                            ['numDays_ini' => $contract['property']['dias_percent_75'],
+                             'numDays_fin' => $contract['property']['dias_percent_50']-1,
+                                'percent' => '75' ]).';<br>';
+                    $pos .= __('Less than :numDays100 days before, 100% of the total booking value',
+                            ['numDays100' => $contract['property']['dias_percent_100']]).'</p>';
                 }
                 $params['{{POLITICA_CANCELACIONES_PERSONALIZADA}}'] = $pos;
                 break;
