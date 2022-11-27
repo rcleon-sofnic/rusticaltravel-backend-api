@@ -21,20 +21,21 @@ class GcContractHelper
 
     /**
      * @param int $id
-     * @param bool $script
-     * @return array|string|string[]|void
+     * @param string $script
+     * @return string
      */
     public static function generarLinkSeguroDePago(
         int $id,
-        bool $script
-    ) {
+        string $script
+    ): string
+    {
         $aleatorio = 'session_hash=' . md5(uniqid(mt_rand(), true));
         $query = self::CTRL_KEY . $id . self::RTLH_KEY . $id . 'crc';
         $md5Query = '&long=' . md5(self::LONG_KEY . $query);
         $domain = env('JOOMLA_URL');
         $domain = '&sdesa=' . md5($domain);
         $queryStr = $aleatorio . $query . $md5Query . $domain;
-        return JURI::root() . $script . '.php?' . $queryStr;
+        return env('JOOMLA_URL') . $script . '.php?' . $queryStr;
     }
 
 }

@@ -39,6 +39,7 @@ Route::prefix('v1')->group(function () {
         Route::get('contracts/{contract}', [ContractController::class, 'show']); //Devuelve la información de un contrato por su id
         Route::post('contracts', [ContractController::class, 'store']);
         Route::put('contracts/{contract}', [ContractController::class, 'update']); //Actualiza con la info pasada el contrato id , si un campo va vacío lo eliminará. Si no va, ni lo actualiza ni lo guarda (ver esto con front, quizá se puede enviar TODO el formulario en cada update, no sé como ira esto )
+        Route::put('contracts/publish/{contract}/{publish}', [ContractController::class, 'publishUnpublish']);
         Route::delete('contracts/{contract}', [ContractController::class, 'destroy']);
 
         Route::get('contract-histories', [ContractHistoryController::class, 'index']);

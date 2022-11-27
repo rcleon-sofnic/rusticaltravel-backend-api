@@ -11,6 +11,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Classes\GcPDF;
 use App\Classes\GcContractHelper;
+use App\Exceptions\ApplicationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContractRequest;
 use App\Http\Resources\ContractResource;
@@ -128,6 +129,18 @@ class ContractController extends Controller
         return (new ContractResource($contract->load('property')));
     }
 
+    public function publishUnpublish(Contract $contract, string $publish)
+    {
+        $contractData = Contract::loadWithRelations($contract);
+        // actualizar ohdi9_avz_properties_precios_info_anexo related don el property_id y el year del contract
+
+
+        // Si no da error no se actualiza
+        return false;
+
+
+    }
+
     /**
      * Remove the specified resource from storage.
      *
@@ -168,9 +181,29 @@ class ContractController extends Controller
     {
         //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
+        // check required info
+        $to = $contract->property->owners[0]->email ?? false;
+        $adminLoggedUser = '';
+        if (!$to) {
+            throw new ApplicationException(
+                __('Contract owner email NOT informed'),
+                400
+            );
+        }
+
+        // init data
+        $now = now();
         $contractHist = new ContractHistory();
         $contractHist->content = json_encode(Contract::loadWithRelations($contract));
-        $contractHist->created_at = now();
+        $contractHist->message =
+            sprintf(
+                __('Data communicated by email (to %s) on: %s at %sh (%s)'),
+                $to,
+                date("d-m-Y", strtotime($now)),
+                date("H:i", strtotime($now)),
+                $adminLoggedUser // TODO get real logged user
+            );
+        $contractHist->created_at = $now;
         $contractHist->type = $type;
         $contractHist->property_id = $contract->property->id;
         $contractHist->save();
@@ -184,12 +217,12 @@ class ContractController extends Controller
 
         $data = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
         $pdf_file = $data->original['data']['file'];
-        $to = $contract->property->owners[0]->email;
         $message = __('Email was not sent');
 
         // TODO para ser usado en un email de type INITIAL, link seguro de confirmacion
         $linkSeguroPago = GcContractHelper::generarLinkSeguroDePago(
-            $contract['id'], self::CONTRACT_SCRIPT_JOOMLA_PATH
+            $contract['id'],
+            self::CONTRACT_SCRIPT_JOOMLA_PATH
         );
 
         $contractSent = new ContractSent($contract);

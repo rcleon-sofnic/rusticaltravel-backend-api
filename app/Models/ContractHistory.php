@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $property_id
  * @property Carbon $created_at
  * @property string $type
+ * @property message $message
  * @property string $content
  *
  * @package App\Models
