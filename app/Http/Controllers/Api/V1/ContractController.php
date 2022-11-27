@@ -214,6 +214,12 @@ class ContractController extends Controller
 
             $contract->save();
         }
+        if ($type == Contract::TYPE_RENOVATION) {
+            $contract->state = Contract::STATE_PENDING;
+            $contract->status = Contract::STATUS_SENT;
+
+            $contract->save();
+        }
 
         $data = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
         $pdf_file = $data->original['data']['file'];

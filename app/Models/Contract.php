@@ -175,6 +175,7 @@ class Contract extends Model
         if (!isset($contractData['id'])) {
             return $buttons;
         }
+        $existPreviousYearContract = self::existsPreviousYear($contractData);
         switch ($contractData['state'].'-'.$contractData['status']) {
             case self::STATE_RENOVATION . '-' . self::STATUS_PENDING:
             case self::STATE_NEW.'-'.self::STATUS_PENDING:
@@ -191,18 +192,20 @@ class Contract extends Model
                 $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/initial'];
                 break;
             case self::STATE_RENOVATION.'-'.self::STATUS_READY:
-                $buttons[] = ['label' => 'renovation', 'url' => 'contracts/send/'.$contractData['id'].'/renovation'];
                 $buttons[] = ['label' => 'draft', 'url' => 'contracts/send/'.$contractData['id'].'/draft'];
-                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/renovation'];
+                if ($existPreviousYearContract) {
+                    $buttons[] = ['label' => 'renovation', 'url' => 'contracts/send/'.$contractData['id'].'/renovation'];
+                    $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/' . $contractData['id'] . '/renovation'];
+                }
                 break;
             case self::STATE_PENDING.'-'.self::STATUS_SENT:
-                $buttons[] = ['label' => 'renovation', 'url' => 'contracts/send/'.$contractData['id'].'/renovation'];
                 $buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
-                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/renovation'];
+                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/initial'];
                 break;
             case self::STATE_SIGNED.'-'.self::STATUS_FINAL:
                 $buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
-                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/resend'];
+                $buttons[] = ['label' => 'modification', 'url' => 'contracts/send/'.$contractData['id'].'/modification'];
+                $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/initial'];
                 break;
         }
         return $buttons;
