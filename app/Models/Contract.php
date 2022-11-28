@@ -70,24 +70,24 @@ class Contract extends Model
     ];
 
     const REQUIRED_FIELDS = [
-        'property.gc_colaborator',
-        'property.gc_entity',
-        'property.gc_tourism_record',
-        'property.gc_availavility_communication',
-        'collaboration_type',
-        'property.nightrestriction.{{year}}',
-        'property.gc_restrictions_on_persons,restriction',
-        'property.gc_restrictions_on_pool.restrictionOnPool',
-        'property.gc_restrictions_on_events',
-        'property.price.{{year}}',
-        'long_booking_conditions.reduction',
-        'mandatory_additional_costs.hasAdditionalCost',
-        'property.gc_cancellation_policy_owner_type',
-        'property.gc_cancellation_policy_owner_special',
-        'property.gc_check_in_out.checkInFrom',
-        'property.gc_check_in_out.checkInTo',
-        'property.gc_check_in_out.checkOut',
-        'property.gc_pet_policy'
+        'property.gc_colaborator' => '0. ¿Con quíen se cierra el acuerdo?',
+        'property.gc_entity' => '0. Entidad',
+        'property.gc_tourism_record' => '0. Registro de turismo -> Número de turismo',
+        'property.gc_availavility_communication' => '1. Cómo se informa la disponibilidad',
+        'collaboration_type' => '2. Tipo de colaboración',
+        'property.nightrestriction.{{year}}' => '3.1. Restricciones por noche',
+        'property.gc_restrictions_on_persons.restriction' => '3.2. Restricciones por personas',
+        'property.gc_restrictions_on_pool.restrictionOnPool' => '3.3. Restricciones de la piscina',
+        'property.gc_restrictions_on_events' => '3.4. Restricciones de eventos',
+        'property.price.{{year}}' => '4.1. Importes a percibir el propietario',
+        'long_booking_conditions.reduction' => '4.2. Reducción estancias largas',
+        'mandatory_additional_costs.hasAdditionalCost' => '4.3. Costes adicionales obligatorios para el cliente',
+        'property.gc_cancellation_policy_owner_type' => '7.1. Política de cancelaciones con propietario',
+        'property.gc_cancellation_policy_owner_special' => '7.2. Política de cancelaciones con cliente',
+        'property.gc_check_in_out.checkInFrom' => '8. Hora de entrada y salida (check-in/check-out) -> Hora de entrada (check-in) desde',
+        'property.gc_check_in_out.checkInTo' => '8. Hora de entrada y salida (check-in/check-out) -> Hora de entrada (check-in) hasta',
+        'property.gc_check_in_out.checkOut' => '8. Hora de entrada y salida (check-in/check-out) -> Hora de salida (check-out)',
+        'property.gc_pet_policy' => '9. Política de mascotas'
     ];
 
     protected $table = 'ohdi9_avz_contracts';
@@ -290,7 +290,7 @@ class Contract extends Model
 
     public static function allRequiredOk($contractData): bool
     {
-        foreach (self::REQUIRED_FIELDS as $requireField) {
+        foreach (self::REQUIRED_FIELDS as $requireField => $label) {
             $requireField = str_replace('{{year}}', $contractData['year'], $requireField);
             $fields = explode('.', $requireField);
             $cont = 1;
@@ -299,7 +299,15 @@ class Contract extends Model
                 if ($cont == 1) {
                     $aux = $contractData;
                 }
-                if (!isset($aux) || !isset($aux[$field])) {
+                if (!isset($aux)) {
+                    return false;
+                }
+                if ($field == 'gc_tourism_record') {
+                    if ($aux['gc_tourism_record_status'] == 1 && !isset($aux[$field]) ) {
+                        return false;
+                    }
+                }
+                if (!isset($aux[$field])) {
                     return false;
                 }
                 $aux = $aux[$field];
@@ -315,7 +323,7 @@ class Contract extends Model
     public static function requiredFields($contractData): array
     {
         $requiredFields = [];
-        foreach (self::REQUIRED_FIELDS as $requireField) {
+        foreach (self::REQUIRED_FIELDS as $requireField => $label) {
             $requireField = str_replace('{{year}}', $contractData['year'], $requireField);
             $fields = explode('.', $requireField);
             $cont = 1;
@@ -324,16 +332,33 @@ class Contract extends Model
                 if ($cont == 1) {
                     $aux = $contractData;
                 }
-                if (!isset($aux) || !isset($aux[$field])) {
-                    $requiredFields[] = $requireField;
+                if (!isset($aux)) {
+                    $requiredFields[] = $label;
                     break;
                 } else {
-                    $aux = $aux[$field];
+                    if ($field == 'gc_tourism_record') {
+                        if ($aux['gc_tourism_record_status'] == 1 && (!isset($aux[$field]) || $aux[$field]=='')) {
+                            $requiredFields[] = $label;
+                        }
+                        $aux = $aux['gc_tourism_record_status'];
+                        break;
+                    }
+                    if ($field == 'gc_cancellation_policy_owner_special') {
+                        if (!isset($aux[$field]['en']) || !isset($aux[$field]['es'])) {
+                            $requiredFields[] = $label;
+                            break;
+                        }
+                    }
+                    if (!isset($aux[$field])) {
+                        $requiredFields[] = $label;
+                        break;
+                    }
                 }
+                $aux = $aux[$field];
                 $cont++;
             }
-            if (!isset($aux) || $aux=='') {
-                $requiredFields[] = $requireField;
+            if (!isset($aux) || $aux==='') {
+                $requiredFields[] = $label;
             }
         }
         return $requiredFields;
