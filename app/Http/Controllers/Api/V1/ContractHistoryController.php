@@ -9,6 +9,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Classes\GcPDF;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContractHistoryRequest;
 use App\Http\Resources\ContractHistoryResource;
@@ -82,5 +83,18 @@ class ContractHistoryController extends Controller
         $contractHistory->delete();
 
         return response()->json(['message' => 'Deleted content'], 200);
+    }
+
+    /**
+     * Create history contract PDF.
+     *
+     * @param ContractHistory $contractHistory
+     * @return JsonResponse
+     */
+    public function pdf(ContractHistory $contractHistory)
+    {
+        //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        return (new GcPDF)->pdfFromContent($contractHistory->content, $contractHistory->type, true);
     }
 }
