@@ -175,14 +175,14 @@ class GcPDF
         $ownerDocType = $ownerInfo['docid_type'];
         $ownerDocValue = $ownerInfo['docid_value'];
 
-        /*if ($contract['property']['gc_entity'] == GcEntity::Empresa) {
+        if ($contract['property']['gc_entity'] == GcEntity::Empresa) {
             if ($ownerInfo['company'] == 0) {
                 throw new ApplicationException("Intentado crear un contrato con una empresa sin los datos de la empresa", 500);
             }
             $ownerName = $ownerInfo['company_name'];
             $ownerDocType = $ownerInfo['company_docid_value'];
             $ownerDocValue = $ownerInfo['company_docid_type'];
-        }*/
+        }
         $numeroRegistroTurismo = __('in process');
         if ($contract['property']['gc_tourism_record_status']) {
             $numeroRegistroTurismo = $contract['property']['gc_tourism_record'];
