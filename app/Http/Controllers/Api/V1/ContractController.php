@@ -131,14 +131,10 @@ class ContractController extends Controller
 
     public function publishUnpublish(Contract $contract, string $publish)
     {
-        $contractData = Contract::loadWithRelations($contract);
-        // actualizar ohdi9_avz_properties_precios_info_anexo related don el property_id y el year del contract
+        $contract->published = $publish;
+        $contract->save();
 
-
-        // Si no da error no se actualiza
-        return false;
-
-
+        return new ContractResource($contract->load('property'));
     }
 
     /**
