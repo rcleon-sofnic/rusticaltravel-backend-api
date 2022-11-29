@@ -238,7 +238,8 @@ class Contract extends Model
     {
         $arrAutoUpdateStatus = ['new', 'renovation'];
         if (in_array($contractData['state'], $arrAutoUpdateStatus)) {
-            if (self::allRequiredOk($contractData)) {
+            $requiredFieldRemaining = self::requiredFields($contractData);
+            if (count($requiredFieldRemaining) == 0) {
                 $contractData['status'] = self::STATUS_READY;
                 $hasChanged = true;
             } elseif (self::drafStatus($contractData)) {
@@ -288,38 +289,6 @@ class Contract extends Model
         return $result ?: false;
     }
 
-    public static function allRequiredOk($contractData): bool
-    {
-        foreach (self::REQUIRED_FIELDS as $requireField => $label) {
-            $requireField = str_replace('{{year}}', $contractData['year'], $requireField);
-            $fields = explode('.', $requireField);
-            $cont = 1;
-            $aux = null;
-            foreach ($fields as $field){
-                if ($cont == 1) {
-                    $aux = $contractData;
-                }
-                if (!isset($aux)) {
-                    return false;
-                }
-                if ($field == 'gc_tourism_record') {
-                    if ($aux['gc_tourism_record_status'] == 1 && !isset($aux[$field]) ) {
-                        return false;
-                    }
-                }
-                if (!isset($aux[$field])) {
-                    return false;
-                }
-                $aux = $aux[$field];
-                $cont++;
-            }
-            if (!isset($aux) || $aux=='') {
-                return false;
-            }
-        }
-        return true;
-    }
-
     public static function requiredFields($contractData): array
     {
         $requiredFields = [];
@@ -343,11 +312,14 @@ class Contract extends Model
                         $aux = $aux['gc_tourism_record_status'];
                         break;
                     }
-                    if ($field == 'gc_cancellation_policy_owner_special') {
-                        if (!isset($aux[$field]['en']) || !isset($aux[$field]['es'])) {
+                    // Check if text empty on SPECIAL cancellation type
+                    if ($field == 'gc_cancellation_policy_owner_type' &&
+                        $aux[$field] == 'SPECIAL' &&
+                        (!isset($aux[$field]['en']) || !isset($aux[$field]['es']))
+                    ) {
                             $requiredFields[] = $label;
                             break;
-                        }
+
                     }
                     if (!isset($aux[$field])) {
                         $requiredFields[] = $label;
