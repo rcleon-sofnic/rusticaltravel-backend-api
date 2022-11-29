@@ -315,7 +315,10 @@ class Contract extends Model
                     // Check if text empty on SPECIAL cancellation type
                     if ($field == 'gc_cancellation_policy_owner_type' &&
                         $aux[$field] == 'SPECIAL' &&
-                        (!isset($aux[$field]['en']) || !isset($aux[$field]['es']))
+                        (
+                            !isset($aux['gc_cancellation_policy_owner_special']['en']) ||
+                            !isset($aux['gc_cancellation_policy_owner_special']['es'])
+                        )
                     ) {
                             $requiredFields[] = $label;
                             break;
