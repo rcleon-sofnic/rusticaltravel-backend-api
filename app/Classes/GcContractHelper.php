@@ -11,13 +11,15 @@
 namespace App\Classes;
 
 use App\Models\Contract;
-use App\Models\Template;
+use Illuminate\Support\Facades\App;
 
 class GcContractHelper
 {
     const LONG_KEY = '1038946563037569202xjfxsufgvox';
     const CTRL_KEY = '&ctrl=desc001212';
     const RTLH_KEY = '381923e947d&rtlh=00893';
+    private const ES = 'es';
+    private const EN = 'en';
 
     /**
      * @param int $id
@@ -38,4 +40,18 @@ class GcContractHelper
         return env('JOOMLA_URL') . $script . '.php?' . $queryStr;
     }
 
+    public static function setLanguage($contract) {
+        if (!is_array($contract)) {
+            $contract = Contract::loadWithRelations($contract);
+        }
+        $lang = $contract['property']['owners'][0]['communication_language'];
+        if (!self::isValidLanguage($lang)) {
+            $lang = 'es';
+        }
+        App::setLocale($lang);
+    }
+
+    private static function isValidLanguage($lang){
+        return in_array($lang, [self::ES, self::EN]);
+    }
 }

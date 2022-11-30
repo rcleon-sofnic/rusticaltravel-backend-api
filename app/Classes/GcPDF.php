@@ -12,6 +12,7 @@ namespace App\Classes;
 
 use App\Exceptions\ApplicationException;
 use App\Models\Contract;
+use App\Models\ContractHistory;
 use App\Models\Template;
 use DateTime;
 use DateTimeZone;
@@ -20,8 +21,6 @@ use Illuminate\Support\Facades\App;
 
 class GcPDF
 {
-    private const ES = 'es';
-    private const EN = 'en';
     private $hasNightRestrictionLow = false;
 
     /**
@@ -52,7 +51,7 @@ class GcPDF
         if (!is_array($contract)) {
             $contract = json_decode($contract, true);
         }
-        $this->setLanguage($contract);
+        GcContractHelper::setLanguage($contract);
         $this->hasNightRestrictionLow = false;
         // generar HTML para pasarlo en el endpoint
         $html = $this->getHtmlHeader($type);
@@ -74,7 +73,7 @@ class GcPDF
             $data = $this->getConfigPDFData();
         }
         $data['html'] = $html;
-        $data['filename'] = 'contract_'.$contract['id'].'_'.$contract['year'].'_'.date("Ymd").'.pdf';
+        $data['filename'] = $this->getFileName($contract, $type);
 
         $result = $this->getPDFCurl($data);
         // TODO uncomment next line to test PDF if getPDFCurl not work in local env
@@ -98,18 +97,6 @@ class GcPDF
                 'file' => env('PATH_PDF'). '/' .$data['filename']
             ]
         ], 200);
-    }
-
-    private function setLanguage($contract) {
-        $lang = $contract['property']['owners'][0]['communication_language'];
-        if (!$this->isValidLanguage($lang)) {
-            $lang = 'es';
-        }
-        App::setLocale($lang);
-    }
-
-    private function isValidLanguage($lang){
-        return in_array($lang, [self::ES, self::EN]);
     }
 
     private function formatDate($date, $format = 'Y-m-d')
@@ -1039,5 +1026,35 @@ class GcPDF
 
         curl_close($curl);
         return $result;
+    }
+
+    private function getFileName($contract, $type) {
+        $fileName = '';
+        $propertyName = self::getFilterPropertyName($contract['property']['name']);
+        switch ($type) {
+            case Contract::TYPE_DRAFT:
+                $numVersion = self::getNumVersion($contract, $type);
+                $fileName = __('Draft').'_'.$numVersion.'-'.__('Specific_Collaboration_Agreements').'-'.$propertyName.'.pdf';
+                break;
+            case Contract::TYPE_INITIAL:
+                $fileName = __('Specific_Collaboration_Agreements').'-'.$propertyName.'.pdf';
+                break;
+            case Contract::TYPE_RENOVATION:
+            case Contract::TYPE_MODIFICATION:
+                $fileName = $contract['year'].'_'.__('Specific_Collaboration_Agreements').'-'.$propertyName.'.pdf';
+                break;
+        }
+        return $fileName;
+    }
+
+    public static function getNumVersion($contract, $type) {
+        $num = ContractHistory::where('property_id', $contract['property']['id'])
+            ->where('type', 'like', $type)
+            ->whereRaw('year(created_at) = '. date('Y'));
+        return count($num->get())+1;
+    }
+
+    public static function getFilterPropertyName($propertyName) {
+        return preg_replace( '/[^A-Za-z0-9()]+/', '_', $propertyName);
     }
 }
