@@ -306,7 +306,7 @@ class Contract extends Model
                     break;
                 } else {
                     if ($field == 'gc_tourism_record') {
-                        if ($aux['gc_tourism_record_status'] == 1 && (!isset($aux[$field]) || $aux[$field]=='')) {
+                        if ($aux['gc_tourism_record_status'] == 2 && (!isset($aux[$field]) || $aux[$field]=='')) {
                             $requiredFields[] = $label;
                         }
                         $aux = $aux['gc_tourism_record_status'];
