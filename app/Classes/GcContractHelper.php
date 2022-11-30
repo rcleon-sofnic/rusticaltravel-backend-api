@@ -37,7 +37,7 @@ class GcContractHelper
         $domain = env('JOOMLA_URL');
         $domain = '&sdesa=' . md5($domain);
         $queryStr = $aleatorio . $query . $md5Query . $domain;
-        return env('JOOMLA_URL') . $script . '.php?' . $queryStr;
+        return env('JOOMLA_URL'). '/' . $script . '.php?' . $queryStr;
     }
 
     public static function setLanguage($contract) {
