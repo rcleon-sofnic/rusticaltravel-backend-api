@@ -51,6 +51,9 @@ class Contract extends Model
     const TYPE_DRAFT = 'draft';
     const TYPE_RENOVATION = 'renovation';
     const TYPE_RESEND = 'resend';
+    const TYPE_MODIFICATION = 'modification';
+
+    const CONTRACT_SCRIPT_JOOMLA_PATH = 'feedback/contract-confirmation';
 
     const NON_UPDATABLE_FIELDS = [
         'property_id',

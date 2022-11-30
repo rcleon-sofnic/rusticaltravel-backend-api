@@ -27,8 +27,6 @@ use Illuminate\Http\JsonResponse;
 class ContractController extends Controller
 {
 
-    const CONTRACT_SCRIPT_JOOMLA_PATH = 'feedback/contract-confirmation';
-
     /**
      * Display a listing of the resource.
      *
@@ -204,11 +202,14 @@ class ContractController extends Controller
         $contractHist->property_id = $contract->property->id;
         $contractHist->save();
 
+        $contractSent = new ContractSent($contract, $type);  // get subject and body from template
+        $contractSent->to($to);
+
         if ($type == Contract::TYPE_INITIAL) {
             $contract->state = Contract::STATE_PENDING;
             $contract->status = Contract::STATUS_SENT;
-
             $contract->save();
+
         }
         if ($type == Contract::TYPE_RENOVATION) {
             $contract->state = Contract::STATE_PENDING;
@@ -219,22 +220,11 @@ class ContractController extends Controller
 
         $data = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
         $pdf_file = $data->original['data']['file'];
-        $message = __('Email was not sent');
-
-        // TODO para ser usado en un email de type INITIAL, link seguro de confirmacion
-        $linkSeguroPago = GcContractHelper::generarLinkSeguroDePago(
-            $contract['id'],
-            self::CONTRACT_SCRIPT_JOOMLA_PATH
-        );
-
-        $contractSent = new ContractSent($contract);
-        $contractSent->to($to);
+        $message = __('The email has not been generated correctly');
         $contractSent->attach($pdf_file);
-        // if (Mail::to($to)->send($contractSent)) {
-        //    $message = __('Email was sent');
-        // }
+
         if (Mail::send($contractSent)) {
-            $message = __('Email was sent');
+            $message = __('The email has been successfully generated');
         }
 
         return response()->json([

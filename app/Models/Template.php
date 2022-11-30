@@ -39,6 +39,13 @@ class Template extends Model
         10 => 84,
     ];
 
+    const Email_templates = [
+        Contract::TYPE_DRAFT => 85,
+        Contract::TYPE_INITIAL => 86,
+        Contract::TYPE_RENOVATION => 88,
+        Contract::TYPE_MODIFICATION => 89,
+    ];
+
     protected $table = 'ohdi9_avz_templates';
 	public $timestamps = false;
 

@@ -26,11 +26,15 @@ class Mail
     public static function send(Mailable $mailable)
     {
         $mailing = new Mailing();
-        $mailing->from_email = env('FROM_CONTRACTS');
+        $mailing->from_email = $mailable->from; //env('FROM_CONTRACTS');
         $mailing->to = $mailable->to[0]['address'];
-        $mailing->subject = 'Send Contract';
+        $mailing->subject = $mailable->subject;
         $mailing->body = $mailable->render();
-        $mailing->attachments = json_encode([$mailable->attachments[0]['file']]);
+        $attachments = [];
+        foreach ($mailable->attachments as $attachment) {
+            $attachments[] = $attachment['file'];
+        }
+        $mailing->attachments = json_encode($attachments);
         $mailing->createdAt = date('Y-m-d H:i:s');
         $mailing->status = 'pending';
         $mailing->save();
