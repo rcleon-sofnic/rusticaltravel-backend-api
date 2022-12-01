@@ -130,7 +130,7 @@ class ContractSent extends Mailable
 
     private function getParams($contract, $type) {
         $contract = Contract::loadWithRelations($contract);
-        $params['[[NOMBRE_DEL_PROPIETARIO]]'] = $contract['property']['owners'][0]['name'];
+        $params['[[NOMBRE_DEL_PROPIETARIO]]'] = $contract['property']['owners'][0]['given_name'];
         $params['[[NUMERO_DE_ENVIO]]'] = GcPDF::getNumVersion($contract, $type);
         $params['[[PROPERTY_NAME]]'] = $contract['property']['name'];
         $params['[[CONTRACT_YEAR]]'] = $contract['year'];
