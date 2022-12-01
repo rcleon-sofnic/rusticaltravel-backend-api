@@ -26,6 +26,9 @@ class ContractResource extends JsonResource
         $contractData['short_booking_conditions'] = $this->getShortBookingConditions($contractData);
         $contractData['buttons'] = Contract::GetButtons($contractData);
         $contractData['requiredFields'] = Contract::requiredFields($contractData);
+        $statusKey = $contractData['state']. '_'.$contractData['status'];
+            
+        $contractData['contract_status'] = Contract::CONTRACT_STATUS_LABEL[$statusKey];
         $contractData = json_decode(json_encode($contractData));
         return $contractData;
     }

@@ -61,6 +61,18 @@ class Contract extends Model
         'year'
     ];
 
+    const CONTRACT_STATUS_LABEL = [
+        'new_pending' => 'Nuevo (Edición)',
+        'new_draft' => 'Nuevo (Borrador listo)',
+        'new_ready' => 'Nuevo (Initial listo)',
+        'renovation_pending' => 'Renovación (Edición)',
+        'renovation_draft' => 'Renovación (Borrador Listo)',
+        'renovation_ready' => 'Renovación (Renovacion listo)',
+        'pending_sent' => 'Enviado a propietario - Pendiente de firma',
+        'signed_final' => 'Firmado por propietario'
+
+    ];
+
     const REPLICATABLE_FIELDS = [
         'changeover_day',
         'collaboration_type',
