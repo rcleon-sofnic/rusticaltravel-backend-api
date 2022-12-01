@@ -18,6 +18,7 @@ use App\Exceptions\ApplicationException;
 use App\Http\Resources\ContractResource;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Connection ;
 use Illuminate\Http\Request;
 
 /**
@@ -73,6 +74,7 @@ class Contract extends Model
     ];
 
     const REQUIRED_FIELDS = [
+        'property.owners.0.communication_language' => 'Idioma del contrato (Gestor de Roles - Joomla)',
         'property.gc_colaborator' => '0. ¿Con quíen se cierra el acuerdo?',
         'property.gc_entity' => '0. Entidad',
         'property.gc_tourism_record' => '0. Registro de turismo -> Número de turismo',
@@ -202,7 +204,8 @@ class Contract extends Model
                 }
                 break;
             case self::STATE_PENDING.'-'.self::STATUS_SENT:
-                $buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
+                // RT request to delete resend button
+                //$buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
                 $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/initial'];
                 break;
             case self::STATE_SIGNED.'-'.self::STATUS_FINAL:
@@ -247,6 +250,10 @@ class Contract extends Model
                 $hasChanged = true;
             } elseif (self::drafStatus($contractData)) {
                 $contractData['status'] = self::STATUS_DRAFT;
+                $hasChanged = true;
+            } else {
+                // Caso que se elimine alguna informacion Volvemos a status pending?
+                $contractData['status'] = self::STATE_PENDING;
                 $hasChanged = true;
             }
         }
@@ -327,7 +334,7 @@ class Contract extends Model
                             break;
 
                     }
-                    if (!isset($aux[$field])) {
+                    if (!isset($aux[$field]) ||$field == 'communication_language' && empty($aux[$field])) {
                         $requiredFields[] = $label;
                         break;
                     }
@@ -353,6 +360,10 @@ class Contract extends Model
             return false;
         }
 
+        $communicationLanguage = $ownerInfo['communication_language'];
+        if (empty($communicationLanguage)){
+            return false;
+        }
         $ownerDocValue = $ownerInfo['docid_value'];
         if ($propertyData['gc_entity'] == GcEntity::Empresa) {
             $ownerDocValue = $ownerInfo['company_docid_type'];
