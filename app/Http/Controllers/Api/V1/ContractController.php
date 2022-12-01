@@ -23,6 +23,7 @@ use App\Models\Iban;
 use App\Models\PropertiesIcsLink;
 use App\Models\Property;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class ContractController extends Controller
 {
@@ -131,6 +132,13 @@ class ContractController extends Controller
     {
         $contract->published = $publish;
         $contract->save();
+
+        // Update price published in Joomla
+        $query = "
+            UPDATE ohdi9_avz_properties_precios_info_anexo
+            SET published = ".$publish. "
+            WHERE idpropiedad= ".$contract->property_id . " AND year = ". $contract->year;
+        DB::statement($query);
 
         return new ContractResource($contract->load('property'));
     }
