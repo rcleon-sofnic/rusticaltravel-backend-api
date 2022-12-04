@@ -12,6 +12,7 @@ namespace App\Classes;
 
 use App\Models\Contract;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\DB;
 
 class GcContractHelper
 {
@@ -28,7 +29,9 @@ class GcContractHelper
      */
     public static function generarLinkSeguroDePago(
         int $id,
-        string $script
+        string $script,
+        $saveToDb = false,
+        $type = 'booking_system'
     ): string
     {
         $aleatorio = 'session_hash=' . md5(uniqid(mt_rand(), true));
@@ -37,7 +40,36 @@ class GcContractHelper
         $domain = env('JOOMLA_URL');
         $domain = '&sdesa=' . md5($domain);
         $queryStr = $aleatorio . $query . $md5Query . $domain;
-        return env('JOOMLA_URL'). '/' . $script . '.php?' . $queryStr;
+        $linkSeguro = env('JOOMLA_URL'). '/' . $script . '.php?' . $queryStr;
+        if ($saveToDb){
+            $encontrado = false;
+            do {
+                $linkSeguroId = self::randomString(12);
+                $query = "SELECT * FROM ohdi9_avz_reservas_secure_payment_links WHERE url_id='$linkSeguroId'";
+                $res = DB::select($query);
+                if ($res){
+                    $encontrado = true;
+                }
+            } while ($encontrado == true);
+
+            $query = "INSERT INTO ohdi9_avz_reservas_secure_payment_links SET
+                        id_pago = '$id',
+                        url_id='$linkSeguroId',
+                        url='$queryStr',
+                        created_at='".date("Y-m-d H:i:s")."'";
+            try {
+                DB::statement($query);
+            }
+            catch (Exception $e){
+                echo $e->getMessage();
+                die;
+            }
+            $linkSeguro = env('JOOMLA_URL'). '/' . $type . '/' . $linkSeguroId;
+            // Remove duplicated paths
+            $linkSeguro = str_replace($type . '/' . $type, $type, $linkSeguro);
+        }
+        return $linkSeguro;
+
     }
 
     public static function setLanguage($contract) {
@@ -53,5 +85,16 @@ class GcContractHelper
 
     private static function isValidLanguage($lang){
         return in_array($lang, [self::ES, self::EN]);
+    }
+
+    public static function randomString($longitud, $toUpper = false)
+    {
+        $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $randstring = '';
+        for ($i = 0; $i < $longitud; $i++) {
+            $randstring.= $characters[rand(0, strlen($characters) - 1)];
+        }
+        if ($toUpper) $randstring = strtoupper($randstring);
+        return $randstring;
     }
 }

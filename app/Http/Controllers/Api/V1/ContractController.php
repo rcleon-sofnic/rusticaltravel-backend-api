@@ -10,7 +10,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Classes\GcPDF;
-use App\Classes\GcContractHelper;
 use App\Exceptions\ApplicationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContractRequest;
