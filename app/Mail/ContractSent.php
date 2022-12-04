@@ -138,7 +138,9 @@ class ContractSent extends Mailable
         if ($type == Contract::TYPE_INITIAL) {
             $params['[[LINK_DE_CONFIRMACION]]'] = GcContractHelper::generarLinkSeguroDePago(
                 $contract['id'],
-                Contract::CONTRACT_SCRIPT_JOOMLA_PATH
+                Contract::CONTRACT_SCRIPT_JOOMLA_PATH,
+                true,
+                'contracts'
             );
         }
         return $params;
