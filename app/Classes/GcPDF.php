@@ -799,12 +799,12 @@ class GcPDF
     }
 
     private function getWeekPricesTableRow($price, $comisionable, $general_com) {
-        $price_per_night = round($price['sell_price']/7, 0);
+        $price_per_night = round($price['cost_price']/7, 0);
         $com_value = ($price['com1']??($general_com??false));
-        $com_value = $com_value?(($com_value-1)*100).'%':'--';
+        $com_value = $com_value?((1-$com_value)*100).'%':'--';
         return '<tr><td>'.$this->formatDateLong($price['fecha_ini']).'</td>
                     <td>'.$this->formatDateLong($price['fecha_fin']).'</td>
-                    <td>'.$price['sell_price'].' € ('.$price_per_night.' €/'.__('night').')</td>'.
+                    <td>'.$price['cost_price'].' € ('.$price_per_night.' €/'.__('night').')</td>'.
                     ($comisionable?'<td>'.$com_value.'</td>':'').'</tr>';
     }
     private function getWeekPricesTableHeader($comisionable) {
