@@ -770,8 +770,11 @@ class GcPDF
 
     private function getSBCTableRow($sbcRange) {
         $pp = '--';
-        if (isset($sbcRange['price_manual'])) {
+        if ($sbcRange['type'] == 'manual' && isset($sbcRange['price_manual'])) {
             $pp = $sbcRange['price_manual'];
+        }
+        if ($sbcRange['type'] == 'prorrata') {
+            $pp = $sbcRange['cost_price'];
         }
         $di = $this->formatDateLong($sbcRange['fecha_ini']);
         $df = $this->formatDateLong($sbcRange['fecha_fin']);
