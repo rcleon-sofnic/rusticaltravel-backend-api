@@ -752,10 +752,10 @@ class GcPDF
     }
 
     private function getShortBookingConditionsTables($contractData) {
-        $html = '';
+        $html = __('RT does not publish online prices for stays under 7 nights');
         if ($contractData['short_booking_conditions'] && isset($contractData['short_booking_conditions'][$contractData['year']])) {
             foreach ($contractData['short_booking_conditions'][$contractData['year']] as $num => $sbc) {
-                $html = '<p>Sleeps '.$num.'</p>';
+                $html = ($num > 0 ? '<p>Sleeps '.$num.'</p>' : '');
                 $html .= '<table style="page-break-inside:avoid">';
                 $html .= $this->getSBCTableHeader();
                 foreach ($sbc as $range) {
