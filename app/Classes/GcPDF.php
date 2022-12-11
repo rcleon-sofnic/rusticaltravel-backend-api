@@ -750,7 +750,7 @@ class GcPDF
 
     private function getShortBookingConditionsTables($contractData) {
         $html = '';
-        if ($contractData['short_booking_conditions']) {
+        if ($contractData['short_booking_conditions'] && isset($contractData['short_booking_conditions'][$contractData['year']])) {
             foreach ($contractData['short_booking_conditions'][$contractData['year']] as $num => $sbc) {
                 $html = '<p>Sleeps '.$num.'</p>';
                 $html .= '<table style="page-break-inside:avoid">';
