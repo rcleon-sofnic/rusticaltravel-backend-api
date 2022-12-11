@@ -790,7 +790,7 @@ class GcPDF
         $com_value = $prices_for_year['com1_cantidad'];
         foreach ($prices_for_year['prices_for_people'] as $num => $prices) {
             $txt = $prices[0]['texto_personas'.(App::isLocale('es')?'_lnges':'')].'';
-            $html .= '<p>'.($txt!=''?$txt:$num.' '.__('guests')).'</p>';
+            $html .= ($txt!=''?'<p>'.$txt.'</p>':($num>0?'<p>'.$num.' '.__('guests').'</p>':''));
             $html .= '<table style="page-break-inside:avoid">';
             $html .= $this->getWeekPricesTableHeader($comisionable);
             foreach ($prices as $price) {
