@@ -690,25 +690,27 @@ class GcPDF
             $params['{{#RESTRICCIONES|POOL}}'] = '';
             $params['{{/RESTRICCIONES|POOL}}'] = '';
         }
+        $remove['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
         if ($restrictions['hasAllSeasons'] == 1) {
              unset($remove['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}']);
              $params['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
              $params['{{/RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
              $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
-
-             /*if ($restrictions['allSeasonsTime'] == 1) {
-                 unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}']);
-                 $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
-                 $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
-                 $params['{{DIA_INICIO_TEMPORADA_BANO}}'] = $restrictions['allSeasonsFrom'];
-                 $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $restrictions['allSeasonsFromMonth'];
-                 $params['{{DIA_FIN_TEMPORADA_BANO}}'] = $restrictions['allSeasonsUntil'];
-                 $params['{{MES_FIN_TEMPORADA_BANO}}'] = $restrictions['allSeasonsUntilMonth'];
-             }*/
-         }
+        }
+        $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
+        if ($restrictions['hasBathTime'] == 1) {
+            unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}']);
+            $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
+            $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
+            $params['{{DIA_INICIO_TEMPORADA_BANO}}'] = __(strtolower($restrictions['bathSeasonFrom']));
+            $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonFromMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonFromMonth'].'-1'));
+            $params['{{DIA_FIN_TEMPORADA_BANO}}'] = __(strtolower($restrictions['bathSeasonUntil']));
+            $params['{{MES_FIN_TEMPORADA_BANO}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonUntilMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonUntilMonth'].'-1'));
+        }
 
         $remove['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
-        if ($restrictions['hasBathTime'] == 1) {
+        $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
+        /*if ($restrictions['hasBathTime'] == 1) {
             unset($remove['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}']);
             $params['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
             $params['{{/RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
@@ -718,7 +720,7 @@ class GcPDF
             $params['{{MES_FIN_TEMPORADA_PISCINA}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonUntilMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonUntilMonth'].'-1'));
             $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
 
-            /*if ($restrictions['open_recommended_dates'] == 1) {
+            if ($restrictions['open_recommended_dates'] == 1) {
                 unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}']);
                 $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
                 $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
@@ -726,9 +728,10 @@ class GcPDF
                 $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_ini_month'];
                 $params['{{DIA_FIN_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_end_day'];
                 $params['{{MES_FIN_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_end_month'];
-            }*/
-        }
+            }
+        }*/
 
+        $params['{{RESTRICCIONES|OTHER_POOL}}'] = '';
         if ($restrictions['others']) {
             $params['{{RESTRICCIONES|OTHER_POOL}}'] = $restrictions['othersText'][App::getLocale()];
         }
