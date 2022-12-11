@@ -821,17 +821,25 @@ class GcPDF
     private function getHtmlAditionalCosts($contract)
     {
         $html = '<ul>';
-        foreach ($contract['mandatory_additional_costs']['mandatoryServices'] as $service) {
-            $html .= '<li>'.$service[App::getLocale()].'</li>';
+        if (isset($contract['mandatory_additional_costs']['mandatoryServices'])) {
+            foreach ($contract['mandatory_additional_costs']['mandatoryServices'] as $service) {
+                $html .= '<li>' . $service[App::getLocale()] . '</li>';
+            }
         }
-        foreach ($contract['mandatory_additional_costs']['mandatoryEquipment'] as $equipment) {
-            $html .= '<li>'.$equipment[App::getLocale()].'</li>';
+        if (isset($contract['mandatory_additional_costs']['mandatoryEquipment'])) {
+            foreach ($contract['mandatory_additional_costs']['mandatoryEquipment'] as $equipment) {
+                $html .= '<li>' . $equipment[App::getLocale()] . '</li>';
+            }
         }
-        foreach ($contract['mandatory_additional_costs']['optionalServices'] as $service) {
-            $html .= '<li>'.$service[App::getLocale()].'</li>';
+        if (isset($contract['mandatory_additional_costs']['optionalServices'])) {
+            foreach ($contract['mandatory_additional_costs']['optionalServices'] as $service) {
+                $html .= '<li>' . $service[App::getLocale()] . '</li>';
+            }
         }
-        foreach ($contract['mandatory_additional_costs']['optionalEquipment'] as $equipment) {
-            $html .= '<li>'.$equipment[App::getLocale()].'</li>';
+        if (isset($contract['mandatory_additional_costs']['optionalEquipment'])) {
+            foreach ($contract['mandatory_additional_costs']['optionalEquipment'] as $equipment) {
+                $html .= '<li>' . $equipment[App::getLocale()] . '</li>';
+            }
         }
         $html .= '</ul>';
         return $html;
