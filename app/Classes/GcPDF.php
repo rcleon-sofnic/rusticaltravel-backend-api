@@ -330,7 +330,7 @@ class GcPDF
 
     private function getHtmlParte5($contract)
     {
-        if (is_numeric($contract['property']['security_deposit'])){
+        if (is_numeric($contract['property']['security_deposit']) && $contract['property']['security_deposit'] > 0){
             $params['{{DEPOSIT_VALUE}}'] = $contract['property']['security_deposit'];
             $params['{{#SECURITY_DEPOSIT}}'] = '';
             $params['{{/SECURITY_DEPOSIT}}'] = '';
@@ -387,7 +387,7 @@ class GcPDF
     {
         $remove['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
 
-        if (is_numeric($contract['property']['anticipo_cantidad'])) {
+        if (is_numeric($contract['property']['anticipo_cantidad']) && $contract['property']['anticipo_cantidad'] > 0) {
             $params['{{PORCENTAJE_PAGO_ANTICIPO}}'] = $contract['property']['anticipo_cantidad'];
             $params['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
             $params['{{/PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
@@ -690,25 +690,27 @@ class GcPDF
             $params['{{#RESTRICCIONES|POOL}}'] = '';
             $params['{{/RESTRICCIONES|POOL}}'] = '';
         }
+        $remove['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
         if ($restrictions['hasAllSeasons'] == 1) {
              unset($remove['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}']);
              $params['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
              $params['{{/RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
              $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
-
-             /*if ($restrictions['allSeasonsTime'] == 1) {
-                 unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}']);
-                 $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
-                 $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
-                 $params['{{DIA_INICIO_TEMPORADA_BANO}}'] = $restrictions['allSeasonsFrom'];
-                 $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $restrictions['allSeasonsFromMonth'];
-                 $params['{{DIA_FIN_TEMPORADA_BANO}}'] = $restrictions['allSeasonsUntil'];
-                 $params['{{MES_FIN_TEMPORADA_BANO}}'] = $restrictions['allSeasonsUntilMonth'];
-             }*/
-         }
+        }
+        $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
+        if ($restrictions['hasBathTime'] == 1) {
+            unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}']);
+            $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
+            $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
+            $params['{{DIA_INICIO_TEMPORADA_BANO}}'] = __(strtolower($restrictions['bathSeasonFrom']));
+            $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonFromMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonFromMonth'].'-1'));
+            $params['{{DIA_FIN_TEMPORADA_BANO}}'] = __(strtolower($restrictions['bathSeasonUntil']));
+            $params['{{MES_FIN_TEMPORADA_BANO}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonUntilMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonUntilMonth'].'-1'));
+        }
 
         $remove['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
-        if ($restrictions['hasBathTime'] == 1) {
+        $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
+        /*if ($restrictions['hasBathTime'] == 1) {
             unset($remove['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}']);
             $params['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
             $params['{{/RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
@@ -718,7 +720,7 @@ class GcPDF
             $params['{{MES_FIN_TEMPORADA_PISCINA}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonUntilMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonUntilMonth'].'-1'));
             $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
 
-            /*if ($restrictions['open_recommended_dates'] == 1) {
+            if ($restrictions['open_recommended_dates'] == 1) {
                 unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}']);
                 $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
                 $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
@@ -726,9 +728,10 @@ class GcPDF
                 $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_ini_month'];
                 $params['{{DIA_FIN_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_end_day'];
                 $params['{{MES_FIN_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_end_month'];
-            }*/
-        }
+            }
+        }*/
 
+        $params['{{RESTRICCIONES|OTHER_POOL}}'] = '';
         if ($restrictions['others']) {
             $params['{{RESTRICCIONES|OTHER_POOL}}'] = $restrictions['othersText'][App::getLocale()];
         }
@@ -749,10 +752,10 @@ class GcPDF
     }
 
     private function getShortBookingConditionsTables($contractData) {
-        $html = '';
-        if ($contractData['short_booking_conditions']) {
+        $html = __('RT does not publish online prices for stays under 7 nights');
+        if ($contractData['short_booking_conditions'] && isset($contractData['short_booking_conditions'][$contractData['year']])) {
             foreach ($contractData['short_booking_conditions'][$contractData['year']] as $num => $sbc) {
-                $html = '<p>Sleeps '.$num.'</p>';
+                $html = ($num > 0 ? '<p>Sleeps '.$num.'</p>' : '');
                 $html .= '<table style="page-break-inside:avoid">';
                 $html .= $this->getSBCTableHeader();
                 foreach ($sbc as $range) {
@@ -818,17 +821,25 @@ class GcPDF
     private function getHtmlAditionalCosts($contract)
     {
         $html = '<ul>';
-        foreach ($contract['mandatory_additional_costs']['mandatoryServices'] as $service) {
-            $html .= '<li>'.$service[App::getLocale()].'</li>';
+        if (isset($contract['mandatory_additional_costs']['mandatoryServices'])) {
+            foreach ($contract['mandatory_additional_costs']['mandatoryServices'] as $service) {
+                $html .= '<li>' . $service[App::getLocale()] . '</li>';
+            }
         }
-        foreach ($contract['mandatory_additional_costs']['mandatoryEquipment'] as $equipment) {
-            $html .= '<li>'.$equipment[App::getLocale()].'</li>';
+        if (isset($contract['mandatory_additional_costs']['mandatoryEquipment'])) {
+            foreach ($contract['mandatory_additional_costs']['mandatoryEquipment'] as $equipment) {
+                $html .= '<li>' . $equipment[App::getLocale()] . '</li>';
+            }
         }
-        foreach ($contract['mandatory_additional_costs']['optionalServices'] as $service) {
-            $html .= '<li>'.$service[App::getLocale()].'</li>';
+        if (isset($contract['mandatory_additional_costs']['optionalServices'])) {
+            foreach ($contract['mandatory_additional_costs']['optionalServices'] as $service) {
+                $html .= '<li>' . $service[App::getLocale()] . '</li>';
+            }
         }
-        foreach ($contract['mandatory_additional_costs']['optionalEquipment'] as $equipment) {
-            $html .= '<li>'.$equipment[App::getLocale()].'</li>';
+        if (isset($contract['mandatory_additional_costs']['optionalEquipment'])) {
+            foreach ($contract['mandatory_additional_costs']['optionalEquipment'] as $equipment) {
+                $html .= '<li>' . $equipment[App::getLocale()] . '</li>';
+            }
         }
         $html .= '</ul>';
         return $html;
@@ -907,6 +918,9 @@ class GcPDF
                     font-weight: 700;
                     font-size: 11px;
                 }
+                h5 {
+                    margin-bottom: 0;
+                }
                 table {
                     width: 100%;
                     border-spacing: 0;
@@ -963,13 +977,8 @@ class GcPDF
                     margin: 20px auto;
                 }
                 .draft {
-                    background-image: url("draft_'.App::getLocale().'.png");
+                    background-image: url("'.env('PDF_IMGS').'draft_'.App::getLocale().'.png");
                 }';
-/*            if ($type == Contract::TYPE_DRAFT){
-                $html .= '@page {
-    background: url("draft_'.App::getLocale().'.png") no-repeat 0 0;
-    background-image-resize: 6;}';
-            }*/
             $html .='</style>
             </head>
             <body class="'.$type.'">
