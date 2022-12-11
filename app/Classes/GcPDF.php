@@ -330,7 +330,7 @@ class GcPDF
 
     private function getHtmlParte5($contract)
     {
-        if (is_numeric($contract['property']['security_deposit'])){
+        if (is_numeric($contract['property']['security_deposit']) && $contract['property']['security_deposit'] > 0){
             $params['{{DEPOSIT_VALUE}}'] = $contract['property']['security_deposit'];
             $params['{{#SECURITY_DEPOSIT}}'] = '';
             $params['{{/SECURITY_DEPOSIT}}'] = '';
@@ -387,7 +387,7 @@ class GcPDF
     {
         $remove['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
 
-        if (is_numeric($contract['property']['anticipo_cantidad'])) {
+        if (is_numeric($contract['property']['anticipo_cantidad']) && $contract['property']['anticipo_cantidad'] > 0) {
             $params['{{PORCENTAJE_PAGO_ANTICIPO}}'] = $contract['property']['anticipo_cantidad'];
             $params['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
             $params['{{/PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
@@ -918,6 +918,9 @@ class GcPDF
                     font-weight: 700;
                     font-size: 11px;
                 }
+                h5 {
+                    margin-bottom: 0;
+                }
                 table {
                     width: 100%;
                     border-spacing: 0;
@@ -974,13 +977,8 @@ class GcPDF
                     margin: 20px auto;
                 }
                 .draft {
-                    background-image: url("draft_'.App::getLocale().'.png");
+                    background-image: url("'.env('PDF_IMGS').'draft_'.App::getLocale().'.png");
                 }';
-/*            if ($type == Contract::TYPE_DRAFT){
-                $html .= '@page {
-    background: url("draft_'.App::getLocale().'.png") no-repeat 0 0;
-    background-image-resize: 6;}';
-            }*/
             $html .='</style>
             </head>
             <body class="'.$type.'">
