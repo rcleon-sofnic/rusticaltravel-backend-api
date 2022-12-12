@@ -145,4 +145,8 @@ class ContractSent extends Mailable
         }
         return $params;
     }
+
+    public function getHtml() {
+        return $this->html;
+    }
 }

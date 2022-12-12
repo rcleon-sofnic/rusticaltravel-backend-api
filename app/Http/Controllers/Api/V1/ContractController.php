@@ -22,6 +22,7 @@ use App\Models\Iban;
 use App\Models\PropertiesIcsLink;
 use App\Models\Property;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ContractController extends Controller
@@ -178,7 +179,7 @@ class ContractController extends Controller
      * @return JsonResponse
      * @throws \ReflectionException
      */
-    public function send(Contract $contract, string $type)  // type = [ initial, draft, renovation, resend ]
+    public function send(Contract $contract, string $type)  // type = [ initial, draft, renovation, resend, modification ]
     {
         //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
@@ -230,6 +231,16 @@ class ContractController extends Controller
         $message = __('The email has not been generated correctly');
         $contractSent->attach($pdf_file);
 
+        if ($type == Contract::TYPE_MODIFICATION) {
+            return response()->json([
+                'data' => [
+                    'message' => 'modification',
+                    'email' => $contractSent,
+                    'htmlBody' => $contractSent->getHtml()
+                ]
+            ], 200);
+        }
+
         if (Mail::send($contractSent)) {
             $message = __('The email has been successfully generated');
         }
@@ -241,4 +252,51 @@ class ContractController extends Controller
         ], 200);
     }
 
+    /**
+     * Send contract PDF.
+     *
+     * @param Request $request
+     * @param Contract $contract
+     * @param string $type
+     * @return JsonResponse
+     * @throws \ReflectionException
+     */
+    public function email(Request $request, Contract $contract, string $type)  // type = [ initial, draft, renovation, resend, modification ]
+    {
+        //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        // check required info
+        $email = $request['data']['email'];
+        $to = $email['to'] ?? false;
+        if (!$to) {
+            throw new ApplicationException(
+                __('No email to send'),
+                400
+            );
+        }
+
+        $contractSent = new ContractSent($contract, $type);  // get subject and body from template
+        foreach ($email['to'] as $to) {
+            $contractSent->to($to['address']);
+        }
+        //$contractSent->from($email['from']);
+        $contractSent->subject($email['subject']);
+        foreach ($email['attachments'] as $attachment) {
+            $pdf_file = $attachment['file'];
+            $contractSent->attach($pdf_file);
+        }
+        $contractSent->html($request['data']['htmlBody']);
+
+        $message = __('The email has not been generated correctly');
+
+        if (Mail::send($contractSent)) {
+            $message = __('The email has been successfully generated');
+        }
+
+        return response()->json([
+            'data' => [
+                'message' => $message
+            ]
+        ], 200);
+    }
 }
