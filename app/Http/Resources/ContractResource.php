@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Contract;
+use App\Classes\GcContractHelper;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -26,6 +27,11 @@ class ContractResource extends JsonResource
         $contractData['short_booking_conditions'] = $this->getShortBookingConditions($contractData);
         $contractData['buttons'] = Contract::GetButtons($contractData);
         $contractData['requiredFields'] = Contract::requiredFields($contractData);
+        $contractData['show_accommodation_option'] =
+            GcContractHelper::hasPropertyAccommodationOption(
+                $contractData['property']['id'],
+                $contractData['year']
+            );
         $statusKey = $contractData['state']. '_'.$contractData['status'];
 
         $contractData['contract_status'] = Contract::CONTRACT_STATUS_LABEL[$statusKey];

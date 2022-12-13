@@ -97,4 +97,27 @@ class GcContractHelper
         if ($toUpper) $randstring = strtoupper($randstring);
         return $randstring;
     }
+
+    /**
+     * @param int $idPropiedad
+     * @param $year
+     * @return bool|void
+     */
+    public static function hasPropertyAccommodationOption(int $idPropiedad, $year)
+    {
+        $fechaIni = $year."-01-01 00:00:00";
+        $fechaFin = $year."-12-31 00:00:00";
+        $query = "
+            SELECT count(*) as count
+            FROM precios
+            WHERE id_propiedad= $idPropiedad AND year = '$year' AND texto_personas !=''";
+        try {
+            $res = DB::select($query);
+        } catch (Exception $e){
+            echo $e->getMessage();
+            die;
+        }
+
+        return $res[0]->count > 0;
+    }
 }
