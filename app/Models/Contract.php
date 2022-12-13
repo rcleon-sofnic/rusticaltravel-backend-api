@@ -221,7 +221,7 @@ class Contract extends Model
                 $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/initial'];
                 break;
             case self::STATE_SIGNED.'-'.self::STATUS_FINAL:
-                $buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
+                //$buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
                 $buttons[] = ['label' => 'modification', 'url' => 'contracts/send/'.$contractData['id'].'/modification'];
                 $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/initial'];
                 break;
