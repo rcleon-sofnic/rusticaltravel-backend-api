@@ -207,12 +207,13 @@ class ContractController extends Controller
         $contractHist->created_at = $now;
         $contractHist->type = $type;
         $contractHist->property_id = $contract->property->id;
+        $contractHist->save();
 
         $data = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
         $pdf_file = $data->original['data']['file'];
 
-        $contractHist->contract_file_path = $pdf_file;
-        $contractHist->save();
+        $contract->contract_file_path = $pdf_file;
+        $contract->save();
 
         $contractSent = new ContractSent($contract, $type);  // get subject and body from template
         $contractSent->to($to);

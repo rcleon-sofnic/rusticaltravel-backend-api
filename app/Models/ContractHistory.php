@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $type
  * @property message $message
  * @property string $content
- * @property string|null $contract_file_path
  *
  * @package App\Models
  */
@@ -35,8 +34,7 @@ class ContractHistory extends Model
 		'property_id',
 		'type',
 		'content',
-        'message',
-        'contract_file_path'
+        'message'
 	];
 
     public function contract()
