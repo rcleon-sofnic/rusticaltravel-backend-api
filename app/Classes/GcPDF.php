@@ -587,8 +587,10 @@ class GcPDF
         }
         if (isset($contract['property']['gc_special_clauses']) && $contract['property']['gc_special_clauses']['specialClause']) {
             $desc = '';
-            foreach ($contract['property']['gc_special_clauses']['description'] as $description) {
-                $desc .= $description[App::getLocale()] . '<br>';
+            if (isset($contract['property']['gc_special_clauses']['description'])) {
+                foreach ($contract['property']['gc_special_clauses']['description'] as $description) {
+                    $desc .= $description[App::getLocale()] . '<br>';
+                }
             }
             $params['{{OPCION_ALTERNATIVA_SELECCIONADA}}'] = $desc;
             $hasSpecialClauses = true;
