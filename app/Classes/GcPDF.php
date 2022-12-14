@@ -537,7 +537,10 @@ class GcPDF
                 }
 
                 if (isset($contract['property']['gc_pet_policy_info']['conditionsText'])) {
-                    $text = $contract['property']['gc_pet_policy_info']['conditionsText'][app::getLocale()];
+                    $text ='';
+                    foreach ($contract['property']['gc_pet_policy_info']['conditionsText'] as $description) {
+                        $text .= $description[App::getLocale()] . '<br>';
+                    }
                     $params['{{CAMPO_CONDICIONES_PARTICULARES_MASCOTAS}}'] .= '<p>'.$text.'</p>';
                     $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
                     $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
@@ -584,8 +587,8 @@ class GcPDF
         }
         if (isset($contract['property']['gc_special_clauses']) && $contract['property']['gc_special_clauses']['specialClause']) {
             $desc = '';
-            if (isset($contract['property']['gc_special_clauses']['description'])) {
-                $desc = $contract['property']['gc_special_clauses']['description'][app::getLocale()];
+            foreach ($contract['property']['gc_special_clauses']['description'] as $description) {
+                $desc .= $description[App::getLocale()] . '<br>';
             }
             $params['{{OPCION_ALTERNATIVA_SELECCIONADA}}'] = $desc;
             $hasSpecialClauses = true;
