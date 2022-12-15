@@ -101,7 +101,7 @@ class GcPDF
         ], 200);
     }
 
-    private function formatDate($date, $format = 'Y-m-d')
+    private function formatDate($date, $format = 'd/m/Y')
     {
         $dt = new DateTime($date);
         return __($dt->setTimezone(new DateTimeZone('Europe/Madrid'))->format(__($format)));
@@ -176,6 +176,8 @@ class GcPDF
         if ($contract['property']['gc_tourism_record_status']) {
             $numeroRegistroTurismo = $contract['property']['gc_tourism_record'];
         }
+        $ownerDocValue = ($ownerDocValue==''?null:$ownerDocValue);
+        $gps_notes = ($contract['property']['gps_notes']==''?null:$contract['property']['gps_notes']);
 
         $params['{{PROPERTY_NAME}}'] = $contract['property']['name'];
         $params['{{ROL_CONTRACT_NAME}}'] = $ownerName;
@@ -183,7 +185,7 @@ class GcPDF
         $params['{{NUMERO_ID_DOCUMENT}}'] = ($ownerDocValue??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
         $params['{{PROPERTY_GC_COLABORATOR}}'] = $propertyGcColaborator;
         $params['{{NUMERO_REGISTRO_TURISMO}}'] = $numeroRegistroTurismo;
-        $params['{{PROPERTY_ADDRESS_GPS_COORDINATES}}'] = ($contract['property']['gps_notes']??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
+        $params['{{PROPERTY_ADDRESS_GPS_COORDINATES}}'] = ($gps_notes??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
         return $this->getTemplate(Template::PDF_templates[0], $params);
     }
 
@@ -395,7 +397,7 @@ class GcPDF
             $params['{{/PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
             unset($remove['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}']);
         }
-        if (is_numeric($contract['property']['dias_pago'])) {
+        if (is_numeric($contract['property']['dias_pago']) && $contract['property']['dias_pago'] > 0) {
             $params['{{FECHA_PAGO_ANTICIPO_NUMERO_DIAS}}'] = $contract['property']['dias_pago'];
             $params['{{#FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
             $params['{{/FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
