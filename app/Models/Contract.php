@@ -32,6 +32,7 @@ use Illuminate\Http\Request;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property string $collaboration_type
+ * @property string|null $contract_file_path
  *
  * @package App\Models
  */
@@ -136,7 +137,8 @@ class Contract extends Model
         'mandatory_additional_costs',
         'short_booking_conditions',
         'long_booking_conditions',
-        'published'
+        'published',
+        'contract_file_path'
     ];
 
     /**
@@ -221,7 +223,7 @@ class Contract extends Model
                 $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/initial'];
                 break;
             case self::STATE_SIGNED.'-'.self::STATUS_FINAL:
-                $buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
+                //$buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
                 $buttons[] = ['label' => 'modification', 'url' => 'contracts/send/'.$contractData['id'].'/modification'];
                 $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/initial'];
                 break;

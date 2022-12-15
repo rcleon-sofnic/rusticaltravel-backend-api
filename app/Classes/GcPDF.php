@@ -537,7 +537,10 @@ class GcPDF
                 }
 
                 if (isset($contract['property']['gc_pet_policy_info']['conditionsText'])) {
-                    $text = $contract['property']['gc_pet_policy_info']['conditionsText'][app::getLocale()];
+                    $text ='';
+                    foreach ($contract['property']['gc_pet_policy_info']['conditionsText'] as $description) {
+                        $text .= $description[App::getLocale()] . '<br>';
+                    }
                     $params['{{CAMPO_CONDICIONES_PARTICULARES_MASCOTAS}}'] .= '<p>'.$text.'</p>';
                     $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
                     $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_PARTICULARES}}'] = '';
@@ -585,7 +588,9 @@ class GcPDF
         if (isset($contract['property']['gc_special_clauses']) && $contract['property']['gc_special_clauses']['specialClause']) {
             $desc = '';
             if (isset($contract['property']['gc_special_clauses']['description'])) {
-                $desc = $contract['property']['gc_special_clauses']['description'][app::getLocale()];
+                foreach ($contract['property']['gc_special_clauses']['description'] as $description) {
+                    $desc .= $description[App::getLocale()] . '<br>';
+                }
             }
             $params['{{OPCION_ALTERNATIVA_SELECCIONADA}}'] = $desc;
             $hasSpecialClauses = true;
@@ -754,8 +759,9 @@ class GcPDF
     private function getShortBookingConditionsTables($contractData) {
         $html = __('RT does not publish online prices for stays under 7 nights');
         if ($contractData['short_booking_conditions'] && isset($contractData['short_booking_conditions'][$contractData['year']])) {
+            $html = '';
             foreach ($contractData['short_booking_conditions'][$contractData['year']] as $num => $sbc) {
-                $html = ($num > 0 ? '<p>Sleeps '.$num.'</p>' : '');
+                $html .= ($num > 0 ? '<p>Sleeps '.$num.'</p>' : '');
                 $html .= '<table style="page-break-inside:avoid">';
                 $html .= $this->getSBCTableHeader();
                 foreach ($sbc as $range) {

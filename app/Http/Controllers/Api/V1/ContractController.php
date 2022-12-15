@@ -210,8 +210,15 @@ class ContractController extends Controller
         $contractHist->property_id = $contract->property->id;
         $contractHist->save();
 
+        $data = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
+        $pdf_file = $data->original['data']['file'];
+
+        $contract->contract_file_path = $pdf_file;
+        $contract->save();
+
         $contractSent = new ContractSent($contract, $type);  // get subject and body from template
         $contractSent->to($to);
+        $contractSent->attach($pdf_file);
 
         if ($type == Contract::TYPE_INITIAL) {
             $contract->state = Contract::STATE_PENDING;
@@ -222,12 +229,9 @@ class ContractController extends Controller
         if ($type == Contract::TYPE_RENOVATION) {
             $contract->state = Contract::STATE_PENDING;
             $contract->status = Contract::STATUS_SENT;
-
             $contract->save();
         }
 
-        $data = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
-        $pdf_file = $data->original['data']['file'];
         $message = __('The email has not been generated correctly');
         $contractSent->attach($pdf_file);
 

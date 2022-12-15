@@ -119,7 +119,7 @@ class ContractSent extends Mailable
     }
 
     private function getGeneralConditionsFile() {
-        $content = file_get_contents(env('URL_PDF_GENERAL_CONDITIONS'));
+        $content = file_get_contents(env('URL_PDF_GENERAL_CONDITIONS_'. strtoupper(App::getLocale())));
         $propertyName = GcPDF::getFilterPropertyName($this->contract->property->name);
         $file = __('General_Collaboration_Agreements').'-'.$propertyName.'.pdf';
         if (is_writable(env('PATH_PDF'). '/')) {

@@ -33,7 +33,8 @@ class ContractHistory extends Model
 	protected $fillable = [
 		'property_id',
 		'type',
-		'content'
+		'content',
+        'message'
 	];
 
     public function contract()
