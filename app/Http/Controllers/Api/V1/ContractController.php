@@ -272,7 +272,7 @@ class ContractController extends Controller
         //abort_if(Gate::denies('contract_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         // check required info
-        $email = $request['data']['email'];
+        $email = $request['email'];
         $to = $email['to'] ?? false;
         if (!$to) {
             throw new ApplicationException(
@@ -291,7 +291,7 @@ class ContractController extends Controller
             $pdf_file = $attachment['file'];
             $contractSent->attach($pdf_file);
         }
-        $contractSent->html($request['data']['htmlBody']);
+        $contractSent->html($request['htmlBody']);
 
         $message = __('The email has not been generated correctly');
 
