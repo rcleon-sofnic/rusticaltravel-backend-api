@@ -101,7 +101,7 @@ class GcPDF
         ], 200);
     }
 
-    private function formatDate($date, $format = 'Y-m-d')
+    private function formatDate($date, $format = 'd/m/Y')
     {
         $dt = new DateTime($date);
         return __($dt->setTimezone(new DateTimeZone('Europe/Madrid'))->format(__($format)));
