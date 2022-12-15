@@ -210,8 +210,8 @@ class ContractController extends Controller
         $contractHist->property_id = $contract->property->id;
         $contractHist->save();
 
-        $data = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
-        $pdf_file = $data->original['data']['file'];
+        $pdf_result = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);
+        $pdf_file = $pdf_result->original['data']['file'];
 
         $contract->contract_file_path = $pdf_file;
         $contract->save();
@@ -240,7 +240,9 @@ class ContractController extends Controller
                 'data' => [
                     'message' => 'modification',
                     'email' => $contractSent,
-                    'htmlBody' => $contractSent->getHtml()
+                    'htmlBody' => $contractSent->getHtml(),
+                    'file_url' => $pdf_result->original['data']['file_url'],
+                    'file_name' => $pdf_result->original['data']['file_name']
                 ]
             ], 200);
         }

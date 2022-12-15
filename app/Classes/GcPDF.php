@@ -94,7 +94,9 @@ class GcPDF
         return response()->json([
             'data' => [
                 'pdf' => base64_encode($result),
-                'file' => env('PATH_PDF'). '/' .$data['filename']
+                'file' => env('PATH_PDF'). '/' .$data['filename'],
+                'file_url' => env('JOOMLA_URL'). env('PDF_FOLDER') .$data['filename'],
+                'file_name' => $data['filename']
             ]
         ], 200);
     }
