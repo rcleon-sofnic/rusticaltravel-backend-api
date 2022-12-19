@@ -17,9 +17,10 @@ class TokenAuth
      */
     public function handle(Request $request, Closure $next)
     {
-        /*if ($request->token != AuthCookieName::getCookie()) {
-            return response()->json('You do not have access!!');
-        }*/
+        $token = $request->header('token');
+        if (!$token || !AuthCookieName::checkTokenAccess($token)) {
+            return response()->json(['message' => 'You do not have access'], 403);
+        }
 
         return $next($request);
     }
