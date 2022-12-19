@@ -100,10 +100,7 @@ class AuthCookieName extends Model
             return false;
         }
 
-        return [
-            'cookie_name_front' => (string)$cookieData[self::COOKIE_NAME_KEY],
-            'cookie_name_back' => (string)$cookieData[self::COOKIE_NAME_KEY].self::COOKIE_NAME_BACK_SUFFIX,
-        ];
+        return (string)$cookieData[self::COOKIE_NAME_KEY];
     }
 
     public static function checkTokenAccess($token)
