@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Class AuthCookieName
@@ -36,6 +37,7 @@ class AuthCookieName extends Model
     const COOKIE_NAME_PLUGIN_TO_MATCH = 'plg_authentication_ebolution';
     const COOKIE_NAME_FIELD = 'params';
     const COOKIE_NAME_KEY = 'cookie_name';
+    const COOKIE_NAME_BACK_SUFFIX = '_J';
 
 
 	protected $table = 'ohdi9_extensions';
@@ -98,7 +100,31 @@ class AuthCookieName extends Model
             return false;
         }
 
-        return (string)$cookieData[self::COOKIE_NAME_KEY];
+        return [
+            'cookie_name_front' => (string)$cookieData[self::COOKIE_NAME_KEY],
+            'cookie_name_back' => (string)$cookieData[self::COOKIE_NAME_KEY].self::COOKIE_NAME_BACK_SUFFIX,
+        ];
+    }
+
+    public static function checkTokenAccess($token)
+    {
+        $allowedUserIds = env("COOKIE_ALLOW_USER_IDS");
+        $query = "
+            SELECT *
+            FROM ohdi9_session
+            WHERE userid IN ($allowedUserIds) AND session_id = '".$token."'";
+        try {
+            $res = DB::select($query);
+        } catch (\App\Exception\ApplicationException $e) {
+            $res = [];
+        }
+
+        if (count($res) == 1 ) {
+            return true;
+        }
+
+        return false;
+
     }
 
 }
