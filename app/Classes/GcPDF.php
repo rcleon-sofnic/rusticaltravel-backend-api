@@ -172,8 +172,8 @@ class GcPDF
             $ownerDocType = $ownerInfo['company_docid_value'];
             $ownerDocValue = $ownerInfo['company_docid_type'];
         }
-        $numeroRegistroTurismo = __('in process');
-        if ($contract['property']['gc_tourism_record_status']) {
+        $numeroRegistroTurismo = null; //__('in process');
+        if ($contract['property']['gc_tourism_record_status'] && $contract['property']['gc_tourism_record_status']>0) {
             $numeroRegistroTurismo = $contract['property']['gc_tourism_record'];
         }
         $ownerDocValue = ($ownerDocValue==''?null:$ownerDocValue);
@@ -184,7 +184,7 @@ class GcPDF
         $params['{{TIPO_ID_DOCUMENT}}'] = $ownerDocType;
         $params['{{NUMERO_ID_DOCUMENT}}'] = ($ownerDocValue??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
         $params['{{PROPERTY_GC_COLABORATOR}}'] = $propertyGcColaborator;
-        $params['{{NUMERO_REGISTRO_TURISMO}}'] = $numeroRegistroTurismo;
+        $params['{{NUMERO_REGISTRO_TURISMO}}'] = ($numeroRegistroTurismo??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
         $params['{{PROPERTY_ADDRESS_GPS_COORDINATES}}'] = ($gps_notes??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
         return $this->getTemplate(Template::PDF_templates[0], $params);
     }

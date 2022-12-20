@@ -89,7 +89,6 @@ class Contract extends Model
     const REQUIRED_FIELDS = [
         'property.owners.0.communication_language' => 'Idioma del contrato (Gestor de Roles - Joomla)',
         'property.gc_colaborator' => '0. ¿Con quíen se cierra el acuerdo?',
-        'property.iban_id' => '0. Iban',
         'property.gc_entity' => '0. Entidad',
         'property.gc_tourism_record' => '0. Registro de turismo -> Número de turismo',
         'property.gc_availavility_communication' => '1. Cómo se informa la disponibilidad',
@@ -101,6 +100,7 @@ class Contract extends Model
         'property.price.{{year}}' => '4.1. Importes a percibir el propietario',
         'long_booking_conditions.reduction' => '4.2. Reducción estancias largas',
         'mandatory_additional_costs.hasAdditionalCost' => '4.3. Costes adicionales obligatorios para el cliente',
+        'property.iban_id' => '6. Iban',
         'property.gc_cancellation_policy_owner_type' => '7.1. Política de cancelaciones con propietario',
         'property.gc_cancellation_policy_owner_special' => '7.2. Política de cancelaciones con cliente',
         'property.gc_check_in_out.checkInFrom' => '8. Hora de entrada y salida (check-in/check-out) -> Hora de entrada (check-in) desde',
