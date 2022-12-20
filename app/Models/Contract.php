@@ -89,6 +89,7 @@ class Contract extends Model
     const REQUIRED_FIELDS = [
         'property.owners.0.communication_language' => 'Idioma del contrato (Gestor de Roles - Joomla)',
         'property.gc_colaborator' => '0. ¿Con quíen se cierra el acuerdo?',
+        'property.iban_id' => '0. Iban',
         'property.gc_entity' => '0. Entidad',
         'property.gc_tourism_record' => '0. Registro de turismo -> Número de turismo',
         'property.gc_availavility_communication' => '1. Cómo se informa la disponibilidad',
@@ -347,6 +348,10 @@ class Contract extends Model
                             $requiredFields[] = $label;
                             break;
 
+                    }
+                    if ($field == 'iban_id' && $aux[$field] == 0) {
+                        $requiredFields[] = $label;
+                        break;
                     }
                     if (!isset($aux[$field]) ||$field == 'communication_language' && empty($aux[$field])) {
                         $requiredFields[] = $label;
