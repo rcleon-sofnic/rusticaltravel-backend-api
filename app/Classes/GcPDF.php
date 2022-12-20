@@ -407,7 +407,7 @@ class GcPDF
             $params['{{/FECHA_PAGO_ANTICIPADA_NO_INFORMADA}}'] = '';
             $remove['{{#FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
         }
-        if (is_numeric($contract['property']['iban_id'])) {
+        if (is_numeric($contract['property']['iban_id']) && $contract['property']['iban_id'] > 0) {
             $params['{{NUMERO_CUENTA_BANCARIA_PROPIETARIO}}'] = $contract['property']['iban']['iban'];
             $params['{{TITULAR_CUENTA_BANCARIA_PROPIETARIO}}'] = $contract['property']['iban']['titular'];
             $params['{{#CUENTA_BANCARIA_PROPIETARIO_INFORMADA}}'] = '';
