@@ -5,6 +5,7 @@ $laravelDir = '.';
 $repository = 'git@bitbucket.org:ebolution/rusticaltravel-backend-api.git';
 $sharedDirs = [
     '{{laravel_dir}}/storage/logs',
+    '{{laravel_dir}}/_pdfs'
 ];
 $sharedFiles = [
     '{{laravel_dir}}/.env'
