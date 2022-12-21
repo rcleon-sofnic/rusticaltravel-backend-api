@@ -14,4 +14,5 @@ host('staging')
     ->set('bin/php', '/usr/bin/php8.1')
     ->set('php-fpm-path', '/etc/init.d/php8.1-fpm')
     ->set('branch', 'develop')
+    ->set('writable_mode', 'chmod')
     ->roles('phpfpm');
