@@ -3,15 +3,15 @@
 
 namespace Deployer;
 
-set('bin/php', '/opt/plesk/php/8.1/bin/php');
-
 // Remote Servers
 host('staging')
-    ->hostname('82.223.103.35')
-    ->user('rusticalapistaging')
-    ->set('deploy_path', '/var/www/vhosts/rusticaltravelapi.staging.ebolution.com/web')
-    ->set('bin/php', '/opt/plesk/php/8.1/bin/php')
-    ->set('php-fpm-path', 'plesk-php81-fpm')
-    ->set('branch', 'develop')
-    ->roles('phpfpm-plesk');
+    ->hostname('27.0.175.182')
+    ->port(61022)
+    ->user('rusticaltravel_api')
+    ->set('deploy_path', '/var/www/clients/client1/web3/web')
+    ->set('bin/php', '/usr/bin/php8.1')
+    ->set('php-fpm-path', '/etc/init.d/php8.1-fpm')
+    ->set('branch', 'production')
+    ->set('writable_mode', 'chmod')
+    ->roles('phpfpm');
 
