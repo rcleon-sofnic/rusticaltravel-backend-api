@@ -15,13 +15,6 @@ pipelines:
           script:
             - cd deploy
             - dep deploy staging -vv
-    preprod:
-      - step:
-          name: Code deployment (PREPROD Arsys)
-          deployment: preprod
-          script:
-            - cd deploy
-            - dep deploy preprod
   custom:
     unlock-production:
       - step:
@@ -35,9 +28,3 @@ pipelines:
           script:
             - cd deploy
             - dep deploy:unlock staging
-    unlock-preprod:
-      - step:
-          name: Unlock deployment (PREPROD arsys)
-          script:
-            - cd deploy
-            - dep deploy:unlock preprod
