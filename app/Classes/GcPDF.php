@@ -86,7 +86,7 @@ class GcPDF
         if (env('APP_ENV')=='local' && !is_dir(env('PATH_PDF'). '/')) {
             mkdir(env('PATH_PDF'), 0755,  true);
         }
-        
+
         if (env('APP_ENV')=='local' || $saveToFile) {
             if (is_writable(env('PATH_PDF'). '/')) {
                 file_put_contents(env('PATH_PDF'). '/' . $data['filename'], $result);
