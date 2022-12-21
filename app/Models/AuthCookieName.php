@@ -34,11 +34,9 @@ use Illuminate\Support\Facades\DB;
  */
 class AuthCookieName extends Model
 {
-    const COOKIE_NAME_PLUGIN_TO_MATCH = 'plg_authentication_ebolution';
+    const COOKIE_NAME_PLUGIN_TO_MATCH = 'plg_system_ebolution';
     const COOKIE_NAME_FIELD = 'params';
     const COOKIE_NAME_KEY = 'cookie_name';
-    const COOKIE_NAME_BACK_SUFFIX = '_J';
-
 
 	protected $table = 'ohdi9_extensions';
 	protected $primaryKey = 'extension_id';
