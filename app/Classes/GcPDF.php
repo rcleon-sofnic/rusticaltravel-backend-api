@@ -82,9 +82,11 @@ class GcPDF
             return response()->json(['message' => 'ERROR getPDFCurl'], 200);
         }
 
-        if (!is_dir(env('PATH_PDF'). '/')) {
+        // TODO only on local env (in PROD this code causes permission issues)
+        if (env('APP_ENV')=='local' && !is_dir(env('PATH_PDF'). '/')) {
             mkdir(env('PATH_PDF'), 0755,  true);
         }
+
 
         if (env('APP_ENV')=='local' || $saveToFile) {
             if (is_writable(env('PATH_PDF'). '/')) {
