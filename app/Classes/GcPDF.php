@@ -172,9 +172,14 @@ class GcPDF
             $ownerDocType = $ownerInfo['company_docid_value'];
             $ownerDocValue = $ownerInfo['company_docid_type'];
         }
-        $numeroRegistroTurismo = null; //__('in process');
-        if ($contract['property']['gc_tourism_record_status'] && $contract['property']['gc_tourism_record_status']>0) {
-            $numeroRegistroTurismo = $contract['property']['gc_tourism_record'];
+        $numeroRegistroTurismo = null;
+        if ($contract['property']['gc_tourism_record_status']) {
+            $numeroRegistroTurismo = ($contract['property']['gc_tourism_record_status']==1?__('in process'):null);
+            $numeroRegistroTurismo = ($contract['property']['gc_tourism_record_status']==2?
+                (isset($contract['property']['gc_tourism_record']) && !empty($contract['property']['gc_tourism_record'])?
+                    $contract['property']['gc_tourism_record']:
+                    null):
+                $numeroRegistroTurismo);
         }
         $ownerDocValue = ($ownerDocValue==''?null:$ownerDocValue);
         $gps_notes = ($contract['property']['gps_notes']==''?null:$contract['property']['gps_notes']);
