@@ -18,7 +18,7 @@ $gitTty = false;
 $keepReleases = 3;
 $deployMode = 'production';
 $resetCron = false;
-$environments = ['preprod','production','staging'];
+$environments = ['production','staging'];
 $composerOptions = '{{composer_action}} --verbose --no-interaction';
 
 
