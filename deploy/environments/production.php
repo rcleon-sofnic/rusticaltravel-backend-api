@@ -4,7 +4,7 @@
 namespace Deployer;
 
 // Remote Servers
-host('staging')
+host('production')
     ->hostname('27.0.175.182')
     ->port(61022)
     ->user('rusticaltravel_api')
