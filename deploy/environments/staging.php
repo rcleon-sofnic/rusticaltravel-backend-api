@@ -3,8 +3,6 @@
 
 namespace Deployer;
 
-set('bin/php', '/opt/plesk/php/8.1/bin/php');
-
 // Remote Servers
 host('staging')
     ->hostname('217.71.203.227')
