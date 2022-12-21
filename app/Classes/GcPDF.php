@@ -172,9 +172,14 @@ class GcPDF
             $ownerDocType = $ownerInfo['company_docid_value'];
             $ownerDocValue = $ownerInfo['company_docid_type'];
         }
-        $numeroRegistroTurismo = __('in process');
+        $numeroRegistroTurismo = null;
         if ($contract['property']['gc_tourism_record_status']) {
-            $numeroRegistroTurismo = $contract['property']['gc_tourism_record'];
+            $numeroRegistroTurismo = ($contract['property']['gc_tourism_record_status']==1?__('in process'):null);
+            $numeroRegistroTurismo = ($contract['property']['gc_tourism_record_status']==2?
+                (isset($contract['property']['gc_tourism_record']) && !empty($contract['property']['gc_tourism_record'])?
+                    $contract['property']['gc_tourism_record']:
+                    null):
+                $numeroRegistroTurismo);
         }
         $ownerDocValue = ($ownerDocValue==''?null:$ownerDocValue);
         $gps_notes = ($contract['property']['gps_notes']==''?null:$contract['property']['gps_notes']);
@@ -184,7 +189,7 @@ class GcPDF
         $params['{{TIPO_ID_DOCUMENT}}'] = $ownerDocType;
         $params['{{NUMERO_ID_DOCUMENT}}'] = ($ownerDocValue??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
         $params['{{PROPERTY_GC_COLABORATOR}}'] = $propertyGcColaborator;
-        $params['{{NUMERO_REGISTRO_TURISMO}}'] = $numeroRegistroTurismo;
+        $params['{{NUMERO_REGISTRO_TURISMO}}'] = ($numeroRegistroTurismo??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
         $params['{{PROPERTY_ADDRESS_GPS_COORDINATES}}'] = ($gps_notes??'<span style="text-decoration: underline;">XXXXXXXXXXXX</span>');
         return $this->getTemplate(Template::PDF_templates[0], $params);
     }
@@ -407,7 +412,7 @@ class GcPDF
             $params['{{/FECHA_PAGO_ANTICIPADA_NO_INFORMADA}}'] = '';
             $remove['{{#FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
         }
-        if (is_numeric($contract['property']['iban_id'])) {
+        if (is_numeric($contract['property']['iban_id']) && $contract['property']['iban_id'] > 0) {
             $params['{{NUMERO_CUENTA_BANCARIA_PROPIETARIO}}'] = $contract['property']['iban']['iban'];
             $params['{{TITULAR_CUENTA_BANCARIA_PROPIETARIO}}'] = $contract['property']['iban']['titular'];
             $params['{{#CUENTA_BANCARIA_PROPIETARIO_INFORMADA}}'] = '';
