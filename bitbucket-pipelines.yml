@@ -1,7 +1,7 @@
 image: ebolution/php:7.3-fpm-deployer
 pipelines:
   branches:
-    master:
+    production:
       - step:
           name: Code deployment (PRO)
           deployment: production
