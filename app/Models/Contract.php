@@ -155,7 +155,8 @@ class Contract extends Model
      */
     public function contractsHistory()
     {
-        return $this->hasMany(ContractHistory::class, 'id', 'id');
+        return $this->hasMany(ContractHistory::class, 'contract_id', 'id')
+            ->orderByDesc('created_at');
     }
 
     public static function retrieveDefaultInfo($contractData): array
