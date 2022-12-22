@@ -208,6 +208,8 @@ class ContractController extends Controller
         $contractHist->created_at = $now;
         $contractHist->type = $type;
         $contractHist->property_id = $contract->property->id;
+        $contractHist->contract_id = $contract->id;
+        $contractHist->year = $contract->year;
         $contractHist->save();
 
         $pdf_result = (new GcPDF)->pdfFromContent($contractHist->content, $type, true);

@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property int $id
  * @property int $property_id
+ * @property int $contract_id
+ * @property int $year
  * @property Carbon $created_at
  * @property string $type
  * @property message $message
@@ -27,11 +29,15 @@ class ContractHistory extends Model
 	public $timestamps = false;
 
 	protected $casts = [
-		'property_id' => 'int'
+		'property_id' => 'int',
+        'contract_id' => 'int',
+        'year' => 'int'
 	];
 
 	protected $fillable = [
 		'property_id',
+        'contract_id',
+        'year',
 		'type',
 		'content',
         'message'
