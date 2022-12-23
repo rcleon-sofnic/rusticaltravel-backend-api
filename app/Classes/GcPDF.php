@@ -882,19 +882,25 @@ class GcPDF
                 'R' => 'administrator/components/com_avzpropiedades/assets/fonts/Muli-Light_0.ttf',
             ],
         ];
-        $header = '<div class="header">
-                <img src="'.env('JPATH_ROOT').env('PDF_HEADER_IMG').'" width="200px" />
-                </div>';
-        $footer = '<div class="footer">
-                <img src="'.env('JPATH_ROOT').env('PDF_FOOTER_IMG').'" />
-                </div>';
 
         return [
             'margins' => $margins,
             'importFonts' => $importFonts,
-            'header' => $header,
-            'footer' => $footer
+            'header' => $this->getHeader(),
+            'footer' => $this->getFooter()
         ];
+    }
+
+    private function getHeader()
+    {
+        return '<div class="header">
+                <img src="' . env('JPATH_ROOT') . env('PDF_HEADER_IMG') . '" width="200px" />
+                </div>';
+    }
+    private function getFooter(){
+        return '<div class="footer">
+                <img src="'.env('JPATH_ROOT').env('PDF_FOOTER_IMG').'" />
+                </div>';
     }
 
     private function getHtmlHeader($type) {
@@ -996,11 +1002,19 @@ class GcPDF
             $html .= '@page {
                 background: url("'.env('JPATH_ROOT').env('PDF_IMGS').'draft_'.App::getLocale().'.png") no-repeat 0 0;
                 background-image-resize: 6;
+                header: myHeader1;
+	            footer: myFooter1;
             }';
         }
         $html .= '</style>
             </head>
             <body>
+            <htmlpageheader name="myHeader1" style="display:none">
+                '.$this->getHeader().'
+            </htmlpageheader>
+            <htmlpagefooter name="myFooter1" style="display:none">
+                '.$this->getFooter().'
+            </htmlpagefooter>
             <div class="content">';
         return $html;
     }
