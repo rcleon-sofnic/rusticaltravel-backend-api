@@ -991,15 +991,18 @@ class GcPDF
                     height: 3px;
                     background: rgb(242,180,110);
                     margin: 20px auto;
-                }
-                .draft {
-                    background-image: url("'.env('PDF_IMGS').'draft_'.App::getLocale().'.png");
                 }';
-            $html .='</style>
+        if ($type=='draft'){
+            $html .= '@page {
+                background: url("'.env('JPATH_ROOT').env('PDF_IMGS').'draft_'.App::getLocale().'.png") no-repeat 0 0;
+                background-image-resize: 6;
+            }';
+        }
+        $html .= '</style>
             </head>
-            <body class="'.$type.'">
+            <body>
             <div class="content">';
-            return $html;
+        return $html;
     }
 
     private function getHtmlFooter() {
