@@ -183,7 +183,7 @@ class GcPDF
                 $numeroRegistroTurismo);
         }
         $ownerDocValue = ($ownerDocValue==''?null:$ownerDocValue);
-        $gps_notes = ($contract['property']['gps_notes']==''?null:$contract['property']['gps_notes']);
+        $gps_notes = ($contract['property']['address']==''?null:$contract['property']['address']);
 
         $params['{{PROPERTY_NAME}}'] = $contract['property']['name'];
         $params['{{ROL_CONTRACT_NAME}}'] = $ownerName;
