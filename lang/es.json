@@ -31,7 +31,7 @@
     "The email has not been generated correctly": "El email no se ha generado correctamente",
     "end": "finales",
     "middle": "mediados",
-    "first": "principios",
+    "beginning": "principios",
     "For range": "Para el periodo",
     "From": "Del",
     "From - To": "Desde - Hasta",
@@ -55,5 +55,6 @@
     "More than :numDays25 days before, 25% of the total booking value": "Más de :numDays25 días antes, 25% del importe total",
     ":numDays_ini to :numDays_fin days before, :percent% of the total booking value": ":numDays_ini a :numDays_fin días antes, :percent% del importe total",
     "Less than :numDays100 days before, 100% of the total booking value": "Menos de :numDays100 días antes, 100% del importe total",
-    "Data communicated by email (to %s) on: %s at %sh %s": "Datos comunicados por email (a %s) el día: %s a las %sh %s"
+    "Data communicated by email (to %s) on: %s at %sh %s": "Datos comunicados por email (a %s) el día: %s a las %sh %s",
+    ", weather permiting": ", si el tiempo lo permite"
 }

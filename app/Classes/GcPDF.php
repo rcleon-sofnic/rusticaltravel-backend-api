@@ -102,6 +102,35 @@ class GcPDF
         ], 200);
     }
 
+    private function bathSeasonDay($bathSeasonFrom)
+    {
+        if (is_numeric($bathSeasonFrom)) {
+            if (App::getLocale()=='en') {
+                $ends = array('th', 'st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th');
+                if (($bathSeasonFrom % 100) >= 11 && ($bathSeasonFrom % 100) <= 13)
+                    return $bathSeasonFrom . 'th';
+                else
+                    return $bathSeasonFrom . $ends[$bathSeasonFrom % 10];
+            } else {
+                return 'el ' . $bathSeasonFrom;
+            }
+        }
+        $bathSeasonFrom = strtolower($bathSeasonFrom=='FIRST'?'beginning':$bathSeasonFrom);
+        return __($bathSeasonFrom);
+    }
+    private function bathSeasonMonth($bathSeasonFromMonth)
+    {
+        $month = $this->formatDate(date('Y') . '-' . ($bathSeasonFromMonth + 1) . '-1', 'F');
+        if (App::getLocale()=='es') {
+            return __(strtolower($month));
+        }
+        return $month;
+    }
+    private function bathSeasonText()
+    {
+        return __(', weather permiting');
+    }
+
     private function formatDate($date, $format = 'd/m/Y')
     {
         $dt = new DateTime($date);
@@ -183,7 +212,7 @@ class GcPDF
                 $numeroRegistroTurismo);
         }
         $ownerDocValue = ($ownerDocValue==''?null:$ownerDocValue);
-        $gps_notes = ($contract['property']['gps_notes']==''?null:$contract['property']['gps_notes']);
+        $gps_notes = ($contract['property']['address']==''?null:$contract['property']['address']);
 
         $params['{{PROPERTY_NAME}}'] = $contract['property']['name'];
         $params['{{ROL_CONTRACT_NAME}}'] = $ownerName;
@@ -710,41 +739,28 @@ class GcPDF
              unset($remove['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}']);
              $params['{{#RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
              $params['{{/RESTRICCIONES|CON_PISCINA_ALL_SEASONS}}'] = '';
-             $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
         }
         $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
-        if ($restrictions['hasBathTime'] == 1) {
+        if ($restrictions['hasAllSeasons'] == 1 && $restrictions['hasBathTime'] == 1) {
             unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}']);
             $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
             $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO}}'] = '';
-            $params['{{DIA_INICIO_TEMPORADA_BANO}}'] = __(strtolower($restrictions['bathSeasonFrom']));
-            $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonFromMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonFromMonth'].'-1'));
-            $params['{{DIA_FIN_TEMPORADA_BANO}}'] = __(strtolower($restrictions['bathSeasonUntil']));
-            $params['{{MES_FIN_TEMPORADA_BANO}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonUntilMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonUntilMonth'].'-1'));
+            $params['{{DIA_INICIO_TEMPORADA_BANO}}'] = $this->bathSeasonDay($restrictions['bathSeasonFrom']);
+            $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $this->bathSeasonMonth($restrictions['bathSeasonFromMonth']);
+            $params['{{DIA_FIN_TEMPORADA_BANO}}'] = $this->bathSeasonDay($restrictions['bathSeasonUntil']);
+            $params['{{MES_FIN_TEMPORADA_BANO}}'] = $this->bathSeasonMonth($restrictions['bathSeasonUntilMonth']);
         }
-
         $remove['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
-        $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
-        /*if ($restrictions['hasBathTime'] == 1) {
+        if ($restrictions['hasAllSeasons'] == 0 && $restrictions['hasBathTime'] == 1) {
             unset($remove['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}']);
             $params['{{#RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
             $params['{{/RESTRICCIONES|CON_PISCINA_SEASONAL}}'] = '';
-            $params['{{DIA_INICIO_TEMPORADA_PISCINA}}'] = __(strtolower($restrictions['bathSeasonFrom']));
-            $params['{{MES_INICIO_TEMPORADA_PISCINA}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonFromMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonFromMonth'].'-1'));
-            $params['{{DIA_FIN_TEMPORADA_PISCINA}}'] = __(strtolower($restrictions['bathSeasonUntil']));
-            $params['{{MES_FIN_TEMPORADA_PISCINA}}'] = $this->formatDate(date('Y').'-'.($restrictions['bathSeasonUntilMonth']+1).'-1', 'F'); //date('M', strtotime(date('Y').'-'.$restrictions['bathSeasonUntilMonth'].'-1'));
-            $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
-
-            if ($restrictions['open_recommended_dates'] == 1) {
-                unset($remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}']);
-                $params['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
-                $params['{{/RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
-                $params['{{DIA_INICIO_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_ini_day'];
-                $params['{{MES_INICIO_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_ini_month'];
-                $params['{{DIA_FIN_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_end_day'];
-                $params['{{MES_FIN_TEMPORADA_BANO}}'] = $restrictions['open_recommended_dates_end_month'];
-            }
-        }*/
+            $params['{{DIA_INICIO_TEMPORADA_PISCINA}}'] = $this->bathSeasonDay($restrictions['bathSeasonFrom']);
+            $params['{{MES_INICIO_TEMPORADA_PISCINA}}'] = $this->bathSeasonMonth($restrictions['bathSeasonFromMonth']);
+            $params['{{DIA_FIN_TEMPORADA_PISCINA}}'] = $this->bathSeasonDay($restrictions['bathSeasonUntil']);
+            $params['{{MES_FIN_TEMPORADA_PISCINA}}'] = $this->bathSeasonMonth($restrictions['bathSeasonUntilMonth']);
+        }
+        $remove['{{#RESTRICCIONES|CON_TEMPORADA_BANO_SEASONAL}}'] = '';
 
         $params['{{RESTRICCIONES|OTHER_POOL}}'] = '';
         if ($restrictions['others']) {
