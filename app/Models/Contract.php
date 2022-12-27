@@ -389,7 +389,7 @@ class Contract extends Model
             $ownerDocValue = $ownerInfo['company_docid_type'];
         }
         $numeroRegistroTurismo = $propertyData['gc_tourism_record'];
-        $propertyLocation = $propertyData['gps_notes'];
+        $propertyLocation = $propertyData['address'];
 
         if ($ownerDocValue=='' || $numeroRegistroTurismo=='' || $propertyLocation=='') {
             return true;
