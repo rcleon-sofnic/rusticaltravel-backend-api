@@ -1111,7 +1111,7 @@ class GcPDF
     public static function getNumVersion($contract, $type) {
         $num = ContractHistory::where('property_id', $contract['property']['id'])
             ->where('type', 'like', $type)
-            ->whereRaw('year(created_at) = '. date('Y'));
+            ->whereRaw('year = '. $contract['year']);
         return count($num->get())+1;
     }
 
