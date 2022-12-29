@@ -1112,7 +1112,7 @@ class GcPDF
         $num = ContractHistory::where('property_id', $contract['property']['id'])
             ->where('type', 'like', $type)
             ->whereRaw('year = '. $contract['year']);
-        return count($num->get())+1;
+        return count($num->get());
     }
 
     public static function getFilterPropertyName($propertyName) {
