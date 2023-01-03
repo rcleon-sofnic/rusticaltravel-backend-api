@@ -68,7 +68,7 @@ class GcPDF
         $html .= $this->getHtmlParte9($contract);   //Mascotas
         $html .= $this->getHtmlParte10($contract);  //Clausulas especiales
         $html .= $this->getHtmlFooter();
-
+//echo $html; die;
         if (env('SEND_PDF_CONFIG')) {
             $data = $this->getConfigPDFData();
         }
@@ -916,7 +916,7 @@ class GcPDF
     private function getFooter(){
         return '<div class="footer">
                 <div style="text-align: right; padding-right: 20px">
-                    {PAGENO}/{nbpg}
+                    '.__('Page').' {PAGENO} '.__('of').' {nbpg}
                 </div>
                 <img src="'.env('JPATH_ROOT').env('PDF_FOOTER_IMG').'" />
                 </div>';
