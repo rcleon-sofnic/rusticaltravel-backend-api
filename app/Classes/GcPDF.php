@@ -915,6 +915,9 @@ class GcPDF
     }
     private function getFooter(){
         return '<div class="footer">
+                <div style="text-align: right; padding-right: 20px">
+                    {PAGENO}/{nbpg}
+                </div>
                 <img src="'.env('JPATH_ROOT').env('PDF_FOOTER_IMG').'" />
                 </div>';
     }
