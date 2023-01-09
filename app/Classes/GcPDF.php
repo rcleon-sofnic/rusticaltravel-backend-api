@@ -915,7 +915,7 @@ class GcPDF
     }
     private function getFooter(){
         return '<div class="footer">
-                <div style="text-align: right; padding-right: 20px">
+                <div class="footer_pagination">
                     '.__('Page').' {PAGENO} '.__('of').' {nbpg}
                 </div>
                 <img src="'.env('JPATH_ROOT').env('PDF_FOOTER_IMG').'" />
@@ -1016,6 +1016,13 @@ class GcPDF
                     height: 3px;
                     background: rgb(242,180,110);
                     margin: 20px auto;
+                }
+                .footer_pagination {
+                    text-align: right;
+                    padding-right: 20px;
+                    font-family: mulisemibold;
+                    font-weight: 700;
+                    font-size: 12px;
                 }';
         if ($type=='draft'){
             $html .= '@page {
