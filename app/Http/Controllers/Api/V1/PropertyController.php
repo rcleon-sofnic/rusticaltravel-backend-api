@@ -59,8 +59,8 @@ class PropertyController extends Controller
         $arrContracts = [];
         if (isset($res['contracts']) && $res['contracts'] > 0){
             foreach ($res['contracts'] as $contract) {
-                // Only Current year and next
-                if (in_array($contract['year'], [date("Y"), date("Y") + 1])) {
+                // Only Current year and next. Add previous if exists too
+                if (in_array($contract['year'], [date("Y") - 1,date("Y"), date("Y") + 1])) {
                     $arrContracts[$contract['year']] = $contract;
                 }
             }
