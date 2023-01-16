@@ -229,8 +229,8 @@ class ContractController extends Controller
 
         }
         if ($type == Contract::TYPE_RENOVATION) {
-            $contract->state = Contract::STATE_PENDING;
-            $contract->status = Contract::STATUS_SENT;
+            $contract->state = Contract::STATE_SIGNED;
+            $contract->status = Contract::STATUS_FINAL;
             $contract->save();
         }
 
