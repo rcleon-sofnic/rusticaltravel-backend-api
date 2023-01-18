@@ -234,7 +234,7 @@ class Property extends Model
         'gc_pet_policy' => 'int',
         'gc_pet_policy_info' => 'array',
         'gc_special_clauses' => 'array',
-        'gc_procedure_enabled' => 'int',
+        'gc_procedure_enable' => 'int',
         'security_deposit_cash_other' => 'array'
     ];
 
@@ -403,7 +403,7 @@ class Property extends Model
         'gc_special_clauses',
         'gc_cancellation_policy_owner_type',
         'gc_cancellation_policy_owner_special',
-        'gc_procedure_enabled',
+        'gc_procedure_enable',
         'gc_procedure'
     ];
 
