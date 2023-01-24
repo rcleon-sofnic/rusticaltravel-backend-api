@@ -263,15 +263,13 @@ class Contract extends Model
             $requiredFieldRemaining = self::requiredFields($contractData);
             if (count($requiredFieldRemaining) == 0) {
                 $contractData['status'] = self::STATUS_READY;
-                $hasChanged = true;
             } elseif (self::drafStatus($contractData)) {
                 $contractData['status'] = self::STATUS_DRAFT;
-                $hasChanged = true;
             } else {
                 // Caso que se elimine alguna informacion Volvemos a status pending?
                 $contractData['status'] = self::STATE_PENDING;
-                $hasChanged = true;
             }
+            $hasChanged = true;
         }
 
         return $contractData;
@@ -392,10 +390,10 @@ class Contract extends Model
         $propertyLocation = $propertyData['address'];
 
         if ($ownerDocValue=='' || $numeroRegistroTurismo=='' || $propertyLocation=='') {
-            return true;
+            return false;
         }
 
-        return false;
+        return true;
     }
 
     /**
