@@ -16,11 +16,6 @@ return [
             ],
             'paths' => [
                 /*
-                 * Edit to include full URL in ui for assets
-                */
-                'use_absolute_path' => env('L5_SWAGGER_USE_ABSOLUTE_PATH', true),
-
-                /*
                  * File name of the generated json documentation file
                 */
                 'docs_json' => 'api-docs.json',
@@ -77,7 +72,7 @@ return [
             /*
              * Absolute path to location where parsed annotations will be stored
             */
-            'docs' => storage_path('docs'),
+            'docs' => storage_path('api-docs'),
 
             /*
              * Absolute path to directory where to export views
@@ -191,8 +186,7 @@ return [
                     'name' => 'Authorization', // The name of the header or query parameter to be used.
                     'in' => 'header', // The location of the API key. Valid values are "query" or "header".
                 ],
-                */
-            ],
+                */],
             'security' => [
                 /*
                  * Examples of Securities
@@ -205,8 +199,7 @@ return [
                     ],
 
                     'passport' => []
-                    */
-                ],
+                    */],
             ],
         ],
 

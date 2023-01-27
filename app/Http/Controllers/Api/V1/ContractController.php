@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @category RusticalTravel
  * @package RusticalTravel/__MODULE__
@@ -27,8 +28,31 @@ use Illuminate\Support\Facades\DB;
 
 class ContractController extends Controller
 {
-
     /**
+     * @OA\Get(
+     *     path="/contract",
+     *     operationId="examplesAll",
+     *     tags={"contract"},
+     *     summary="Display a listing of the resource",
+     *     security={
+     *       {"api_key": {}},
+     *     },
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         description="The page number",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="integer",
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response="200",
+     *         description="Everything is fine",
+     *
+     *     ),
+     * )
+     *
      * Display a listing of the resource.
      *
      * @return ContractResource
@@ -97,7 +121,7 @@ class ContractController extends Controller
             }
             if (isset($request['property']['ics_links'])) {
                 $ics_links_old = array_column($prop->icsLinks->toArray(), 'id', 'id');
-                foreach ($request['property']['ics_links'] as $ics_link){
+                foreach ($request['property']['ics_links'] as $ics_link) {
                     if (isset($ics_link['id'])) {
                         if ($ics = PropertiesIcsLink::find($ics_link['id'])) {
                             $ics->update($ics_link);
@@ -136,8 +160,8 @@ class ContractController extends Controller
         // Update price published in Joomla
         $query = "
             UPDATE ohdi9_avz_properties_precios_info_anexo
-            SET published = ".$publish. "
-            WHERE idpropiedad= ".$contract->property_id . " AND year = ". $contract->year;
+            SET published = " . $publish . "
+            WHERE idpropiedad= " . $contract->property_id . " AND year = " . $contract->year;
         DB::statement($query);
 
         return new ContractResource($contract->load('property'));
@@ -226,7 +250,6 @@ class ContractController extends Controller
             $contract->state = Contract::STATE_PENDING;
             $contract->status = Contract::STATUS_SENT;
             $contract->save();
-
         }
         if ($type == Contract::TYPE_RENOVATION) {
             $contract->state = Contract::STATE_PENDING;
