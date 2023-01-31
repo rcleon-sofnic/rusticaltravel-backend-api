@@ -263,15 +263,13 @@ class Contract extends Model
             $requiredFieldRemaining = self::requiredFields($contractData);
             if (count($requiredFieldRemaining) == 0) {
                 $contractData['status'] = self::STATUS_READY;
-                $hasChanged = true;
             } elseif (self::drafStatus($contractData)) {
                 $contractData['status'] = self::STATUS_DRAFT;
-                $hasChanged = true;
             } else {
                 // Caso que se elimine alguna informacion Volvemos a status pending?
                 $contractData['status'] = self::STATE_PENDING;
-                $hasChanged = true;
             }
+            $hasChanged = true;
         }
 
         return $contractData;
@@ -384,6 +382,8 @@ class Contract extends Model
         if (empty($communicationLanguage)){
             return false;
         }
+        /*
+        // TODO do double check with Rustical Travel before uncomment this
         $ownerDocValue = $ownerInfo['docid_value'];
         if ($propertyData['gc_entity'] == GcEntity::Empresa) {
             $ownerDocValue = $ownerInfo['company_docid_type'];
@@ -394,8 +394,9 @@ class Contract extends Model
         if ($ownerDocValue=='' || $numeroRegistroTurismo=='' || $propertyLocation=='') {
             return true;
         }
+        */
 
-        return false;
+        return true;
     }
 
     /**

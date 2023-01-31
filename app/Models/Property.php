@@ -167,6 +167,8 @@ use Illuminate\Http\Request;
  * @property string $gc_special_clauses
  * @property string $gc_cancellation_policy_owner_type
  * @property string $gc_cancellation_policy_owner_special
+ * @property int $gc_procedure_enable
+ * @property string $gc_procedure
  *
  * @package App\Models
  */
@@ -232,6 +234,7 @@ class Property extends Model
         'gc_pet_policy' => 'int',
         'gc_pet_policy_info' => 'array',
         'gc_special_clauses' => 'array',
+        'gc_procedure_enable' => 'int',
         'security_deposit_cash_other' => 'array'
     ];
 
@@ -399,7 +402,9 @@ class Property extends Model
         'gc_pet_policy_info',
         'gc_special_clauses',
         'gc_cancellation_policy_owner_type',
-        'gc_cancellation_policy_owner_special'
+        'gc_cancellation_policy_owner_special',
+        'gc_procedure_enable',
+        'gc_procedure'
     ];
 
     public function contracts()
