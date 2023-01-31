@@ -77,4 +77,12 @@ Route::prefix('v1')->group(function () {
 
     Route::get('auth-cookie-name', [AuthCookieNameController::class, 'get']);
 });
+Route::apiResource('auth-cookie-name', AuthCookieNameController::class);
 Route::apiResource('contract', ContractController::class);
+Route::apiResource('contract-history', ContractHistoryController::class);
+Route::apiResource('phrase', PhraseController::class);
+Route::apiResource('properties-ics-link', PropertiesIcsLinkController::class);
+Route::apiResource('property', PropertyController::class);
+Route::apiResource('template', TemplateController::class);
+Route::apiResource('user-property', UserPropertyController::class);
+Route::apiResource('iban', IbanController::class);

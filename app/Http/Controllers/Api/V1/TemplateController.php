@@ -10,6 +10,17 @@ use App\Models\Template;
 class TemplateController extends Controller
 {
     /**
+     * @OA\Get(
+     *     path="/template",
+     *     operationId="templateAll",
+     *     tags={"Template"},
+     *     summary="Display a listing of the resource.",
+     *     @OA\Response(
+     *         response="200",
+     *         description="Everything is fine",
+     *
+     *     ),
+     * )
      * Display a listing of the resource.
      *
      * @return TemplateResource

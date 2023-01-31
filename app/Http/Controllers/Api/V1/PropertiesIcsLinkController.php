@@ -11,6 +11,17 @@ use Illuminate\Http\JsonResponse;
 class PropertiesIcsLinkController extends Controller
 {
     /**
+     * @OA\Get(
+     *     path="/properties-ics-link",
+     *     operationId="propertiesIcsLinkAll",
+     *     tags={"Properties Ics Link"},
+     *     summary="Display a listing of the resource.",
+     *     @OA\Response(
+     *         response="200",
+     *         description="Everything is fine",
+     *
+     *     ),
+     * )
      * Display a listing of the resource.
      *
      * @return PropertiesIcsLinkResource

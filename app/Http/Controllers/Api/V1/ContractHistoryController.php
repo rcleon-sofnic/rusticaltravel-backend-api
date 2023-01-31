@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @category RusticalTravel
  * @package RusticalTravel/__MODULE__
@@ -19,6 +20,17 @@ use Illuminate\Http\JsonResponse;
 class ContractHistoryController extends Controller
 {
     /**
+     * @OA\Get(
+     *     path="/contract-history",
+     *     operationId="contractsHistory",
+     *     tags={"Contract history"},
+     *     summary="Display a listing of the resource.",
+     *     @OA\Response(
+     *         response="200",
+     *         description="Everything is fine",
+     *
+     *     ),
+     * )
      * Display a listing of the resource.
      *
      * @return ContractHistoryResource

@@ -10,6 +10,17 @@ use App\Models\Iban;
 class IbanController extends Controller
 {
     /**
+     * @OA\Get(
+     *     path="/iban",
+     *     operationId="ibanAll",
+     *     tags={"Iban"},
+     *     summary="Display a listing of the resource.",
+     *     @OA\Response(
+     *         response="200",
+     *         description="Everything is fine",
+     *
+     *     ),
+     * )
      * Display a listing of the resource.
      *
      * @return IbanResource

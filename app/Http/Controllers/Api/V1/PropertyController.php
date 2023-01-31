@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @category RusticalTravel
  * @package RusticalTravel/__MODULE__
@@ -19,6 +20,17 @@ use Illuminate\Http\Response;
 class PropertyController extends Controller
 {
     /**
+     * @OA\Put(
+     *     path="/properties-ics-link",
+     *     operationId="propertyUpdate",
+     *     tags={"Property"},
+     *     summary="Update the specified resource in storage.",
+     *     @OA\Response(
+     *         response="200",
+     *         description="Everything is fine",
+     *
+     *     ),
+     * )
      * Update the specified resource in storage.
      *
      * @param PropertyRequest $request
@@ -57,7 +69,7 @@ class PropertyController extends Controller
     {
         $res = $property->load('contracts')->jsonSerialize();
         $arrContracts = [];
-        if (isset($res['contracts']) && $res['contracts'] > 0){
+        if (isset($res['contracts']) && $res['contracts'] > 0) {
             foreach ($res['contracts'] as $contract) {
                 // Only Current year and next
                 if (in_array($contract['year'], [date("Y"), date("Y") + 1])) {

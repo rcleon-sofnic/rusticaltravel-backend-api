@@ -9,22 +9,18 @@ use Illuminate\Routing\Controller as BaseController;
 
 /**
  * @OA\Info(
- *     title="Laravel Swagger API documentation example",
+ *     title="Rustical Travel API documentation",
  *     version="1.0.0",
  *     @OA\Contact(
- *         email="admin@example.com"
+ *         email="mariajose.santos@ebolution.com"
  *     ),
  *     @OA\License(
  *         name="Apache 2.0",
  *         url="http://www.apache.org/licenses/LICENSE-2.0.html"
  *     )
  * )
- * @OA\Tag(
- *     name="Examples",
- *     description="Some example pages",
- * )
  * @OA\Server(
- *     description="Laravel Swagger API server",
+ *     description="Local server",
  *     url="http://localhost/api"
  * )
  * @OA\SecurityScheme(

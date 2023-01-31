@@ -31,21 +31,12 @@ class ContractController extends Controller
     /**
      * @OA\Get(
      *     path="/contract",
-     *     operationId="examplesAll",
-     *     tags={"contract"},
-     *     summary="Display a listing of the resource",
+     *     operationId="contractAll",
+     *     tags={"Contract"},
+     *     summary="Display a listing of contracts",
      *     security={
      *       {"api_key": {}},
      *     },
-     *     @OA\Parameter(
-     *         name="page",
-     *         in="query",
-     *         description="The page number",
-     *         required=false,
-     *         @OA\Schema(
-     *             type="integer",
-     *         )
-     *     ),
      *     @OA\Response(
      *         response="200",
      *         description="Everything is fine",

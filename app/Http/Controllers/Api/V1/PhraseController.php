@@ -10,6 +10,17 @@ use App\Models\Phrase;
 class PhraseController extends Controller
 {
     /**
+     * @OA\Get(
+     *     path="/phrase",
+     *     operationId="phraseAll",
+     *     tags={"Phrase"},
+     *     summary="Display a listing of the resource.",
+     *     @OA\Response(
+     *         response="200",
+     *         description="Everything is fine",
+     *
+     *     ),
+     * )
      * Display a listing of the resource.
      *
      * @return PhraseResource

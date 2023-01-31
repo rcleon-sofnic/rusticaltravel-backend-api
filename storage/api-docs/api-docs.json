@@ -1,9 +1,9 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "Laravel Swagger API documentation example",
+        "title": "Rustical Travel API documentation",
         "contact": {
-            "email": "admin@example.com"
+            "email": "mariajose.santos@ebolution.com"
         },
         "license": {
             "name": "Apache 2.0",
@@ -14,28 +14,31 @@
     "servers": [
         {
             "url": "http://localhost/api",
-            "description": "Laravel Swagger API server"
+            "description": "Local server"
         }
     ],
     "paths": {
+        "/auth-cookie-name": {
+            "get": {
+                "tags": [
+                    "Auth cookie"
+                ],
+                "summary": "Retrieve the auth cookie name defined on Joomla",
+                "operationId": "getAuthCookie",
+                "responses": {
+                    "200": {
+                        "description": "Everything is fine"
+                    }
+                }
+            }
+        },
         "/contract": {
             "get": {
                 "tags": [
-                    "contract"
+                    "Contract"
                 ],
-                "summary": "Display a listing of the resource",
-                "operationId": "examplesAll",
-                "parameters": [
-                    {
-                        "name": "page",
-                        "in": "query",
-                        "description": "The page number",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
+                "summary": "Display a listing of contracts",
+                "operationId": "contractAll",
                 "responses": {
                     "200": {
                         "description": "Everything is fine"
@@ -47,6 +50,102 @@
                     }
                 ]
             }
+        },
+        "/contract-history": {
+            "get": {
+                "tags": [
+                    "Contract history"
+                ],
+                "summary": "Display a listing of the resource.",
+                "operationId": "contractsHistory",
+                "responses": {
+                    "200": {
+                        "description": "Everything is fine"
+                    }
+                }
+            }
+        },
+        "/iban": {
+            "get": {
+                "tags": [
+                    "Iban"
+                ],
+                "summary": "Display a listing of the resource.",
+                "operationId": "ibanAll",
+                "responses": {
+                    "200": {
+                        "description": "Everything is fine"
+                    }
+                }
+            }
+        },
+        "/phrase": {
+            "get": {
+                "tags": [
+                    "Phrase"
+                ],
+                "summary": "Display a listing of the resource.",
+                "operationId": "phraseAll",
+                "responses": {
+                    "200": {
+                        "description": "Everything is fine"
+                    }
+                }
+            }
+        },
+        "/properties-ics-link": {
+            "get": {
+                "tags": [
+                    "Properties Ics Link"
+                ],
+                "summary": "Display a listing of the resource.",
+                "operationId": "propertiesIcsLinkAll",
+                "responses": {
+                    "200": {
+                        "description": "Everything is fine"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Property"
+                ],
+                "summary": "Update the specified resource in storage.",
+                "operationId": "propertyUpdate",
+                "responses": {
+                    "200": {
+                        "description": "Everything is fine"
+                    }
+                }
+            }
+        },
+        "/template": {
+            "get": {
+                "tags": [
+                    "Template"
+                ],
+                "summary": "Display a listing of the resource.",
+                "operationId": "templateAll",
+                "responses": {
+                    "200": {
+                        "description": "Everything is fine"
+                    }
+                }
+            }
+        },
+        "/user-property": {
+            "get": {
+                "tags": [
+                    "User property"
+                ],
+                "summary": "Display a listing of the resource.",
+                "operationId": "userPropertyAll",
+                "responses": {
+                    "200": {
+                        "description": "Everything is fine"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -57,11 +156,5 @@
                 "in": "header"
             }
         }
-    },
-    "tags": [
-        {
-            "name": "Examples",
-            "description": "Some example pages"
-        }
-    ]
+    }
 }
