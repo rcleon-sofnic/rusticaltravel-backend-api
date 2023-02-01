@@ -382,19 +382,6 @@ class Contract extends Model
         if (empty($communicationLanguage)){
             return false;
         }
-        /*
-        // TODO do double check with Rustical Travel before uncomment this
-        $ownerDocValue = $ownerInfo['docid_value'];
-        if ($propertyData['gc_entity'] == GcEntity::Empresa) {
-            $ownerDocValue = $ownerInfo['company_docid_type'];
-        }
-        $numeroRegistroTurismo = $propertyData['gc_tourism_record'];
-        $propertyLocation = $propertyData['address'];
-
-        if ($ownerDocValue=='' || $numeroRegistroTurismo=='' || $propertyLocation=='') {
-            return true;
-        }
-        */
 
         return true;
     }
