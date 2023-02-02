@@ -83,7 +83,8 @@ class Contract extends Model
         'accommodation_options_lnges',
         'mandatory_additional_costs',
         'short_booking_conditions',
-        'long_booking_conditions'
+        'long_booking_conditions',
+        'remote_id'
     ];
 
     const REQUIRED_FIELDS = [
@@ -246,7 +247,11 @@ class Contract extends Model
         $contractData['status'] = self::STATUS_PENDING;
         if (self::existsPreviousYear($contractData)){
             $contractData['state'] = self::STATE_RENOVATION;
-            if (self::drafStatus($contractData)) {
+            $requiredFieldRemaining = self::requiredFields($contractData);
+            if (count($requiredFieldRemaining) == 0) {
+                $contractData['status'] = self::STATUS_READY;
+                $contractData['signed_at'] = date("Y-m-d H:i:s");
+            } elseif (self::drafStatus($contractData)) {
                 $contractData['status'] = self::STATUS_DRAFT;
             }
         }
