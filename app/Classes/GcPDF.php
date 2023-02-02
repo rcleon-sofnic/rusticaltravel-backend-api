@@ -556,7 +556,10 @@ class GcPDF
                 $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
                 $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
                 unset($remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}']);
-                if (isset($contract['property']['gc_pet_policy_info']['costsText'])) {
+                if (
+                    isset($contract['property']['gc_pet_policy_info']['costs']) &&
+                    $contract['property']['gc_pet_policy_info']['costs']
+                ) {
                     $text = $contract['property']['gc_pet_policy_info']['costsText'][app::getLocale()];
                     $params['{{CAMPO_COSTES_ADICIONALES_MASCOTAS}}'] .= '<p>'.$text.'</p>';
                     $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
@@ -568,14 +571,20 @@ class GcPDF
                     $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_COSTES_ADICIONALES}}'] = '';
                 }
 
-                if ($contract['property']['gc_pet_policy_info']['conditions']) {
+                if (
+                    isset($contract['property']['gc_pet_policy_info']['defaultCosts']) &&
+                    $contract['property']['gc_pet_policy_info']['defaultCosts']
+                ) {
                     $params['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
                     $params['{{/POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
                 } else {
                     $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS_CON_CONDICIONES_POR_DEFECTO}}'] = '';
                 }
 
-                if (isset($contract['property']['gc_pet_policy_info']['conditionsText'])) {
+                if (
+                    isset($contract['property']['gc_pet_policy_info']['conditions']) &&
+                    $contract['property']['gc_pet_policy_info']['conditions']
+                ) {
                     $text ='';
                     foreach ($contract['property']['gc_pet_policy_info']['conditionsText'] as $description) {
                         $text .= $description[App::getLocale()] . '<br>';
