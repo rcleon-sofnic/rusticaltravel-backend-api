@@ -241,10 +241,13 @@ class Contract extends Model
      */
     public static function calculateNewStateStatus($contractData): array
     {
+        $contractData['status'] = self::STATUS_PENDING;
         if (self::existsPreviousYear($contractData)){
             $contractData['state'] = self::STATE_RENOVATION;
+            if (self::drafStatus($contractData)) {
+                $contractData['status'] = self::STATUS_DRAFT;
+            }
         }
-        $contractData['status'] = self::STATUS_PENDING;
 
         return $contractData;
     }
