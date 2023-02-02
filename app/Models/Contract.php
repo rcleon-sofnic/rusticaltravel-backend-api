@@ -106,7 +106,7 @@ class Contract extends Model
         'property.gc_check_in_out.checkInFrom' => '8. Hora de entrada y salida (check-in/check-out) -> Hora de entrada (check-in) desde',
         'property.gc_check_in_out.checkInTo' => '8. Hora de entrada y salida (check-in/check-out) -> Hora de entrada (check-in) hasta',
         'property.gc_check_in_out.checkOut' => '8. Hora de entrada y salida (check-in/check-out) -> Hora de salida (check-out)',
-        'property.gc_pet_policy' => '9. Política de mascotas'
+        'property.pets' => '9. Política de mascotas'
     ];
 
     protected $table = 'ohdi9_avz_contracts';
@@ -164,6 +164,8 @@ class Contract extends Model
         // Copy property static fields to contract only if new contract in new contract system
         if ($contractDataLastYear = self::existsPreviousYear($contractData)) {
             $contractData = self::addLastYearInfoToRequest($contractData, $contractDataLastYear);
+            $propertyData = Property::loadByIdWithRelations($contractData['property_id']);
+            $contractData['property'] = $propertyData;
         } else {
             $propertyData = Property::loadByIdWithRelations($contractData['property_id']);
 
@@ -241,10 +243,13 @@ class Contract extends Model
      */
     public static function calculateNewStateStatus($contractData): array
     {
+        $contractData['status'] = self::STATUS_PENDING;
         if (self::existsPreviousYear($contractData)){
             $contractData['state'] = self::STATE_RENOVATION;
+            if (self::drafStatus($contractData)) {
+                $contractData['status'] = self::STATUS_DRAFT;
+            }
         }
-        $contractData['status'] = self::STATUS_PENDING;
 
         return $contractData;
     }
@@ -382,19 +387,6 @@ class Contract extends Model
         if (empty($communicationLanguage)){
             return false;
         }
-        /*
-        // TODO do double check with Rustical Travel before uncomment this
-        $ownerDocValue = $ownerInfo['docid_value'];
-        if ($propertyData['gc_entity'] == GcEntity::Empresa) {
-            $ownerDocValue = $ownerInfo['company_docid_type'];
-        }
-        $numeroRegistroTurismo = $propertyData['gc_tourism_record'];
-        $propertyLocation = $propertyData['address'];
-
-        if ($ownerDocValue=='' || $numeroRegistroTurismo=='' || $propertyLocation=='') {
-            return true;
-        }
-        */
 
         return true;
     }
