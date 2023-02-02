@@ -11,15 +11,22 @@ class TemplateController extends Controller
 {
     /**
      * @OA\Get(
-     *     path="/template",
+     *     path="/v1/templates",
      *     operationId="templateAll",
      *     tags={"Template"},
-     *     summary="Display a listing of the resource.",
+     *     summary="Display a listing of the templates.",
      *     @OA\Response(
-     *         response="200",
-     *         description="Everything is fine",
-     *
+     *         response=200,
+     *         description="Show all templates info."
      *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="No template was found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
      * )
      * Display a listing of the resource.
      *
@@ -52,6 +59,32 @@ class TemplateController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/templates/{templates}",
+     *     operationId="templateShow",
+     *     tags={"Template"},
+     *     summary="Display the specified template.",
+     *     @OA\Parameter(
+     *         description="Template ID required to retrieve the data.",
+     *         in="path",
+     *         name="templates",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="3", summary="Insert template ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show info of requested template"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="The requested template wasn't found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Display the specified resource.
      *
      * @param  \App\Models\Template  $template

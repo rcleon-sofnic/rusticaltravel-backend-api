@@ -11,15 +11,22 @@ class PhraseController extends Controller
 {
     /**
      * @OA\Get(
-     *     path="/phrase",
+     *     path="/v1/phrases",
      *     operationId="phraseAll",
-     *     tags={"Phrase"},
-     *     summary="Display a listing of the resource.",
+     *     tags={"Phrases"},
+     *     summary="Display a listing of the phrases.",
      *     @OA\Response(
-     *         response="200",
-     *         description="Everything is fine",
-     *
+     *         response=200,
+     *         description="Show all the phrases."
      *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="No phrases found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
      * )
      * Display a listing of the resource.
      *

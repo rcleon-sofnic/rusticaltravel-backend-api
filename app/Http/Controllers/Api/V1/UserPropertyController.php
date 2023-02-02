@@ -12,7 +12,7 @@ class UserPropertyController extends Controller
      *     path="/user-property",
      *     operationId="userPropertyAll",
      *     tags={"User property"},
-     *     summary="Display a listing of the resource.",
+     *     summary="Display a listing of the user property.",
      *     @OA\Response(
      *         response="200",
      *         description="Everything is fine",

@@ -2,6 +2,7 @@
     "openapi": "3.0.0",
     "info": {
         "title": "Rustical Travel API documentation",
+        "description": "Documentation to check and try API endpoints. Note: Some endpoints can give a timeout due to long responses, like /v1/ics-links (over 50.000 data allocated)",
         "contact": {
             "email": "mariajose.santos@ebolution.com"
         },
@@ -32,13 +33,33 @@
                 }
             }
         },
-        "/contract": {
+        "/v1/contracts": {
             "get": {
                 "tags": [
-                    "Contract"
+                    "Contracts"
                 ],
                 "summary": "Display a listing of contracts",
                 "operationId": "contractAll",
+                "responses": {
+                    "200": {
+                        "description": "Show a listing of all contracts"
+                    },
+                    "404": {
+                        "description": "The requested contract list wasn't found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/contracts": {
+            "post": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Store a newly created contract",
+                "operationId": "contractStore",
                 "responses": {
                     "200": {
                         "description": "Everything is fine"
@@ -51,13 +72,294 @@
                 ]
             }
         },
-        "/contract-history": {
+        "/v1/contracts/{contract}": {
             "get": {
                 "tags": [
-                    "Contract history"
+                    "Contracts"
                 ],
-                "summary": "Display a listing of the resource.",
-                "operationId": "contractsHistory",
+                "summary": "Display a contract",
+                "operationId": "contractShow",
+                "parameters": [
+                    {
+                        "name": "contract",
+                        "in": "path",
+                        "description": "Contract ID required to retrieve the data.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert contract ID number.",
+                                "value": "3"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show info of requested contract"
+                    },
+                    "404": {
+                        "description": "The requested contract wasn't found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Update a contract",
+                "operationId": "contractUpdate",
+                "parameters": [
+                    {
+                        "name": "contract",
+                        "in": "path",
+                        "description": "Contract ID required to update the contract.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert contract ID number.",
+                                "value": "3"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updates info of requested contract"
+                    },
+                    "404": {
+                        "description": "The requested contract wasn't found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Deletes a contract",
+                "operationId": "contractDelete",
+                "parameters": [
+                    {
+                        "name": "contract",
+                        "in": "path",
+                        "description": "Contract ID required to delte the contract.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert contract ID number.",
+                                "value": "1"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deletes info of requested contract"
+                    },
+                    "404": {
+                        "description": "The requested contract wasn't found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/contracts/publish/{contract}/{publish}": {
+            "put": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Publish or Unpublish a contract",
+                "operationId": "contractPublish",
+                "responses": {
+                    "200": {
+                        "description": "Everything is fine"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/v1/contracts/pdf/{contract}/{type}": {
+            "get": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "List a PDF",
+                "operationId": "pdfShow",
+                "responses": {
+                    "200": {
+                        "description": "Everything is fine"
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/v1/contracts/send/{contract}/{type}": {
+            "get": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Send a contract PDF",
+                "operationId": "pdfSend",
+                "parameters": [
+                    {
+                        "name": "contract",
+                        "in": "path",
+                        "description": "Contract ID required to send the pdf.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert contract ID number.",
+                                "value": "3"
+                            }
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "path",
+                        "description": "Pdf type required to send the pdf.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "initial",
+                                "draft",
+                                "renovation",
+                                "resend",
+                                "modification"
+                            ]
+                        },
+                        "examples": {
+                            "string": {
+                                "summary": "Insert PDF type.",
+                                "value": "enum"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sends the requested contract pdf"
+                    },
+                    "404": {
+                        "description": "The email couldn't be sent."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/contracts/email/{contract}/{type}": {
+            "post": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Send a contract PDF by email",
+                "operationId": "pdfSendEmail",
+                "parameters": [
+                    {
+                        "name": "contract",
+                        "in": "path",
+                        "description": "Contract ID required to send the pdf via email.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert contract ID number.",
+                                "value": "3"
+                            }
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "path",
+                        "description": "Pdf type required to send the pdf via email.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "initial",
+                                "draft",
+                                "renovation",
+                                "resend",
+                                "modification"
+                            ]
+                        },
+                        "examples": {
+                            "string": {
+                                "summary": "Insert PDF type.",
+                                "value": "enum"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sends the requested contract pdf"
+                    },
+                    "404": {
+                        "description": "The email couldn't be sent."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/contract-histories": {
+            "get": {
+                "tags": [
+                    "Contract histories"
+                ],
+                "summary": "Display a listing of contract histories.",
+                "operationId": "contractsHistoriesAll",
+                "responses": {
+                    "200": {
+                        "description": "Show requested listing of contract histories."
+                    },
+                    "404": {
+                        "description": "No listing of contract histories found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Contract histories"
+                ],
+                "summary": "Store a newly created contract history.",
+                "operationId": "contractsHistoriesCreate",
                 "responses": {
                     "200": {
                         "description": "Everything is fine"
@@ -65,44 +367,317 @@
                 }
             }
         },
-        "/iban": {
+        "/v1/contract-histories/{contractHistory}": {
             "get": {
                 "tags": [
-                    "Iban"
+                    "Contract histories"
                 ],
-                "summary": "Display a listing of the resource.",
+                "summary": "Display the specified contract history.",
+                "operationId": "contractsHistoriesShow",
+                "parameters": [
+                    {
+                        "name": "contractHistory",
+                        "in": "path",
+                        "description": "Contract history ID required to show Contract history's data.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert Contract history ID number.",
+                                "value": "7"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Shows requested Contract history data."
+                    },
+                    "404": {
+                        "description": "No Contract history data found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Contract histories"
+                ],
+                "summary": "Updates the specified contract history.",
+                "operationId": "contractsHistoriesUpdate",
+                "parameters": [
+                    {
+                        "name": "contractHistory",
+                        "in": "path",
+                        "description": "Contract history ID required to update Contract history's data.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert Contract history ID number.",
+                                "value": "7"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updates requested Contract history data."
+                    },
+                    "404": {
+                        "description": "No Contract history data found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Contract histories"
+                ],
+                "summary": "Deletes the specified contract history.",
+                "operationId": "contractsHistoriesDelete",
+                "parameters": [
+                    {
+                        "name": "contractHistory",
+                        "in": "path",
+                        "description": "Contract history ID required to delete Contract history's data.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert Contract history ID number.",
+                                "value": "95"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deletes requested Contract history data."
+                    },
+                    "404": {
+                        "description": "No Contract history data found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/contract-histories/pdf/{contractHistory}": {
+            "get": {
+                "tags": [
+                    "Contract histories"
+                ],
+                "summary": "Gets the specified contract history PDF.",
+                "operationId": "contractsHistoriesGetPDF",
+                "parameters": [
+                    {
+                        "name": "contractHistory",
+                        "in": "path",
+                        "description": "Contract history ID required to show contract history PDF.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Contract history ID number.",
+                                "value": "7"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show requested contract history PDF."
+                    },
+                    "404": {
+                        "description": "No contract history PDF found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/ibans": {
+            "get": {
+                "tags": [
+                    "Ibans"
+                ],
+                "summary": "Display a listing of ibans.",
                 "operationId": "ibanAll",
                 "responses": {
                     "200": {
-                        "description": "Everything is fine"
+                        "description": "Show all the ibans."
+                    },
+                    "404": {
+                        "description": "No ibans found."
+                    },
+                    "default": {
+                        "description": "There was an error."
                     }
                 }
             }
         },
-        "/phrase": {
+        "/v1/ibans/{iban}": {
             "get": {
                 "tags": [
-                    "Phrase"
+                    "Ibans"
                 ],
-                "summary": "Display a listing of the resource.",
+                "summary": "Display the specified iban.",
+                "operationId": "ibanShow",
+                "parameters": [
+                    {
+                        "name": "iban",
+                        "in": "path",
+                        "description": "Iban ID required to show iban's data.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert iban ID number.",
+                                "value": "205"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show requested iban data."
+                    },
+                    "404": {
+                        "description": "No iban data found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/phrases": {
+            "get": {
+                "tags": [
+                    "Phrases"
+                ],
+                "summary": "Display a listing of the phrases.",
                 "operationId": "phraseAll",
                 "responses": {
                     "200": {
-                        "description": "Everything is fine"
+                        "description": "Show all the phrases."
+                    },
+                    "404": {
+                        "description": "No phrases found."
+                    },
+                    "default": {
+                        "description": "There was an error."
                     }
                 }
             }
         },
-        "/properties-ics-link": {
+        "/v1/ics-links": {
             "get": {
                 "tags": [
                     "Properties Ics Link"
                 ],
-                "summary": "Display a listing of the resource.",
+                "summary": "Display a listing of the properties ics.",
                 "operationId": "propertiesIcsLinkAll",
                 "responses": {
                     "200": {
-                        "description": "Everything is fine"
+                        "description": "Show all properties ics links."
+                    },
+                    "404": {
+                        "description": "No properties ics links list found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/ics-links/{propertiesIcsLink}": {
+            "get": {
+                "tags": [
+                    "Properties Ics Link"
+                ],
+                "summary": "Display the specified ics link iban.",
+                "operationId": "propertiesIcsLinkShow",
+                "parameters": [
+                    {
+                        "name": "propertiesIcsLink",
+                        "in": "path",
+                        "description": "Property ID required to show the ics-link's iban.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert ics link ID number.",
+                                "value": "14"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show ics link iban."
+                    },
+                    "404": {
+                        "description": "No ics link iban found for this property."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/properties/{property}": {
+            "get": {
+                "tags": [
+                    "Property"
+                ],
+                "summary": "Shows info of the specified property.",
+                "operationId": "propertyShow",
+                "parameters": [
+                    {
+                        "name": "property",
+                        "in": "path",
+                        "description": "Property ID required to retrieve the data.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert property ID number.",
+                                "value": "349"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show property info."
+                    },
+                    "404": {
+                        "description": "The property wasn't found."
+                    },
+                    "default": {
+                        "description": "There was an error."
                     }
                 }
             },
@@ -110,25 +685,276 @@
                 "tags": [
                     "Property"
                 ],
-                "summary": "Update the specified resource in storage.",
+                "summary": "Update the specified property in storage.",
                 "operationId": "propertyUpdate",
+                "parameters": [
+                    {
+                        "name": "property",
+                        "in": "path",
+                        "description": "Property ID required to update data in database.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert property ID number.",
+                                "value": "349"
+                            }
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "Everything is fine"
+                        "description": "Update property info."
+                    },
+                    "404": {
+                        "description": "Property to update not found."
+                    },
+                    "default": {
+                        "description": "There was an error."
                     }
                 }
             }
         },
-        "/template": {
+        "/v1/contracts/list/{property}": {
+            "get": {
+                "tags": [
+                    "Property"
+                ],
+                "summary": "Lists the property contracts.",
+                "operationId": "propertyContractList",
+                "parameters": [
+                    {
+                        "name": "property",
+                        "in": "path",
+                        "description": "Property ID required to list the contracts.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert property ID number.",
+                                "value": "349"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show contract list of a property."
+                    },
+                    "404": {
+                        "description": "No contract list found for this property."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/contracts/history/{property}": {
+            "get": {
+                "tags": [
+                    "Property"
+                ],
+                "summary": "Gets the property contracts history.",
+                "operationId": "propertyContractHistory",
+                "parameters": [
+                    {
+                        "name": "property",
+                        "in": "path",
+                        "description": "Property ID required to list the contract history.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert property ID number.",
+                                "value": "349"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show contract history of a property."
+                    },
+                    "404": {
+                        "description": "No contract history found for this property."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/owners/list/{property}": {
+            "get": {
+                "tags": [
+                    "Property"
+                ],
+                "summary": "Lists the properties owners.",
+                "operationId": "propertyOwnersList",
+                "parameters": [
+                    {
+                        "name": "property",
+                        "in": "path",
+                        "description": "Property ID required to list the property owners.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert property ID number.",
+                                "value": "349"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show property owners."
+                    },
+                    "404": {
+                        "description": "No property owners found for this property."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/ics-links/list/{property}": {
+            "get": {
+                "tags": [
+                    "Property"
+                ],
+                "summary": "Lists the ics links.",
+                "operationId": "icsLinksList",
+                "parameters": [
+                    {
+                        "name": "property",
+                        "in": "path",
+                        "description": "Property ID required to list the property ics links.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert property ID number.",
+                                "value": "349"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show property ics links."
+                    },
+                    "404": {
+                        "description": "No property ics links found for this property."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/ibans/list/{property}": {
+            "get": {
+                "tags": [
+                    "Property"
+                ],
+                "summary": "Lists the property ibans.",
+                "operationId": "ibansList",
+                "parameters": [
+                    {
+                        "name": "property",
+                        "in": "path",
+                        "description": "Property ID required to list the property ibans.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert property ID number.",
+                                "value": "349"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show property ibans."
+                    },
+                    "404": {
+                        "description": "No property ibans found for this property."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/templates": {
             "get": {
                 "tags": [
                     "Template"
                 ],
-                "summary": "Display a listing of the resource.",
+                "summary": "Display a listing of the templates.",
                 "operationId": "templateAll",
                 "responses": {
                     "200": {
-                        "description": "Everything is fine"
+                        "description": "Show all templates info."
+                    },
+                    "404": {
+                        "description": "No template was found."
+                    },
+                    "default": {
+                        "description": "There was an error."
+                    }
+                }
+            }
+        },
+        "/v1/templates/{templates}": {
+            "get": {
+                "tags": [
+                    "Template"
+                ],
+                "summary": "Display the specified template.",
+                "operationId": "templateShow",
+                "parameters": [
+                    {
+                        "name": "templates",
+                        "in": "path",
+                        "description": "Template ID required to retrieve the data.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "examples": {
+                            "int": {
+                                "summary": "Insert template ID number.",
+                                "value": "3"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Show info of requested template"
+                    },
+                    "404": {
+                        "description": "The requested template wasn't found."
+                    },
+                    "default": {
+                        "description": "There was an error."
                     }
                 }
             }
@@ -138,7 +964,7 @@
                 "tags": [
                     "User property"
                 ],
-                "summary": "Display a listing of the resource.",
+                "summary": "Display a listing of the user property.",
                 "operationId": "userPropertyAll",
                 "responses": {
                     "200": {

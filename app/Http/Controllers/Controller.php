@@ -11,6 +11,7 @@ use Illuminate\Routing\Controller as BaseController;
  * @OA\Info(
  *     title="Rustical Travel API documentation",
  *     version="1.0.0",
+ *     description="Documentation to check and try API endpoints. Note: Some endpoints can give a timeout due to long responses, like /v1/ics-links (over 50.000 data allocated)",
  *     @OA\Contact(
  *         email="mariajose.santos@ebolution.com"
  *     ),

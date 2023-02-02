@@ -21,15 +21,30 @@ class PropertyController extends Controller
 {
     /**
      * @OA\Put(
-     *     path="/properties-ics-link",
+     *     path="/v1/properties/{property}",
      *     operationId="propertyUpdate",
      *     tags={"Property"},
-     *     summary="Update the specified resource in storage.",
-     *     @OA\Response(
-     *         response="200",
-     *         description="Everything is fine",
-     *
+     *     summary="Update the specified property in storage.",
+     *     @OA\Parameter(
+     *         description="Property ID required to update data in database.",
+     *         in="path",
+     *         name="property",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="349", summary="Insert property ID number.")
      *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Update property info."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Property to update not found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
      * )
      * Update the specified resource in storage.
      *
@@ -45,6 +60,32 @@ class PropertyController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/properties/{property}",
+     *     operationId="propertyShow",
+     *     tags={"Property"},
+     *     summary="Shows info of the specified property.",
+     *     @OA\Parameter(
+     *         description="Property ID required to retrieve the data.",
+     *         in="path",
+     *         name="property",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="349", summary="Insert property ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show property info."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="The property wasn't found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Display the specified resource.
      *
      * @param Property $property
@@ -60,6 +101,32 @@ class PropertyController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/contracts/list/{property}",
+     *     operationId="propertyContractList",
+     *     tags={"Property"},
+     *     summary="Lists the property contracts.",
+     *     @OA\Parameter(
+     *         description="Property ID required to list the contracts.",
+     *         in="path",
+     *         name="property",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="349", summary="Insert property ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show contract list of a property."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="No contract list found for this property."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Display the specified resource.
      *
      * @param Property $property
@@ -82,6 +149,32 @@ class PropertyController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/contracts/history/{property}",
+     *     operationId="propertyContractHistory",
+     *     tags={"Property"},
+     *     summary="Gets the property contracts history.",
+     *     @OA\Parameter(
+     *         description="Property ID required to list the contract history.",
+     *         in="path",
+     *         name="property",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="349", summary="Insert property ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show contract history of a property."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="No contract history found for this property."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Display the specified resource.
      *
      * @param Property $property
@@ -93,6 +186,32 @@ class PropertyController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/owners/list/{property}",
+     *     operationId="propertyOwnersList",
+     *     tags={"Property"},
+     *     summary="Lists the properties owners.",
+     *     @OA\Parameter(
+     *         description="Property ID required to list the property owners.",
+     *         in="path",
+     *         name="property",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="349", summary="Insert property ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show property owners."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="No property owners found for this property."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Display the specified resource.
      *
      * @param Property $property
@@ -104,6 +223,32 @@ class PropertyController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/ics-links/list/{property}",
+     *     operationId="icsLinksList",
+     *     tags={"Property"},
+     *     summary="Lists the ics links.",
+     *     @OA\Parameter(
+     *         description="Property ID required to list the property ics links.",
+     *         in="path",
+     *         name="property",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="349", summary="Insert property ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show property ics links."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="No property ics links found for this property."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Display the specified resource.
      *
      * @param Property $property
@@ -115,6 +260,32 @@ class PropertyController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/ibans/list/{property}",
+     *     operationId="ibansList",
+     *     tags={"Property"},
+     *     summary="Lists the property ibans.",
+     *     @OA\Parameter(
+     *         description="Property ID required to list the property ibans.",
+     *         in="path",
+     *         name="property",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="349", summary="Insert property ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show property ibans."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="No property ibans found for this property."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Display the specified resource.
      *
      * @param Property $property
