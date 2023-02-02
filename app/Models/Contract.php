@@ -106,7 +106,7 @@ class Contract extends Model
         'property.gc_check_in_out.checkInFrom' => '8. Hora de entrada y salida (check-in/check-out) -> Hora de entrada (check-in) desde',
         'property.gc_check_in_out.checkInTo' => '8. Hora de entrada y salida (check-in/check-out) -> Hora de entrada (check-in) hasta',
         'property.gc_check_in_out.checkOut' => '8. Hora de entrada y salida (check-in/check-out) -> Hora de salida (check-out)',
-        'property.gc_pet_policy' => '9. Política de mascotas'
+        'property.pets' => '9. Política de mascotas'
     ];
 
     protected $table = 'ohdi9_avz_contracts';
