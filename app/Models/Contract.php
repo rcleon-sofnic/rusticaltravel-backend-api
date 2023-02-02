@@ -164,6 +164,8 @@ class Contract extends Model
         // Copy property static fields to contract only if new contract in new contract system
         if ($contractDataLastYear = self::existsPreviousYear($contractData)) {
             $contractData = self::addLastYearInfoToRequest($contractData, $contractDataLastYear);
+            $propertyData = Property::loadByIdWithRelations($contractData['property_id']);
+            $contractData['property'] = $propertyData;
         } else {
             $propertyData = Property::loadByIdWithRelations($contractData['property_id']);
 
