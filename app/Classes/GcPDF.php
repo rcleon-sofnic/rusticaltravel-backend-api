@@ -546,7 +546,7 @@ class GcPDF
         $remove['{{#POLITICA_MASCOTAS_NO_ACEPTADAS}}'] = '';
         $remove['{{#POLITICA_MASCOTAS_SI_ACEPTADAS}}'] = '';
 
-        switch ($contract['property']['gc_pet_policy']) {  // 0 => NO acepta mascotas    1 => Si acepta mascotas       2 => Unknow
+        switch ($contract['property']['pets']) {  // 0 => NO acepta mascotas    1 => Si acepta mascotas       2 => Unknow
             case GcPetPolicy::NoAcepta:
                 $params['{{#POLITICA_MASCOTAS_NO_ACEPTADAS}}'] = '';
                 $params['{{/POLITICA_MASCOTAS_NO_ACEPTADAS}}'] = '';
