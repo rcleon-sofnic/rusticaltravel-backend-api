@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @category RusticalTravel
  * @package RusticalTravel/__MODULE__
@@ -6,6 +7,7 @@
  * @copyright 2022 Rustical Travel
  * @license https://www.rusticaltravel.com/ Proprietary
  */
+
 use App\Http\Controllers\Api\V1\AuthCookieNameController;
 use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\ContractHistoryController;
@@ -34,7 +36,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::prefix('v1')->group(function () {
-    Route::middleware('tokenAuth')->group(function() {
+    Route::middleware('tokenAuth')->group(function () {
         Route::get('contracts', [ContractController::class, 'index']);
         Route::get('contracts/{contract}', [ContractController::class, 'show']); //Devuelve la información de un contrato por su id
         Route::post('contracts', [ContractController::class, 'store']);
@@ -74,5 +76,13 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('auth-cookie-name', [AuthCookieNameController::class, 'get']);
-
 });
+Route::apiResource('auth-cookie-name', AuthCookieNameController::class);
+Route::apiResource('contract', ContractController::class);
+Route::apiResource('contract-history', ContractHistoryController::class);
+Route::apiResource('phrase', PhraseController::class);
+Route::apiResource('properties-ics-link', PropertiesIcsLinkController::class);
+Route::apiResource('property', PropertyController::class);
+Route::apiResource('template', TemplateController::class);
+Route::apiResource('user-property', UserPropertyController::class);
+Route::apiResource('iban', IbanController::class);

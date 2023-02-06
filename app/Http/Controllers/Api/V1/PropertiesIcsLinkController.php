@@ -11,6 +11,24 @@ use Illuminate\Http\JsonResponse;
 class PropertiesIcsLinkController extends Controller
 {
     /**
+     * @OA\Get(
+     *     path="/v1/ics-links",
+     *     operationId="propertiesIcsLinkAll",
+     *     tags={"Properties Ics Link"},
+     *     summary="Display a listing of the properties ics.",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show all properties ics links."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="No properties ics links list found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Display a listing of the resource.
      *
      * @return PropertiesIcsLinkResource
@@ -34,6 +52,32 @@ class PropertiesIcsLinkController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/ics-links/{propertiesIcsLink}",
+     *     operationId="propertiesIcsLinkShow",
+     *     tags={"Properties Ics Link"},
+     *     summary="Display the specified ics link iban.",
+     *     @OA\Parameter(
+     *         description="Property ID required to show the ics-link's iban.",
+     *         in="path",
+     *         name="propertiesIcsLink",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="14", summary="Insert ics link ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show ics link iban."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="No ics link iban found for this property."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Display the specified resource.
      *
      * @param PropertiesIcsLink $propertiesIcsLink

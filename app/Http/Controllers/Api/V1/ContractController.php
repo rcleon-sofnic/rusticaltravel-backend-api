@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @category RusticalTravel
  * @package RusticalTravel/__MODULE__
@@ -27,8 +28,26 @@ use Illuminate\Support\Facades\DB;
 
 class ContractController extends Controller
 {
-
     /**
+     * @OA\Get(
+     *     path="/v1/contracts",
+     *     operationId="contractAll",
+     *     tags={"Contracts"},
+     *     summary="Display a listing of contracts",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show a listing of all contracts"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="The requested contract list wasn't found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
+     *
      * Display a listing of the resource.
      *
      * @return ContractResource
@@ -41,6 +60,20 @@ class ContractController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/contracts",
+     *     operationId="contractStore",
+     *     tags={"Contracts"},
+     *     summary="Store a newly created contract",
+     *     security={
+     *       {"api_key": {}},
+     *     },
+     *     @OA\Response(
+     *         response="200",
+     *         description="Everything is fine",
+     *     ),
+     * )
+     *
      * Store a newly created resource in storage.
      *
      * @param ContractRequest $request
@@ -60,6 +93,33 @@ class ContractController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/contracts/{contract}",
+     *     operationId="contractShow",
+     *     tags={"Contracts"},
+     *     summary="Display a contract",
+     *     @OA\Parameter(
+     *         description="Contract ID required to retrieve the data.",
+     *         in="path",
+     *         name="contract",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="3", summary="Insert contract ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show info of requested contract"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="The requested contract wasn't found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
+     *
      * Display the specified resource.
      *
      * @param Contract $contract
@@ -73,6 +133,33 @@ class ContractController extends Controller
     }
 
     /**
+     * @OA\Put(
+     *     path="/v1/contracts/{contract}",
+     *     operationId="contractUpdate",
+     *     tags={"Contracts"},
+     *     summary="Update a contract",
+     *     @OA\Parameter(
+     *         description="Contract ID required to update the contract.",
+     *         in="path",
+     *         name="contract",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="3", summary="Insert contract ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Updates info of requested contract"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="The requested contract wasn't found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
+     *
      * Update the specified resource in storage.
      *
      * @param ContractRequest $request
@@ -97,7 +184,7 @@ class ContractController extends Controller
             }
             if (isset($request['property']['ics_links'])) {
                 $ics_links_old = array_column($prop->icsLinks->toArray(), 'id', 'id');
-                foreach ($request['property']['ics_links'] as $ics_link){
+                foreach ($request['property']['ics_links'] as $ics_link) {
                     if (isset($ics_link['id'])) {
                         if ($ics = PropertiesIcsLink::find($ics_link['id'])) {
                             $ics->update($ics_link);
@@ -127,7 +214,27 @@ class ContractController extends Controller
 
         return (new ContractResource($contract->load('property')));
     }
-
+    /**
+     * @OA\Put(
+     *     path="/v1/contracts/publish/{contract}/{publish}",
+     *     operationId="contractPublish",
+     *     tags={"Contracts"},
+     *     summary="Publish or Unpublish a contract",
+     *     security={
+     *       {"api_key": {}},
+     *     },
+     *     @OA\Response(
+     *         response="200",
+     *         description="Everything is fine",
+     *
+     *     ),
+     * )
+     *
+     * Update the specified resource in storage.
+     *
+     * @param Contract $contract
+     * @return ContractResource
+     */
     public function publishUnpublish(Contract $contract, string $publish)
     {
         $contract->published = $publish;
@@ -136,14 +243,41 @@ class ContractController extends Controller
         // Update price published in Joomla
         $query = "
             UPDATE ohdi9_avz_properties_precios_info_anexo
-            SET published = ".$publish. "
-            WHERE idpropiedad= ".$contract->property_id . " AND year = ". $contract->year;
+            SET published = " . $publish . "
+            WHERE idpropiedad= " . $contract->property_id . " AND year = " . $contract->year;
         DB::statement($query);
 
         return new ContractResource($contract->load('property'));
     }
 
     /**
+     * @OA\Delete(
+     *     path="/v1/contracts/{contract}",
+     *     operationId="contractDelete",
+     *     tags={"Contracts"},
+     *     summary="Deletes a contract",
+     *     @OA\Parameter(
+     *         description="Contract ID required to delte the contract.",
+     *         in="path",
+     *         name="contract",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="1", summary="Insert contract ID number.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Deletes info of requested contract"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="The requested contract wasn't found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
+     *
      * Remove the specified resource from storage.
      *
      * @param Contract $contract
@@ -158,6 +292,19 @@ class ContractController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/contracts/pdf/{contract}/{type}",
+     *     operationId="pdfShow",
+     *     tags={"Contracts"},
+     *     summary="List a PDF",
+     *     security={
+     *       {"api_key": {}},
+     *     },
+     *     @OA\Response(
+     *         response="200",
+     *         description="Everything is fine",
+     *     ),
+     * )
      * Create contract PDF.
      *
      * @param Contract $contract
@@ -172,6 +319,40 @@ class ContractController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *     path="/v1/contracts/send/{contract}/{type}",
+     *     operationId="pdfSend",
+     *     tags={"Contracts"},
+     *     summary="Send a contract PDF",
+     *     @OA\Parameter(
+     *         description="Contract ID required to send the pdf.",
+     *         in="path",
+     *         name="contract",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="3", summary="Insert contract ID number.")
+     *     ),
+     *     @OA\Parameter(
+     *         description="Pdf type required to send the pdf.",
+     *         in="path",
+     *         name="type",
+     *         required=true,
+     *         @OA\Schema(type="string",enum={"initial", "draft", "renovation", "resend", "modification"}),
+     *         @OA\Examples(example="string", value="enum", summary="Insert PDF type.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Sends the requested contract pdf"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="The email couldn't be sent."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Send contract PDF.
      *
      * @param Contract $contract
@@ -226,7 +407,6 @@ class ContractController extends Controller
             $contract->state = Contract::STATE_PENDING;
             $contract->status = Contract::STATUS_SENT;
             $contract->save();
-
         }
         if ($type == Contract::TYPE_RENOVATION) {
             $contract->state = Contract::STATE_SIGNED;
@@ -261,6 +441,40 @@ class ContractController extends Controller
     }
 
     /**
+     * @OA\Post(
+     *     path="/v1/contracts/email/{contract}/{type}",
+     *     operationId="pdfSendEmail",
+     *     tags={"Contracts"},
+     *     summary="Send a contract PDF by email",
+     *     @OA\Parameter(
+     *         description="Contract ID required to send the pdf via email.",
+     *         in="path",
+     *         name="contract",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         @OA\Examples(example="int", value="3", summary="Insert contract ID number.")
+     *     ),
+     *     @OA\Parameter(
+     *         description="Pdf type required to send the pdf via email.",
+     *         in="path",
+     *         name="type",
+     *         required=true,
+     *         @OA\Schema(type="string",enum={"initial", "draft", "renovation", "resend", "modification"}),
+     *         @OA\Examples(example="string", value="enum", summary="Insert PDF type.")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Sends the requested contract pdf"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="The email couldn't be sent."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )    
      * Send contract PDF.
      *
      * @param Request $request

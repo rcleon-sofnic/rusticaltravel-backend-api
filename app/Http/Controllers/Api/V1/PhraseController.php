@@ -10,6 +10,24 @@ use App\Models\Phrase;
 class PhraseController extends Controller
 {
     /**
+     * @OA\Get(
+     *     path="/v1/phrases",
+     *     operationId="phraseAll",
+     *     tags={"Phrases"},
+     *     summary="Display a listing of the phrases.",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Show all the phrases."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="No phrases found."
+     *     ),
+     *     @OA\Response(
+     *         response="default",
+     *         description="There was an error."
+     *     )
+     * )
      * Display a listing of the resource.
      *
      * @return PhraseResource
