@@ -608,11 +608,11 @@ class GcPDF
 
     private function getHtmlParte10($contract)
     {
-        $params['{{OPCION_ALTERNATIVA_SELECCIONADA}}'] = '';
         $remove['{{#SIN_CLAUSULAS_ESPECIALES_SELECCIONADAS}}'] = '';
         $remove['{{#PRELIAISON_SELECCIONADO}}'] = '';
         $remove['{{#AUTO_CHECKIN_SELECCIONADO}}'] = '';
         $remove['{{#LEAD_SELECCIONADO}}'] = '';
+        $remove['{{#OPCION_ALTERNATIVA_SELECCIONADA}}'] = '';
         $hasSpecialClauses = false;
 
         if (isset($contract['property']['gc_special_clauses']) && $contract['property']['gc_special_clauses']['preliaison']) {
@@ -640,7 +640,10 @@ class GcPDF
                     $desc .= $description[App::getLocale()] . '<br>';
                 }
             }
-            $params['{{OPCION_ALTERNATIVA_SELECCIONADA}}'] = $desc;
+            $params['{{#OPCION_ALTERNATIVA_SELECCIONADA}}'] = '';
+            $params['{{/OPCION_ALTERNATIVA_SELECCIONADA}}'] = '';
+            $params['{{TEXTO_OPCION_ALTERNATIVA}}'] = $desc;
+            unset($remove['{{#OPCION_ALTERNATIVA_SELECCIONADA}}']);
             $hasSpecialClauses = true;
         }
         if (!$hasSpecialClauses) {
