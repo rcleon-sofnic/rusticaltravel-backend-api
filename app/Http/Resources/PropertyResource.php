@@ -84,13 +84,12 @@ class PropertyResource extends JsonResource
 
             foreach ($propertyData['nightrestriction'] as $nightRestriction){
                 $year = $nightRestriction['year'];
-                $textoGaps = 'No gaps allowed';
-                if ($nightRestriction['mode'] != 'MAX') {
-                    $textoGaps = 'Gaps allowed';
-                    if($nightRestriction['gaps'] > 0 && $nightRestriction['gaps'] <= 6) {
-                        $textoGaps = $nightRestriction['gaps'].' day gap';
-                    }
-                }
+                $textoGaps =
+                    $nightRestriction['gaps'] == 0 ?
+                        'No gaps allowed' :
+                        (($nightRestriction['gaps'] == 7) ?
+                            'Gaps allowed' :
+                            $nightRestriction['gaps'] . ' day allowed');
                 $nightRestrictionParsed = [
                     'night_restriction' => $nightrestrictionNewModes[$nightRestriction['mode']],
                     'range_of_dates' =>

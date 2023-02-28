@@ -465,7 +465,7 @@ class Property extends Model
     public static function parsePropertyRawData($propertyData)
     {
         $propertyData['price'] = self::getPriceParsedData($propertyData);
-        $propertyData['nightrestriction'] = self::getNightRestrictionsParsedData($propertyData);
+        $propertyData['nightrestriction'] = PropertyResource::getNightRestrictionsParsedData($propertyData);
 
         return $propertyData;
     }
@@ -507,48 +507,6 @@ class Property extends Model
         }
 
         return $prices;
-    }
-
-    /**
-     * @param $propertyData
-     * @return array
-     */
-    public static function getNightRestrictionsParsedData($propertyData): array
-    {
-        // NightRestriction
-        $nightRestrictions = [];
-        if (isset($propertyData['nightrestriction'])){
-            $nightrestrictionNewModes = [
-                'MAX' => '7 nigths or multiple (MAX)',
-                'MID' => '7 nigths minimum (MID)',
-                'LOW' => '4 nigths minimum (LOW)'
-            ];
-
-            foreach ($propertyData['nightrestriction'] as $nightRestriction){
-                $year = $nightRestriction['year'];
-                $textoGaps =
-                    $nightRestriction['gaps'] == 0 ?
-                        'No gaps allowed' :
-                        (($nightRestriction['gaps'] == 7) ?
-                            'Gaps allowed' :
-                            $nightRestriction['gaps'] . ' day allowed');
-
-                $nightRestrictionParsed = [
-                    'night_restriction' => $nightrestrictionNewModes[$nightRestriction['mode']],
-                    'range_of_dates' =>
-                        date("l, d-m-Y", strtotime($nightRestriction['fecha_ini'])) . ' - ' .
-                        date("l, d-m-Y", strtotime($nightRestriction['fecha_fin'])),
-                    'gaps' => $textoGaps,
-                    'special' => $nightRestriction['special'],
-                    'fecha_ini' => $nightRestriction['fecha_ini'],
-                    'fecha_fin' => $nightRestriction['fecha_fin'],
-                    'mode' => $nightRestriction['mode']
-                ];
-                $nightRestrictions[$year][] = $nightRestrictionParsed;
-            }
-        }
-
-        return $nightRestrictions;
     }
 
     /**
