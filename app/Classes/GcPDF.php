@@ -356,12 +356,22 @@ class GcPDF
         }
 
         if (isset($contract['mandatory_additional_costs']) && $contract['mandatory_additional_costs']['hasAdditionalCost']) {
-            $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = $this->getHtmlAditionalCosts($contract);
+            if ($contract['mandatory_additional_costs']['hasMandatoryCosts']) {
+                $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = $this->getHtmlMandatoryCosts($contract);
+            }
+            if ($contract['mandatory_additional_costs']['hasOptionalCosts']) {
+                $params['{{CUSTOMER_OPTIONAL_COSTS}}'] = $this->getHtmlOptionalCosts($contract);
+                $params['{{#CUSTOMER_OPTIONAL_COSTS_COMUNICATION}}'] = '';
+                $params['{{/CUSTOMER_OPTIONAL_COSTS_COMUNICATION}}'] = '';
+            } else {
+                $remove['{{#CUSTOMER_OPTIONAL_COSTS_COMUNICATION}}'] = '';
+            }
             $remove['{{#CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
         } else {
             $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = '';
             $params['{{#CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
             $params['{{/CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
+            $remove['{{#CUSTOMER_OPTIONAL_COSTS_COMUNICATION}}'] = '';
         }
 
         return $this->getTemplate(Template::PDF_templates[4], $params, $remove);
@@ -868,7 +878,7 @@ class GcPDF
                     ($comisionable?'<th width="'.$width.'%">'.__('Applied commission').'</th>':'').'</tr>';
     }
 
-    private function getHtmlAditionalCosts($contract)
+    private function getHtmlMandatoryCosts($contract)
     {
         $html = '<ul>';
         if (isset($contract['mandatory_additional_costs']['mandatoryServices'])) {
@@ -881,6 +891,13 @@ class GcPDF
                 $html .= '<li>' . $equipment[App::getLocale()] . '</li>';
             }
         }
+        $html .= '</ul>';
+        return $html;
+    }
+
+    private function getHtmlOptionalCosts($contract)
+    {
+        $html = '<ul>';
         if (isset($contract['mandatory_additional_costs']['optionalServices'])) {
             foreach ($contract['mandatory_additional_costs']['optionalServices'] as $service) {
                 $html .= '<li>' . $service[App::getLocale()] . '</li>';
