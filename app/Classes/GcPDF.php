@@ -356,17 +356,26 @@ class GcPDF
         }
 
         if (isset($contract['mandatory_additional_costs']) && $contract['mandatory_additional_costs']['hasAdditionalCost']) {
-            if ($contract['mandatory_additional_costs']['hasMandatoryCosts']) {
+
+            if (isset($contract['mandatory_additional_costs']['hasMandatoryCosts']) &&
+                $contract['mandatory_additional_costs']['hasMandatoryCosts']) {
                 $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = $this->getHtmlMandatoryCosts($contract);
+                $remove['{{#CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
+            } else {
+                $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = '';
+                $params['{{#CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
+                $params['{{/CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
             }
-            if ($contract['mandatory_additional_costs']['hasOptionalCosts']) {
+
+            if (isset($contract['mandatory_additional_costs']['hasOptionalCosts']) &&
+                $contract['mandatory_additional_costs']['hasOptionalCosts']) {
                 $params['{{CUSTOMER_OPTIONAL_COSTS}}'] = $this->getHtmlOptionalCosts($contract);
                 $params['{{#CUSTOMER_OPTIONAL_COSTS_COMUNICATION}}'] = '';
                 $params['{{/CUSTOMER_OPTIONAL_COSTS_COMUNICATION}}'] = '';
             } else {
                 $remove['{{#CUSTOMER_OPTIONAL_COSTS_COMUNICATION}}'] = '';
             }
-            $remove['{{#CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
+
         } else {
             $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = '';
             $params['{{#CUSTOMER_NO_ADITIONAL_COSTS_COMUNICATION}}'] = '';
