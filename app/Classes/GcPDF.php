@@ -356,10 +356,12 @@ class GcPDF
         }
 
         if (isset($contract['mandatory_additional_costs']) && $contract['mandatory_additional_costs']['hasAdditionalCost']) {
-            if ($contract['mandatory_additional_costs']['hasMandatoryCosts']) {
+            if (isset($contract['mandatory_additional_costs']['hasMandatoryCosts']) &&
+                $contract['mandatory_additional_costs']['hasMandatoryCosts']) {
                 $params['{{CUSTOMER_ADITIONAL_COSTS}}'] = $this->getHtmlMandatoryCosts($contract);
             }
-            if ($contract['mandatory_additional_costs']['hasOptionalCosts']) {
+            if (isset($contract['mandatory_additional_costs']['hasOptionalCosts']) &&
+                $contract['mandatory_additional_costs']['hasOptionalCosts']) {
                 $params['{{CUSTOMER_OPTIONAL_COSTS}}'] = $this->getHtmlOptionalCosts($contract);
                 $params['{{#CUSTOMER_OPTIONAL_COSTS_COMUNICATION}}'] = '';
                 $params['{{/CUSTOMER_OPTIONAL_COSTS_COMUNICATION}}'] = '';
