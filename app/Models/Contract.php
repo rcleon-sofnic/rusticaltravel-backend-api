@@ -225,6 +225,7 @@ class Contract extends Model
             case self::STATE_PENDING.'-'.self::STATUS_SENT:
                 // RT request to delete resend button
                 //$buttons[] = ['label' => 'resend', 'url' => 'contracts/send/'.$contractData['id'].'/resend'];
+                $buttons[] = ['label' => 'initial', 'url' => 'contracts/send/'.$contractData['id'].'/initial'];
                 $buttons[] = ['label' => 'pdf', 'url' => 'contracts/pdf/'.$contractData['id'].'/initial'];
                 break;
             case self::STATE_SIGNED.'-'.self::STATUS_FINAL:
