@@ -199,7 +199,7 @@ class Contract extends Model
         if (!isset($contractData['id'])) {
             return $buttons;
         }
-        $existPreviousYearContract = self::existsPreviousYear($contractData);
+        $existPreviousYearContract = self::existsPreviousYear($contractData) && self::signedPreviousYear($contractData);
         switch ($contractData['state'].'-'.$contractData['status']) {
             case self::STATE_RENOVATION . '-' . self::STATUS_PENDING:
             case self::STATE_NEW.'-'.self::STATUS_PENDING:
@@ -246,7 +246,7 @@ class Contract extends Model
     public static function calculateNewStateStatus($contractData): array
     {
         $contractData['status'] = self::STATUS_PENDING;
-        if (self::existsPreviousYear($contractData)){
+        if (self::existsPreviousYear($contractData) && self::signedPreviousYear($contractData)){
             $contractData['state'] = self::STATE_RENOVATION;
             $requiredFieldRemaining = self::requiredFields($contractData);
             if (count($requiredFieldRemaining) == 0) {
@@ -320,6 +320,20 @@ class Contract extends Model
         $result  = Contract::where('property_id', $contractData['property_id'])
                         ->where('year', ($contractData['year']-1))
                         ->first();
+
+        return $result ?: false;
+    }
+
+    /**
+     * @param $contractData
+     * @return int
+     */
+    public static function signedPreviousYear($contractData)
+    {
+        $result  = Contract::where('property_id', $contractData['property_id'])
+            ->where('year', ($contractData['year']-1))
+            ->where('state', 'signed')
+            ->first();
 
         return $result ?: false;
     }
