@@ -408,7 +408,7 @@ class ContractController extends Controller
             $contract->status = Contract::STATUS_SENT;
             $contract->save();
         }
-        if ($type == Contract::TYPE_RENOVATION) {
+        if ($type == Contract::TYPE_RENOVATION || $type == Contract::TYPE_MODIFICATION) {
             $contract->state = Contract::STATE_SIGNED;
             $contract->status = Contract::STATUS_FINAL;
             $contract->save();
@@ -474,7 +474,7 @@ class ContractController extends Controller
      *         response="default",
      *         description="There was an error."
      *     )
-     * )    
+     * )
      * Send contract PDF.
      *
      * @param Request $request
