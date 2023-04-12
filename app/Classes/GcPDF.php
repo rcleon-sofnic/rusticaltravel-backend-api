@@ -445,13 +445,16 @@ class GcPDF
     {
         $remove['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
 
-        if (is_numeric($contract['property']['anticipo_cantidad']) && $contract['property']['anticipo_cantidad'] > 0) {
+        if ($contract['property']['anticipo'] &&
+            is_numeric($contract['property']['anticipo_cantidad']) &&
+            $contract['property']['anticipo_cantidad'] > 0) {
             $params['{{PORCENTAJE_PAGO_ANTICIPO}}'] = $contract['property']['anticipo_cantidad'];
             $params['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
             $params['{{/PAGO_PROPIETARIO_CON_ANTICIPO}}'] = '';
             unset($remove['{{#PAGO_PROPIETARIO_CON_ANTICIPO}}']);
         }
-        if (is_numeric($contract['property']['dias_pago']) && $contract['property']['dias_pago'] > 0) {
+        if (is_numeric($contract['property']['dias_pago']) &&
+            $contract['property']['dias_pago'] > 0) {
             $params['{{FECHA_PAGO_ANTICIPO_NUMERO_DIAS}}'] = $contract['property']['dias_pago'];
             $params['{{#FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
             $params['{{/FECHA_PAGO_ANTICIPADA_INFORMADA}}'] = '';
