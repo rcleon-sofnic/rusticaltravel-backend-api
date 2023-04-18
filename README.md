@@ -17,6 +17,8 @@ alias sail='[ -f sail ] && bash sail || bash vendor/bin/sail'
 * sail up -d
 * sail stop
 
+IMPORTANT!!! The db container has been removed from this project. You must lunch the Rustical Joomla docker to access to the shared db.
+
 More info:
 https://laravel.com/docs/9.x/sail
 
