@@ -18,6 +18,7 @@ return new class extends Migration
             (
                 `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
                 `tipo`        VARCHAR(50) NOT NULL,
+                `title`       VARCHAR(150) NOT NULL,
                 `active`      TINYINT NOT NULL DEFAULT 1,
                 `created_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 `updated_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -29,15 +30,15 @@ return new class extends Migration
             WHERE id BETWEEN 1 AND 9;
         ");
         DB::statement("
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`) VALUES (1, 'bookingnotes');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`) VALUES (2, 'arrivalinfo');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`) VALUES (3, 'changeoverdays');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`) VALUES (4, 'nightrestrictionsdates');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`) VALUES (5, 'nightrestrictions');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`) VALUES (6, 'notasfijasvisibles');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`) VALUES (7, 'accomodationoptions');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`) VALUES (8, 'liaison_instructions_destination');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`) VALUES (9, 'liaison_instructions_what_to_do');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (1, 'bookingnotes', 'Booking Notes');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (2, 'arrivalinfo', 'Changeover Days');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (3, 'changeoverdays', 'Arrival Info');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (4, 'nightrestrictionsdates', 'Night Restrictions Dates Warnings');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (5, 'nightrestrictions', 'Night Restrictions');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (6, 'notasfijasvisibles', 'Notas fijas visibles');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (7, 'accomodationoptions', 'Accommodation options');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (8, 'liaison_instructions_destination', 'Instructions on your way');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (9, 'liaison_instructions_what_to_do', 'Instructions at destination');
         ");
 
         try {
