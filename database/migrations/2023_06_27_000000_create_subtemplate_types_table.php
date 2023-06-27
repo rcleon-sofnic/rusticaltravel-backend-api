@@ -31,14 +31,14 @@ return new class extends Migration
         ");
         DB::statement("
             INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (1, 'bookingnotes', 'Booking Notes');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (2, 'arrivalinfo', 'Changeover Days');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (3, 'changeoverdays', 'Arrival Info');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (2, 'changeoverdays', 'Changeover Days');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (3, 'arrivalinfo', 'Arrival Info');
             INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (4, 'nightrestrictionsdates', 'Night Restrictions Dates Warnings');
             INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (5, 'nightrestrictions', 'Night Restrictions');
             INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (6, 'notasfijasvisibles', 'Notas fijas visibles');
             INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (7, 'accomodationoptions', 'Accommodation options');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (8, 'liaison_instructions_destination', 'Instructions on your way');
-            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (9, 'liaison_instructions_what_to_do', 'Instructions at destination');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (8, 'liaison_instructions_what_to_do', 'Instructions on your way');
+            INSERT INTO `ohdi9_avz_subtemplate_types` (`id`, `tipo`, `title`) VALUES (9, 'liaison_instructions_destination', 'Instructions at destination');
         ");
 
         try {
