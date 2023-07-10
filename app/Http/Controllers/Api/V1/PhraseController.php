@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PhraseRequest;
 use App\Http\Resources\PhraseResource;
 use App\Models\Phrase;
+use Illuminate\Http\Request;
 
 class PhraseController extends Controller
 {
@@ -32,8 +33,11 @@ class PhraseController extends Controller
      *
      * @return PhraseResource
      */
-    public function index()
+    public function index(Request $request)
     {
+        if ($request->has('tipo')) {
+            return new PhraseResource(Phrase::where('tipo', $request->input('tipo'))->get()->sortBy('ordering')); //
+        }
         return new PhraseResource(Phrase::all()->sortBy('ordering'));
     }
 

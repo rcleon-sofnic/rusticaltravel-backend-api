@@ -754,8 +754,11 @@ class GcPDF
                 $params['{{EDAD_MINIMA_ACEPTACION_NINOS}}'] = $restrictions['childrenMinAge'];
                 unset($remove['{{#RESTRICCIONES|CHILDREN_ALLOWANCE}}']);
             }
+            $params['{{RESTRICCIONES|OTHER_PEOPLE}}'] = '';
             if ($restrictions['others'] == 1) {
-                $params['{{RESTRICCIONES|OTHER_PEOPLE}}'] = $restrictions['othersText'][app::getLocale()];
+                foreach ($restrictions['othersText'] as $restriction) {
+                    $params['{{RESTRICCIONES|OTHER_PEOPLE}}'] .= $restriction[app::getLocale()].'<br>';
+                }
             }
         }
         return ['params' => $params, 'remove' => $remove];
@@ -804,7 +807,9 @@ class GcPDF
 
         $params['{{RESTRICCIONES|OTHER_POOL}}'] = '';
         if ($restrictions['others']) {
-            $params['{{RESTRICCIONES|OTHER_POOL}}'] = $restrictions['othersText'][App::getLocale()];
+            foreach ($restrictions['othersText'] as $restriction) {
+                $params['{{RESTRICCIONES|OTHER_POOL}}'] .= $restriction[app::getLocale()].'<br>';
+            }
         }
 
         return ['params' => $params, 'remove' => $remove];
