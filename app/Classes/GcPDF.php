@@ -331,6 +331,7 @@ class GcPDF
         } else {
             $params['{{#ACCOMMODATION_OPTIONS_NO_INFORMADO}}'] = '';
             $params['{{/ACCOMMODATION_OPTIONS_NO_INFORMADO}}'] = '';
+            $params['{{ACCOMMODATION_OPTIONS}}'] = '';
         }
 
         $remove['{{#SHORT_BOOKINGS_COMUNICATION}}'] = '';
