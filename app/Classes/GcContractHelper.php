@@ -105,8 +105,6 @@ class GcContractHelper
      */
     public static function hasPropertyAccommodationOption(int $idPropiedad, $year)
     {
-        $fechaIni = $year."-01-01 00:00:00";
-        $fechaFin = $year."-12-31 00:00:00";
         $query = "
             SELECT count(*) as count
             FROM precios
@@ -118,6 +116,6 @@ class GcContractHelper
             die;
         }
 
-        return $res[0]->count > 0;
+        return $res[0]->count > 1;
     }
 }

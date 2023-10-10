@@ -245,7 +245,7 @@ class Contract extends Model
      */
     public static function calculateNewStateStatus($contractData): array
     {
-        logger($contractData['id']. ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        logger(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
         $contractData['status'] = self::STATUS_PENDING;
         if (self::existsPreviousYear($contractData) && self::signedPreviousYear($contractData)){
             $contractData['state'] = self::STATE_RENOVATION;
@@ -257,7 +257,7 @@ class Contract extends Model
                 $contractData['status'] = self::STATUS_DRAFT;
             }
         }
-        logger($contractData['id']. ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        logger(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
         return $contractData;
     }
 
@@ -270,7 +270,7 @@ class Contract extends Model
      */
     public static function updateStateStatus($contractData, bool &$hasChanged): array
     {
-        logger($contractData['id']. ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        logger(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
         $arrAutoUpdateStatus = ['new', 'renovation'];
         if (in_array($contractData['state'], $arrAutoUpdateStatus)) {
             $requiredFieldRemaining = self::requiredFields($contractData);
@@ -284,7 +284,7 @@ class Contract extends Model
             }
             $hasChanged = true;
         }
-        logger($contractData['id']. ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        logger(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
         return $contractData;
     }
 

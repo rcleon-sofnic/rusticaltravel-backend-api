@@ -300,6 +300,7 @@ class GcPDF
         $year = $contract['year'];
         $params['{{PROPERTY_NAME}}'] = $contract['property']['name'];
         $description_field = 'descripcion'.(App::isLocale('es') ? '_lnges' : '');
+        $has_acommodation_options = $contract['show_accommodation_option'];
         $acommodation_options_field = 'accommodation_options'.(App::isLocale('es') ? '_lnges' : '');
 
         $params['{{WEEK_PRICES_TABLES}}'] = '';
@@ -307,7 +308,7 @@ class GcPDF
             $prices_year = $contract['property']['price'][$year]??null;
         }
         if (isset($prices_year)) {
-            $params['{{WEEK_PRICES_TABLES}}'] = $this->getWeekPricesTables($prices_year);
+            $params['{{WEEK_PRICES_TABLES}}'] = $this->getWeekPricesTables($prices_year, $has_acommodation_options);
             if ($prices_year['com1']) {
                 $params['{{#PRECIOS_COMISIONABLES}}'] = '';
                 $params['{{/PRECIOS_COMISIONABLES}}'] = '';
@@ -325,11 +326,12 @@ class GcPDF
         }
 
         $params['{{ACCOMMODATION_OPTIONS}}'] = $contract[$acommodation_options_field];
-        if ($contract[$acommodation_options_field]) {
+        if ($has_acommodation_options && $contract[$acommodation_options_field]) {
             $remove['{{#ACCOMMODATION_OPTIONS_NO_INFORMADO}}'] = '';
         } else {
             $params['{{#ACCOMMODATION_OPTIONS_NO_INFORMADO}}'] = '';
             $params['{{/ACCOMMODATION_OPTIONS_NO_INFORMADO}}'] = '';
+            $params['{{ACCOMMODATION_OPTIONS}}'] = '';
         }
 
         $remove['{{#SHORT_BOOKINGS_COMUNICATION}}'] = '';
@@ -861,12 +863,15 @@ class GcPDF
         return '<tr><td>'.$di.'</td><td>'.$df.'</td><td>'.$pp.' €</td></tr>';
     }
 
-    private function getWeekPricesTables($prices_for_year) {
+    private function getWeekPricesTables($prices_for_year, $has_accommodation_option) {
         $html = '';
         $comisionable = $prices_for_year['com1'];
         $com_value = $prices_for_year['com1_cantidad'];
         foreach ($prices_for_year['prices_for_people'] as $num => $prices) {
-            $txt = $prices[0]['texto_personas'.(App::isLocale('es')?'_lnges':'')].'';
+            $txt = '';
+            if ($has_accommodation_option) {
+                $txt = $prices[0]['texto_personas'.(App::isLocale('es')?'_lnges':'')].'';
+            }
             $html .= ($txt!=''?'<p>'.$txt.'</p>':($num>0?'<p>'.$num.' '.__('guests').'</p>':''));
             $html .= '<table style="page-break-inside:avoid">';
             $html .= $this->getWeekPricesTableHeader($comisionable);
