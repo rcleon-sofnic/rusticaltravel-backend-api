@@ -246,7 +246,9 @@ class Contract extends Model
      */
     public static function calculateNewStateStatus($contractData): array
     {
-        Log::channel('status_log')->info(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        Log::channel('status_log')->info(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.
+            ' - state: '.$contractData['state'].' - status: '.$contractData['status'].
+            ' - $contractData', [$contractData]);
         $contractData['status'] = self::STATUS_PENDING;
         if (self::existsPreviousYear($contractData) && self::signedPreviousYear($contractData)){
             $contractData['state'] = self::STATE_RENOVATION;
@@ -258,7 +260,9 @@ class Contract extends Model
                 $contractData['status'] = self::STATUS_DRAFT;
             }
         }
-        Log::channel('status_log')->info(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        Log::channel('status_log')->info(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.
+            ' - state: '.$contractData['state'].' - status: '.$contractData['status'].
+            ' - $contractData', [$contractData]);
         return $contractData;
     }
 
@@ -271,7 +275,9 @@ class Contract extends Model
      */
     public static function updateStateStatus($contractData, bool &$hasChanged): array
     {
-        Log::channel('status_log')->info(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        Log::channel('status_log')->info(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.
+            ' - state: '.$contractData['state'].' - status: '.$contractData['status'].
+            ' - $contractData', [$contractData]);
         $arrAutoUpdateStatus = ['new', 'renovation'];
         if (in_array($contractData['state'], $arrAutoUpdateStatus)) {
             $requiredFieldRemaining = self::requiredFields($contractData);
@@ -286,7 +292,9 @@ class Contract extends Model
             $hasChanged = true;
         }
         if ($hasChanged) {
-            Log::channel('status_log')->info(($contractData['id'] ?? 'NEW') . ' - ' . __METHOD__ . ' - line ' . __LINE__ . ' - $contractData', [$contractData]);
+            Log::channel('status_log')->info(($contractData['id'] ?? 'NEW') . ' - ' . __METHOD__ . ' - line ' . __LINE__ .
+                ' - state: '.$contractData['state'].' - status: '.$contractData['status'].
+                ' - $contractData', [$contractData]);
         }
         return $contractData;
     }
