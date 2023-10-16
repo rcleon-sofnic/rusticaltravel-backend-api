@@ -117,6 +117,11 @@ return [
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
+        'status_log' => [
+            'driver' => 'daily', // You can choose the driver that fits your needs.
+            'path' => storage_path('logs/status.log'), // Specify the log file location.
+            'level' => 'info', // Set the desired log level (info, debug, error, etc.).
+        ],
     ],
 
 ];
