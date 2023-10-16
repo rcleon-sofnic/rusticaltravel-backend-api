@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Connection ;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Class Contract
@@ -245,7 +246,7 @@ class Contract extends Model
      */
     public static function calculateNewStateStatus($contractData): array
     {
-        logger(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        Log::channel('status_log')->info(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
         $contractData['status'] = self::STATUS_PENDING;
         if (self::existsPreviousYear($contractData) && self::signedPreviousYear($contractData)){
             $contractData['state'] = self::STATE_RENOVATION;
@@ -257,7 +258,7 @@ class Contract extends Model
                 $contractData['status'] = self::STATUS_DRAFT;
             }
         }
-        logger(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        Log::channel('status_log')->info(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
         return $contractData;
     }
 
@@ -270,7 +271,7 @@ class Contract extends Model
      */
     public static function updateStateStatus($contractData, bool &$hasChanged): array
     {
-        logger(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        Log::channel('status_log')->info(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
         $arrAutoUpdateStatus = ['new', 'renovation'];
         if (in_array($contractData['state'], $arrAutoUpdateStatus)) {
             $requiredFieldRemaining = self::requiredFields($contractData);
@@ -284,7 +285,9 @@ class Contract extends Model
             }
             $hasChanged = true;
         }
-        logger(($contractData['id']??'NEW'). ' - '.__METHOD__.' - line '.__LINE__.' - $contractData', [$contractData]);
+        if ($hasChanged) {
+            Log::channel('status_log')->info(($contractData['id'] ?? 'NEW') . ' - ' . __METHOD__ . ' - line ' . __LINE__ . ' - $contractData', [$contractData]);
+        }
         return $contractData;
     }
 
