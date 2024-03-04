@@ -16,14 +16,14 @@ return new class extends Migration
             if ($conditions ) {
                 $isAlreadyProcessed = is_array($conditions) && isset($conditions[0]) && is_array($conditions[0]);
                 if ($isAlreadyProcessed) {
-                    echo "YA ES ARRAY\ne";
+                    return;
+                }
+                if (isset($conditions['reduction']) && $conditions['reduction'] == '0'){
                     return;
                 }
                 $conditions['fecha_inicio'] = "{$contract->year}-01-01";
                 $conditions['fecha_fin'] = "{$contract->year}-12-31";
                 $newConditions = [$conditions];
-                var_dump($contract);
-                var_dump($newConditions);
                 DB::table('ohdi9_avz_contracts')
                     ->where('id', $contract->id)
                     ->update(['long_booking_conditions' => json_encode($newConditions)]);
