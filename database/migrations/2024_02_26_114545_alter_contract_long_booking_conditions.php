@@ -17,9 +17,6 @@ return new class extends Migration
                 return;
             }
 
-            if ($contract->property_id!=192){
-                return;
-            }
             $isAlreadyProcessed = is_array($conditions) && isset($conditions[0]) && is_array($conditions[0]);
             if ($isAlreadyProcessed) {
                 return;
