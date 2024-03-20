@@ -751,7 +751,7 @@ class GcPDF
             $aux = str_replace('{{PORCENTAJE_DESCUENTO_ESTANCIAS_LARGAS}}', $reduction['reduction_percent'], $aux);
             $aux = str_replace('{{NUMERO_NOCHES_CON_REDUCCION_PRECIO}}', $reduction['nights'], $aux);
             $aux = str_replace('{{DATE_RANGE}}', $date_from.' - '.$date_to, $aux);
-            $html .= '<p>'.$aux.'</p>'.$reduction['notes'];
+            $html .= '<p>'.$aux.'</p>';
         }
 
         return $html;
