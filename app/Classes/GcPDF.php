@@ -345,13 +345,12 @@ class GcPDF
 
         if (isset($contract['long_booking_conditions']) && $contract['long_booking_conditions']['reduction']) {
 
-            $params['{{NUMERO_NOCHES_CON_REDUCCION_PRECIO}}'] = $contract['long_booking_conditions']['nights']??'';
-            $params['{{PORCENTAJE_DESCUENTO_ESTANCIAS_LARGAS}}'] = $contract['long_booking_conditions']['reduction_percent']??'';
-
+            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION_RANGES}}'] = $this->getHtmlLongBookingConditionsReductionComunications($contract);
             $params['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
             $params['{{/LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
             $remove['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
         } else {
+            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION_RANGES}}'] = '';
             $params['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
             $params['{{/LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
             $remove['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
@@ -730,6 +729,31 @@ class GcPDF
         $di = $this->formatDate($nr['fecha_ini'], 'l').', '.$this->formatDate($nr['fecha_ini']);
         $df = $this->formatDate($nr['fecha_fin'], 'l').', '.$this->formatDate($nr['fecha_fin']);
         return $di.' - '.$df;
+    }
+
+    private function getHtmlLongBookingConditionsReductionComunications($contract)
+    {
+        $template = $this->getTemplate(Template::PDF_templates[4], null, null);
+        $reductionText = substr($template,
+            strpos($template, '{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}') +
+            strlen('{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}</p>'),
+            strpos($template, '{{LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION_RANGES}}') -
+            strpos($template, '{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}') -
+            strlen('{{LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION_RANGES}}') -1 );
+        $reductionText = str_replace('<p>', '', str_replace('</p>', '', $reductionText));
+        ;
+        $html = '';
+        foreach ($contract['long_booking_conditions']['details'] as $reduction) {
+            $date_from = $this->formatDate($reduction['dateRange']['from']);
+            $date_to = $this->formatDate($reduction['dateRange']['to']);
+            $aux = $reductionText;
+            $aux = str_replace('{{PORCENTAJE_DESCUENTO_ESTANCIAS_LARGAS}}', $reduction['reduction_percent'], $aux);
+            $aux = str_replace('{{NUMERO_NOCHES_CON_REDUCCION_PRECIO}}', $reduction['nights'], $aux);
+            $aux = str_replace('{{DATE_RANGE}}', $date_from.' - '.$date_to, $aux);
+            $html .= '<p>'.$aux.'</p>'.$reduction['notes'];
+        }
+
+        return $html;
     }
 
     private function getHtmlRestrictionsPerson($restrictions)
