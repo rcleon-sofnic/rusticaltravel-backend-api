@@ -344,13 +344,13 @@ class GcPDF
         $params['{{NIGHT_PRICES_TABLES}}'] = $this->getShortBookingConditionsTables($contract);
 
         if (isset($contract['long_booking_conditions']) && $contract['long_booking_conditions']['reduction']) {
-
-            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION_RANGES}}'] = $this->getHtmlLongBookingConditionsReductionComunications($contract);
+            $reductionText = $this->reductionText();
+            $params['<p>'.trim($reductionText).'</p>'] = '';
+            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION_RANGES}}'] = $this->getHtmlLongBookingConditionsReductionComunications($contract, $reductionText);
             $params['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
             $params['{{/LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
             $remove['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
         } else {
-            $params['{{LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION_RANGES}}'] = '';
             $params['{{#LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
             $params['{{/LONG_BOOKING_CONDITIONS_NO_REDUCTION_COMUNICATION}}'] = '';
             $remove['{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}'] = '';
@@ -731,8 +731,7 @@ class GcPDF
         return $di.' - '.$df;
     }
 
-    private function getHtmlLongBookingConditionsReductionComunications($contract)
-    {
+    private function reductionText() {
         $template = $this->getTemplate(Template::PDF_templates[4], null, null);
         $reductionText = substr($template,
             strpos($template, '{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}') +
@@ -740,8 +739,10 @@ class GcPDF
             strpos($template, '{{LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION_RANGES}}') -
             strpos($template, '{{#LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION}}') -
             strlen('{{LONG_BOOKING_CONDITIONS_REDUCTION_COMUNICATION_RANGES}}') -1 );
-        $reductionText = str_replace('<p>', '', str_replace('</p>', '', $reductionText));
-        ;
+        return str_replace('<p>', '', str_replace('</p>', '', $reductionText));
+    }
+    private function getHtmlLongBookingConditionsReductionComunications($contract, $reductionText)
+    {   ;
         $html = '';
         foreach ($contract['long_booking_conditions']['details'] as $reduction) {
             $date_from = $this->formatDate($reduction['dateRange']['from']);
@@ -864,7 +865,7 @@ class GcPDF
                 foreach ($sbc as $range) {
                     $html .= $this->getSBCTableRow($range);
                 }
-                $html .= '</table>';
+                $html .= '</table><br>';
             }
         }
         return $html;
