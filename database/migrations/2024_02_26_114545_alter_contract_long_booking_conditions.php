@@ -31,6 +31,9 @@ return new class extends Migration
             $newConditions['reduction'] = true;
             unset($conditions['reduction']);
             $details = $conditions;
+            if (isset($details['notes'])){
+                $details['notes'] = strip_tags($details['notes']);
+            }
             $details['dateRange']['from'] = "{$contract->year}-01-01";
             $details['dateRange']['to'] = "{$contract->year}-12-31";
             $newConditions['details'] = [$details];
