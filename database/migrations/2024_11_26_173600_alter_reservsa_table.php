@@ -21,15 +21,16 @@ return new class extends Migration {
             $table->integer('pre_liaison_reminder_automatic')->default(1);
             $table->dateTime('pre_liaison_reminder_sent_date')->nullable();
         });
-/*
+        /*
         // TODO: Quizá falle el pipeline, pintará este mensaje
                     $msg = "
-        SET sql_mode = ''; // Esta SQL si fallan las anteriores
         UPDATE ohdi9_avz_reservas SET arrival = '1970-01-01' WHERE arrival IS NULL;
         UPDATE ohdi9_avz_reservas SET created_at = '1970-01-01' WHERE created_at IS NULL;
         update ohdi9_avz_reservas SET created_at = '1970-01-01' WHERE created_at = '0000-00-00 00:00:00';
-*/
-        // Insertar valores en otra tabla
+        UPDATE ohdi9_avz_reservas SET departure = '1970-01-01' WHERE departure IS NULL;
+        SET sql_mode = ''; // Esta SQL SOLO si fallan las anteriores
+        */
+        // Nueva template
         DB::table('ohdi9_avz_templates')->insert([
             'id' => '91',
             'nombre' => 'Preliaison (REMINDER 7 days before )',
